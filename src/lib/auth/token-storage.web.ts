@@ -1,9 +1,4 @@
-// Web: expo-secure-store is not available, so the token lives in localStorage.
-// Acceptable for a single-user admin tool; revisit (httpOnly cookie) with the real backend.
-const TOKEN_KEY = 'manadent.token';
+import { LocalStorageTokenStorage } from './local-storage-token-storage';
+import { TOKEN_KEY, type TokenStorage } from './token-storage.types';
 
-export const tokenStorage = {
-  get: async () => globalThis.localStorage?.getItem(TOKEN_KEY) ?? null,
-  set: async (token: string) => globalThis.localStorage?.setItem(TOKEN_KEY, token),
-  clear: async () => globalThis.localStorage?.removeItem(TOKEN_KEY),
-};
+export const tokenStorage: TokenStorage = new LocalStorageTokenStorage(TOKEN_KEY, globalThis.localStorage);

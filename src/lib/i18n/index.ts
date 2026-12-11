@@ -39,13 +39,13 @@ i18n.use(initReactI18next).init({
 });
 
 /** Changes the UI language and remembers it on this device (used before sign-in). */
-export async function setLanguage(language: Language) {
+export async function setLanguage(language: Language): Promise<void> {
   if (i18n.language !== language) await i18n.changeLanguage(language);
   await AsyncStorage.setItem(LAST_LANGUAGE_KEY, language).catch(() => {});
 }
 
 /** Restores the language last used on this device, if any. */
-export async function restoreLanguage() {
+export async function restoreLanguage(): Promise<void> {
   const saved = await AsyncStorage.getItem(LAST_LANGUAGE_KEY).catch(() => null);
   if (isLanguage(saved) && saved !== i18n.language) await i18n.changeLanguage(saved);
 }

@@ -1,9 +1,10 @@
 import { Stack } from 'expo-router/stack';
 import { useTranslation } from 'react-i18next';
+import type { JSX } from 'react';
 
 import { useStackScreenOptions } from '@/lib/navigation/stack-options';
 
-export default function InvoicesLayout() {
+export default function InvoicesLayout(): JSX.Element {
   const { t } = useTranslation();
   const screenOptions = useStackScreenOptions();
   return (

@@ -1,5 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import type { JSX } from 'react';
 
 import { colors, gradients, layout, radius, shadows, spacing, type TextTone } from '@/theme';
 
@@ -54,7 +55,7 @@ export function Button({
   block = false,
   style,
   accessibilityHint,
-}: ButtonProps) {
+}: ButtonProps): JSX.Element {
   const v = variantStyles[variant];
   const s = sizeStyles[size];
   const inactive = disabled || loading;

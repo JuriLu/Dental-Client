@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useRef, useState } from 'react';
+import { type JSX, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View, type TextInputInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,7 +15,7 @@ import { colors, radius, spacing } from '@/theme';
 // Seeded by ../Dental-Server/seed.js. Shown only in development builds.
 const DEMO = { email: 'admin@manadent.local', password: 'admin123' };
 
-export function LoginScreen() {
+export function LoginScreen(): JSX.Element {
   const { t, i18n } = useTranslation();
   const { signIn, sessionExpired } = useAuth();
   const insets = useSafeAreaInsets();

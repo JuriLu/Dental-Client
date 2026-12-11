@@ -1,4 +1,5 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import type { JSX } from 'react';
 
 import { radius, spacing, tones, type Tone } from '@/theme';
 
@@ -6,7 +7,7 @@ import { AppText } from './app-text';
 
 type BadgeProps = { label: string; tone?: Tone; dot?: boolean; style?: StyleProp<ViewStyle> };
 
-export function Badge({ label, tone = 'neutral', dot = true, style }: BadgeProps) {
+export function Badge({ label, tone = 'neutral', dot = true, style }: BadgeProps): JSX.Element {
   const { fg, bg } = tones[tone];
   return (
     <View style={[styles.badge, { backgroundColor: bg }, style]}>

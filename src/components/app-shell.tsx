@@ -1,11 +1,12 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 import { useTranslation } from 'react-i18next';
+import type { JSX } from 'react';
 
 import { mainTabs, moreTab } from '@/lib/navigation/tabs';
 import { colors } from '@/theme';
 
 /** Android: Material 3 bottom navigation rendered natively. (Web uses app-shell.web.tsx.) */
-export function AppShell() {
+export function AppShell(): JSX.Element {
   const { t } = useTranslation();
   return (
     <NativeTabs

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { JSX, ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { colors, layout, radius, spacing } from '@/theme';
@@ -20,7 +20,7 @@ type ListRowProps = {
 };
 
 /** Settings-style row. Group rows inside one <Card padded={false}> with hairlines, not one card each. */
-export function ListRow({ title, subtitle, icon, trailing, onPress, destructive, selected, separator }: ListRowProps) {
+export function ListRow({ title, subtitle, icon, trailing, onPress, destructive, selected, separator }: ListRowProps): JSX.Element {
   const fg = destructive ? colors.danger : colors.primary;
   return (
     <Pressable

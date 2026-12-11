@@ -3,6 +3,12 @@
 Versions follow [Semantic Versioning](https://semver.org); rules in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) §6.
 Newest first. Types: `feature`, `bugfix`, `hotfix`, `breaking`, `chore`.
 
+## 0.2.1 — 2026-12-11 — DMS-0002 — chore
+Phase 2.1: TypeScript conventions applied to the existing code (explicit return types, named prop types, `Href`-typed
+links, token storage as classes per platform), stricter `tsconfig` flags and lint rules, Vitest with 73 unit tests
+for the non-UI layer (`npm test`, `npm run check`). No behaviour change.
+See [DMS-0002](docs/tickets/DMS-0002_Clinic_Setup_Services_And_Unit_Tests.md).
+
 ## 0.2.0 — 2026-12-11 — DMS-0002 — feature
 Phase 2: clinic profile (details, logo, dentist, appointment defaults, pro-forma invoice settings), services price
 list in ALL and EUR (search, filter, add/edit/delete, on/off), date format and week start in Preferences.

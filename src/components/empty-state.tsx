@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { JSX, ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { colors, radius, spacing } from '@/theme';
@@ -8,7 +8,7 @@ import { Icon, type IconName } from './icon';
 
 type EmptyStateProps = { icon: IconName; title: string; message?: string; action?: ReactNode };
 
-export function EmptyState({ icon, title, message, action }: EmptyStateProps) {
+export function EmptyState({ icon, title, message, action }: EmptyStateProps): JSX.Element {
   return (
     <View style={styles.container}>
       <View style={styles.iconTile}>

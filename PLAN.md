@@ -168,7 +168,7 @@ Invoice       { id, number /* PF-2026-0001, server-assigned */, patientId, curre
 | Icons | Material Symbols via `expo-symbols` (same names on Android and web) |
 | Native bits | expo-image-picker, expo-print, expo-sharing, expo-secure-store, expo-linking |
 | i18n | i18next + react-i18next + expo-localization, with en / it / sq resources and date-fns locales |
-| Tests | Jest + React Native Testing Library (logic, forms); Playwright smoke test on web later |
+| Tests | **Vitest** for the non-UI layer (`npm test`, since DMS-0002); component tests (jest-expo + RNTL, or Vitest + react-native-web) to decide in Phase 3; Playwright smoke test on web later |
 | Build/ship | EAS Build (Android APK), EAS Update (OTA), static web export |
 
 ### Backend during development: json-server (done)
@@ -204,7 +204,7 @@ Dental-Client/
 │  ├─ components/                # design-system primitives, app-shell(.web).tsx
 │  ├─ hooks/                     # use-breakpoint …
 │  ├─ lib/api/                   # HttpClient + FetchHttpClient, error classes, repositories, React Query client
-│  ├─ lib/<feature>/              # form schemas and pure logic per feature (clinic, services, …)
+│  ├─ lib/<feature>/              # form schemas and pure logic per feature (clinic, services, …) + *.test.ts
 │  ├─ lib/validation/            # shared zod field schemas, server-error mapping
 │  ├─ lib/auth/                  # auth context, token storage (SecureStore | localStorage)
 │  ├─ lib/i18n/                  # i18next setup, locales/en.ts · it.ts · sq.ts, formatters
@@ -242,6 +242,12 @@ Each phase ends with something you can **open and click**, checked on web and on
 - Services price list with ALL + EUR prices: list + add/edit/delete + search
 - My settings: language, date format, week start (saved via `PATCH /me`)
 - **Done when:** you can configure the clinic and the data persists across reloads/app restarts.
+
+### Phase 2.1 — TypeScript conventions + unit tests — ✅ done 2026-12-11 (DMS-0002)
+- Instructions §4 applied to existing code: explicit return types everywhere, named prop types, stricter `tsconfig`
+  flags and lint rules; API layer rebuilt as classes (`HttpClient`, repositories, error hierarchy, token storage)
+- **Vitest** unit tests for the non-UI layer: API client, errors, repositories, schemas, formatters, list logic, translations
+- **Done when:** `npm run check` (typecheck + lint + tests) is clean.
 
 ### Phase 3 — Patients (3–4 days)
 - List: shown immediately, search (name/phone/code), status filter. Table on web, cards on mobile, with pagination/infinite scroll

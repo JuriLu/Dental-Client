@@ -1,4 +1,4 @@
-import { useState, type Ref } from 'react';
+import { useState, type JSX, type Ref } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -29,7 +29,7 @@ export function TextField({
   onFocus,
   onBlur,
   ...props
-}: TextFieldProps) {
+}: TextFieldProps): JSX.Element {
   const { t } = useTranslation();
   const [focused, setFocused] = useState(false);
   const [revealed, setRevealed] = useState(false);

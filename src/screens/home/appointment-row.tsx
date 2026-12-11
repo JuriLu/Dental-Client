@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import type { JSX } from 'react';
 
 import { AppText, Badge, Icon } from '@/components';
 import { useFormatters } from '@/lib/i18n/use-formatters';
@@ -13,7 +14,7 @@ type AppointmentRowProps = {
   separator?: boolean;
 };
 
-export function AppointmentRow({ appointment: a, showDate, separator }: AppointmentRowProps) {
+export function AppointmentRow({ appointment: a, showDate, separator }: AppointmentRowProps): JSX.Element {
   const { t } = useTranslation();
   const fmt = useFormatters();
   const name = `${a.patient.firstName} ${a.patient.lastName}`;

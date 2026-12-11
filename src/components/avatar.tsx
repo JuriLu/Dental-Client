@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
+import type { JSX } from 'react';
 
 import { colors, radius } from '@/theme';
 
@@ -7,7 +8,7 @@ import { AppText } from './app-text';
 
 type AvatarProps = { name: string; photoUrl?: string | null; size?: number; inverted?: boolean };
 
-function initials(name: string) {
+function initials(name: string): string {
   return name
     .replace(/^dr\.?\s+/i, '')
     .split(/\s+/)
@@ -17,7 +18,7 @@ function initials(name: string) {
     .join('');
 }
 
-export function Avatar({ name, photoUrl, size = 40, inverted = false }: AvatarProps) {
+export function Avatar({ name, photoUrl, size = 40, inverted = false }: AvatarProps): JSX.Element {
   const box = { width: size, height: size, borderRadius: radius.full };
   if (photoUrl) {
     return <Image source={photoUrl} style={box} contentFit="cover" accessibilityLabel={name} />;

@@ -2,8 +2,15 @@ import { useWindowDimensions } from 'react-native';
 
 import { layout } from '@/theme';
 
-/** `wide`: desktop web (sidebar). `medium`: tablet / small laptop. Phones are neither. */
-export function useBreakpoint() {
+export type Breakpoint = {
+  width: number;
+  /** Desktop web: sidebar navigation. */
+  wide: boolean;
+  /** Tablet / small laptop: two-column forms and tables. Phones are neither. */
+  medium: boolean;
+};
+
+export function useBreakpoint(): Breakpoint {
   const { width } = useWindowDimensions();
   return {
     width,

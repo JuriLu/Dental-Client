@@ -1,14 +1,14 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet } from 'react-native';
 import type { Stack } from 'expo-router/stack';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, JSX } from 'react';
 
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { colors, gradients, type } from '@/theme';
 
 type ScreenOptions = NonNullable<ComponentProps<typeof Stack>['screenOptions']>;
 
-function GradientHeader() {
+function GradientHeader(): JSX.Element {
   const g = gradients.brand;
   return <LinearGradient colors={g.colors} locations={g.locations} start={g.start} end={g.end} style={StyleSheet.absoluteFill} />;
 }

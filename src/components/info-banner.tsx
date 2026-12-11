@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { JSX, ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { radius, spacing, tones, type Tone } from '@/theme';
@@ -24,7 +24,7 @@ type InfoBannerProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-export function InfoBanner({ message, title, tone = 'info', action, style }: InfoBannerProps) {
+export function InfoBanner({ message, title, tone = 'info', action, style }: InfoBannerProps): JSX.Element {
   const { fg, bg } = tones[tone];
   return (
     <View

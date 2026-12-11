@@ -1,10 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, use, useEffect, useState, type PropsWithChildren } from 'react';
+import { createContext, use, useEffect, useState, type JSX, type PropsWithChildren } from 'react';
 
 import { api, httpClient, UnauthorizedError } from '@/lib/api';
 import { queryClient } from '@/lib/api/query-client';
 import { restoreLanguage, setLanguage } from '@/lib/i18n';
-import type { Language, Preferences, User } from '@/types/api';
+import type { Preferences, User } from '@/types/api';
 
 import { tokenStorage } from './token-storage';
 
@@ -12,7 +12,7 @@ const USER_CACHE_KEY = 'manadent.user';
 
 type AuthStatus = 'loading' | 'signedOut' | 'signedIn';
 
-type AuthContextValue = {
+export type AuthContextValue = {
   status: AuthStatus;
   user: User | null;
   /** Set when the session ended on its own (expired token), so the login screen can say why. */
@@ -24,17 +24,17 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-async function applyUser(user: User) {
+async function applyUser(user: User): Promise<void> {
   await AsyncStorage.setItem(USER_CACHE_KEY, JSON.stringify(user));
   await setLanguage(user.preferences.language);
 }
 
-export function AuthProvider({ children }: PropsWithChildren) {
+export function AuthProvider({ children }: PropsWithChildren): JSX.Element {
   const [status, setStatus] = useState<AuthStatus>('loading');
   const [user, setUser] = useState<User | null>(null);
   const [sessionExpired, setSessionExpired] = useState(false);
 
-  async function clearSession() {
+  async function clearSession(): Promise<void> {
     httpClient.setAuthToken(null);
     await Promise.all([tokenStorage.clear(), AsyncStorage.removeItem(USER_CACHE_KEY)]);
     queryClient.clear();
@@ -45,7 +45,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   // Restore the session once on launch: cached user first (works offline), then refresh from the API.
   useEffect(() => {
     let cancelled = false;
-    (async () => {
+    void (async () => {
       await restoreLanguage();
       const token = await tokenStorage.get();
       if (!token) {
@@ -68,12 +68,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
         setStatus('signedIn');
       } catch (error) {
         if (cancelled) return;
-        if (error instanceof UnauthorizedError) {
-          await clearSession();
-        } else if (!cached) {
-          // Server unreachable and nothing cached: we can't show anything useful, go to login.
-          await clearSession();
-        }
+        // Expired token, or server unreachable with nothing cached to show: go to login.
+        if (error instanceof UnauthorizedError || !cached) await clearSession();
       }
     })();
     return () => {
@@ -89,7 +85,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     return () => httpClient.setUnauthorizedHandler(null);
   }, []);
 
-  async function signIn(email: string, password: string) {
+  async function signIn(email: string, password: string): Promise<void> {
     const { token, user: signedIn } = await api.auth.login(email.trim(), password);
     httpClient.setAuthToken(token);
     await tokenStorage.set(token);
@@ -99,16 +95,16 @@ export function AuthProvider({ children }: PropsWithChildren) {
     setStatus('signedIn');
   }
 
-  async function signOut() {
+  async function signOut(): Promise<void> {
     // Fire and forget: the mock server has nothing to revoke, and we sign out locally regardless.
     api.auth.logout().catch(() => undefined);
     await clearSession();
   }
 
-  async function updatePreferences(patch: Partial<Preferences>) {
+  async function updatePreferences(patch: Partial<Preferences>): Promise<void> {
     const previous = user;
     // Optimistic: switch language immediately so the UI responds on tap.
-    if (patch.language) await setLanguage(patch.language as Language);
+    if (patch.language) await setLanguage(patch.language);
     try {
       const updated = await api.auth.updateMe({ preferences: patch });
       await applyUser(updated);
@@ -126,7 +122,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   );
 }
 
-export function useAuth() {
+export function useAuth(): AuthContextValue {
   const value = use(AuthContext);
   if (!value) throw new Error('useAuth must be used inside <AuthProvider>');
   return value;

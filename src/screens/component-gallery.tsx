@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type JSX, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import {
@@ -18,7 +18,7 @@ import { APPOINTMENT_STATUSES } from '@/types/api';
 import { appointmentStatusTone, spacing, type } from '@/theme';
 
 /** Dev-only review page for the design system. Strings are intentionally not translated. */
-export function ComponentGallery() {
+export function ComponentGallery(): JSX.Element {
   const [loading, setLoading] = useState(false);
   return (
     <Screen>

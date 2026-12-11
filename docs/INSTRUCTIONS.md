@@ -2,7 +2,7 @@
 
 > The standing rules for this project. Claude reads this file at the start of every session (via `CLAUDE.md`)
 > and bases its suggestions and code on it. When the owner gives a new standing rule, add it here.
-> Keep rules short and testable. Last updated: DMS-0001.
+> Keep rules short and testable. Last updated: DMS-0002.
 
 ## 1. Project in one paragraph
 
@@ -22,8 +22,8 @@ Plan and phases: [`../PLAN.md`](../PLAN.md). Work history: [`docs/`](./README.md
 4. **Credentials are never used or stored.** If the owner shares a login or password in chat, do not use it,
    do not write it to files or memory, and advise changing it.
 5. **Ask before** anything outward-facing or hard to reverse (pushing, publishing, deleting, building on EAS).
-6. **Verify before declaring done:** `npx tsc --noEmit` and `npx expo lint` must both be clean (add tests/other
-   checks once they exist). Report honestly what was and was not verified (e.g. "not run on a device").
+6. **Verify before declaring done:** `npm run check` must be clean (= `tsc --noEmit` + `expo lint` + `vitest run`).
+   Report honestly what was and was not verified (e.g. "not run on a device").
 7. **Expo changes fast.** Check the installed SDK version (`package.json`) and the matching versioned docs
    before touching Expo/RN APIs. Install packages with `npx expo install`, never `npm add`.
 
@@ -54,9 +54,13 @@ Plan and phases: [`../PLAN.md`](../PLAN.md). Work history: [`docs/`](./README.md
 ## 4. TypeScript rules
 
 ### 4.1 Types everywhere
-- `strict` stays on. No implicit `any`; avoid explicit `any` (use `unknown` and narrow).
-- Declare types for: function parameters, **function return types**, class properties, class method return
-  types, exported constants where inference would be too wide, and component props (named `type`/`interface`).
+- `strict` stays on, plus `noUncheckedIndexedAccess`, `noImplicitOverride`, `noImplicitReturns`,
+  `noFallthroughCasesInSwitch`. No implicit `any`; no explicit `any` (use `unknown` and narrow).
+- Casts (`as X`) only at a real boundary (parsed JSON, a library gap), with a comment saying why.
+- Declare types for: function parameters, **function return types** (components return `JSX.Element`, or
+  `JSX.Element | null`; import `type JSX` from `react`), class properties, class method return types, exported
+  constants where inference would be too wide, and component props (a named `type`, never inline `{ … }`).
+- Use `import type` / inline `type` for type-only imports.
 - Prefer `type` aliases for unions/props and `interface` for contracts that classes `implement`.
 - API shapes live in `src/types/api.ts` and mirror `../Dental-Server/openapi.yaml`. Change both together.
 - Use `as const` / `satisfies` for lookup tables instead of loosening types.
@@ -101,9 +105,22 @@ Plan and phases: [`../PLAN.md`](../PLAN.md). Work history: [`docs/`](./README.md
 - Prefer small pure functions; no `console.log` left in committed code.
 
 ### 4.5 Enforcement
-Rules above are the standard even when a tool does not check them yet. ESLint (`eslint.config.js`) enforces
-what it can: `explicit-member-accessibility` and `member-ordering` are errors for `src/**` (the member order in §4.2). Missing return types and no-`any` are not yet linted. Existing code that predates a rule is migrated opportunistically
-when touched, not in drive-by rewrites.
+Rules above are the standard even when a tool does not check them yet. ESLint (`eslint.config.js`) makes these
+errors for `src/**`: `explicit-member-accessibility`, `member-ordering` (§4.2), `explicit-function-return-type`
+(inline callbacks exempt), `no-explicit-any`, `consistent-type-imports`, `no-console` (warn/error allowed).
+The compiler flags in §4.1 live in `tsconfig.json`. Not yet enforced: type-aware rules (`no-floating-promises`).
+
+### 4.6 Tests (Vitest)
+- Runner: **Vitest** (`npm test`, `npm run test:watch`). Config: `vitest.config.mts`.
+- Scope: the non-UI layer — everything in `src/lib` that does not import `react-native` or Expo native modules.
+  Keep logic out of components so it can be tested here (pure functions, classes behind interfaces).
+- Place tests next to the code: `foo.ts` → `foo.test.ts`. **Never under `src/app`** (Expo Router would make them routes).
+  Shared test data goes in `src/test/`.
+- Import `describe/it/expect/vi` from `'vitest'` (no globals). Inject dependencies (e.g. a fake `HttpClient`,
+  a fake `fetch`) instead of mocking modules.
+- Every new pure function, schema, repository or class in `src/lib` gets tests in the same ticket.
+- Tests must not depend on the machine's time zone or locale data: build dates with `new Date(y, m, d, h, min)`
+  and assert on digits where ICU output may vary.
 
 ## 5. Git rules
 
@@ -173,6 +190,9 @@ FAQ decisions we follow:
 | How to run, build an APK | `README.md` |
 | History of work, architecture, per-file notes | `docs/tickets/` |
 | API contract | `../Dental-Server/openapi.yaml` (and `/docs` when the server runs) |
-| API types / client | `src/types/api.ts`, `src/lib/api/` |
+| API types / client | `src/types/api.ts`, `src/lib/api/` (`api.*` repositories, error classes) |
+| Data hooks (React Query) | `src/hooks/use-*.ts` |
+| Form schemas / validation | `src/lib/<feature>/*-form.ts`, `src/lib/validation/` |
+| Unit tests | `src/**/*.test.ts`, fixtures in `src/test/` |
 | Design tokens / shared UI | `src/theme/`, `src/components/` |
 | Translations | `src/lib/i18n/locales/{en,it,sq}.ts` |

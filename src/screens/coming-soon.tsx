@@ -1,9 +1,12 @@
 import { useTranslation } from 'react-i18next';
+import type { JSX } from 'react';
 
 import { Card, EmptyState, Screen, type IconName } from '@/components';
 
 /** Placeholder body for sections built in later phases of PLAN.md. */
-export function ComingSoon({ icon, phase }: { icon: IconName; phase: number }) {
+type ComingSoonProps = { icon: IconName; phase: number };
+
+export function ComingSoon({ icon, phase }: ComingSoonProps): JSX.Element {
   const { t } = useTranslation();
   return (
     <Screen>

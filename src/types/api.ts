@@ -106,13 +106,13 @@ export type PatientSummary = Pick<
 
 export type AppointmentStatus = 'scheduled' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
 
-export const APPOINTMENT_STATUSES: readonly AppointmentStatus[] = [
+export const APPOINTMENT_STATUSES = [
   'scheduled',
   'confirmed',
   'completed',
   'cancelled',
   'no_show',
-];
+] as const satisfies readonly AppointmentStatus[];
 
 export type Appointment = Timestamps & {
   id: string;

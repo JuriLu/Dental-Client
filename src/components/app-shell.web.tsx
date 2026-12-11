@@ -1,8 +1,9 @@
-import { Link, usePathname, type Href } from 'expo-router';
+import { Link, usePathname } from 'expo-router';
 import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
 import { Pressable, StyleSheet, View, type PressableStateCallbackType } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import type { JSX } from 'react';
 
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useAuth } from '@/lib/auth/auth-context';
@@ -20,7 +21,7 @@ import { Icon, type IconName } from './icon';
  * and a bottom bar on phone-sized browsers. The hidden TabList declares the routes;
  * the visible navigation reuses them through <TabTrigger asChild>.
  */
-export function AppShell() {
+export function AppShell(): JSX.Element {
   const { wide } = useBreakpoint();
   return (
     <Tabs style={[styles.root, wide && styles.rootWide]}>
@@ -39,7 +40,7 @@ export function AppShell() {
   );
 }
 
-function Sidebar() {
+function Sidebar(): JSX.Element {
   const { t } = useTranslation();
   const { user, signOut } = useAuth();
   const pathname = usePathname();
@@ -69,7 +70,7 @@ function Sidebar() {
           {t('nav.settings')}
         </AppText>
         {settingsLinks.map((link) => (
-          <Link key={link.href} href={link.href as Href} asChild>
+          <Link key={link.href} href={link.href} asChild>
             <SidebarItem icon={link.icon} label={t(`more.${link.title}`)} isFocused={pathname.startsWith(link.href)} />
           </Link>
         ))}
@@ -104,11 +105,11 @@ function Sidebar() {
 type NavItemProps = Omit<TabTriggerSlotProps, 'href' | 'ref'> & { icon: IconName; label: string; href?: unknown };
 
 /** react-native-web adds `hovered` to the Pressable state; it is not in the RN types. */
-function isActive(state: PressableStateCallbackType) {
+function isActive(state: PressableStateCallbackType): boolean {
   return state.pressed || !!(state as PressableStateCallbackType & { hovered?: boolean }).hovered;
 }
 
-function SidebarItem({ icon, label, isFocused, href: _href, ...props }: NavItemProps) {
+function SidebarItem({ icon, label, isFocused, href: _href, ...props }: NavItemProps): JSX.Element {
   return (
     <Pressable
       {...props}
@@ -127,7 +128,7 @@ function SidebarItem({ icon, label, isFocused, href: _href, ...props }: NavItemP
   );
 }
 
-function BottomBar() {
+function BottomBar(): JSX.Element {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const tabs = [...mainTabs.map((tab) => ({ name: tab.name, icon: tab.icon, label: tab.label })), moreTab];
@@ -142,7 +143,7 @@ function BottomBar() {
   );
 }
 
-function BottomBarItem({ icon, label, isFocused, href: _href, ...props }: NavItemProps) {
+function BottomBarItem({ icon, label, isFocused, href: _href, ...props }: NavItemProps): JSX.Element {
   return (
     <Pressable {...props} accessibilityRole="tab" accessibilityState={{ selected: !!isFocused }} style={styles.bottomItem}>
       <View style={[styles.indicator, isFocused && styles.indicatorActive]}>

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { router, type Href } from 'expo-router';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import type { JSX } from 'react';
 
 import { AppText, Avatar, Badge, Button, Card, Icon, InfoBanner, Screen, SectionCard, type IconName } from '@/components';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
@@ -15,7 +16,7 @@ import type { AppointmentWithPatient } from '@/types/api';
 import { AppointmentRow } from './appointment-row';
 import { Hero } from './hero';
 
-export function HomeScreen() {
+export function HomeScreen(): JSX.Element {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { wide, medium } = useBreakpoint();
@@ -96,7 +97,9 @@ export function HomeScreen() {
   );
 }
 
-function NextPatient({ appointment: a }: { appointment: AppointmentWithPatient }) {
+type NextPatientProps = { appointment: AppointmentWithPatient };
+
+function NextPatient({ appointment: a }: NextPatientProps): JSX.Element {
   const { t } = useTranslation();
   const fmt = useFormatters();
   const name = `${a.patient.firstName} ${a.patient.lastName}`;
@@ -124,7 +127,9 @@ function NextPatient({ appointment: a }: { appointment: AppointmentWithPatient }
   );
 }
 
-function QuickAction({ icon, title, hint, href }: { icon: IconName; title: string; hint: string; href: Href }) {
+type QuickActionProps = { icon: IconName; title: string; hint: string; href: Href };
+
+function QuickAction({ icon, title, hint, href }: QuickActionProps): JSX.Element {
   return (
     <Pressable
       accessibilityRole="button"
@@ -146,7 +151,9 @@ function QuickAction({ icon, title, hint, href }: { icon: IconName; title: strin
   );
 }
 
-function Insight({ label, value }: { label: string; value: number | undefined }) {
+type InsightProps = { label: string; value: number | undefined };
+
+function Insight({ label, value }: InsightProps): JSX.Element {
   return (
     <View style={styles.insight}>
       <AppText variant="stat" tone="primary">

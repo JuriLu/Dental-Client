@@ -1,4 +1,4 @@
-import type { PropsWithChildren, ReactNode } from 'react';
+import type { JSX, PropsWithChildren, ReactNode } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useBreakpoint } from '@/hooks/use-breakpoint';
@@ -27,7 +27,7 @@ export function Screen({
   onRefresh,
   contentStyle,
   children,
-}: ScreenProps) {
+}: ScreenProps): JSX.Element {
   const { medium } = useBreakpoint();
   const scroll = (
     <ScrollView

@@ -1,4 +1,4 @@
-import type { PropsWithChildren, ReactNode } from 'react';
+import type { JSX, PropsWithChildren, ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { colors, radius, shadows, spacing } from '@/theme';
@@ -8,7 +8,7 @@ import { Icon, type IconName } from './icon';
 
 type CardProps = PropsWithChildren<{ style?: StyleProp<ViewStyle>; padded?: boolean }>;
 
-export function Card({ children, style, padded = true }: CardProps) {
+export function Card({ children, style, padded = true }: CardProps): JSX.Element {
   return <View style={[styles.card, padded && styles.padded, style]}>{children}</View>;
 }
 
@@ -24,7 +24,7 @@ type SectionCardProps = PropsWithChildren<{
 }>;
 
 /** A titled card: the reference designs group every form/list section this way. */
-export function SectionCard({ title, icon, subtitle, action, children, style }: SectionCardProps) {
+export function SectionCard({ title, icon, subtitle, action, children, style }: SectionCardProps): JSX.Element {
   return (
     <Card style={[styles.section, style]}>
       <View style={styles.header}>

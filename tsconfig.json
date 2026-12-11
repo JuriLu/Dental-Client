@@ -2,6 +2,12 @@
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
     "strict": true,
+    // Stricter than `strict` (docs/INSTRUCTIONS.md §4.1). Each one catches a real class of bug:
+    "noUncheckedIndexedAccess": true, // arr[i] / record[key] may be undefined
+    "noImplicitOverride": true, // subclasses must write `override`
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true, // Windows is case-insensitive, Metro on CI is not
     "paths": {
       "@/*": [
         "./src/*"
@@ -14,6 +20,7 @@
   "include": [
     "**/*.ts",
     "**/*.tsx",
+    "*.mts",
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
   ]

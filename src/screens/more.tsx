@@ -1,6 +1,7 @@
-import { router, type Href } from 'expo-router';
+import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import type { JSX, PropsWithChildren } from 'react';
 
 import { AppText, Avatar, Card, ListRow, Screen } from '@/components';
 import { useAuth } from '@/lib/auth/auth-context';
@@ -8,7 +9,7 @@ import { confirmAsync } from '@/lib/confirm';
 import { settingsLinks } from '@/lib/navigation/tabs';
 import { layout, spacing } from '@/theme';
 
-export function MoreScreen() {
+export function MoreScreen(): JSX.Element {
   const { t } = useTranslation();
   const { user, signOut } = useAuth();
   const name = user ? `${user.firstName} ${user.lastName}` : '';
@@ -35,7 +36,7 @@ export function MoreScreen() {
             title={t(`more.${link.title}`)}
             subtitle={t(`more.${link.hint}`)}
             separator={i > 0}
-            onPress={() => router.push(link.href as Href)}
+            onPress={() => router.push(link.href)}
           />
         ))}
       </Group>
@@ -47,7 +48,7 @@ export function MoreScreen() {
             icon={link.icon}
             title={t(`more.${link.title}`)}
             subtitle={t(`more.${link.hint}`)}
-            onPress={() => router.push(link.href as Href)}
+            onPress={() => router.push(link.href)}
           />
         ))}
         <ListRow
@@ -70,7 +71,9 @@ export function MoreScreen() {
   );
 }
 
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
+type GroupProps = PropsWithChildren<{ title: string }>;
+
+function Group({ title, children }: GroupProps): JSX.Element {
   return (
     <View style={styles.group}>
       <AppText variant="overline" tone="muted" style={styles.groupTitle}>

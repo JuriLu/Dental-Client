@@ -1,16 +1,19 @@
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import type { JSX } from 'react';
 
 import { AppText, Avatar, GradientBackground } from '@/components';
 import { useFormatters } from '@/lib/i18n/use-formatters';
 import { colors, radius, spacing } from '@/theme';
 import type { Dashboard, User } from '@/types/api';
 
-function greetingKey(hour: number) {
-  if (hour < 12) return 'home.greetingMorning' as const;
-  if (hour < 18) return 'home.greetingAfternoon' as const;
-  return 'home.greetingEvening' as const;
+type GreetingKey = 'home.greetingMorning' | 'home.greetingAfternoon' | 'home.greetingEvening';
+
+function greetingKey(hour: number): GreetingKey {
+  if (hour < 12) return 'home.greetingMorning';
+  if (hour < 18) return 'home.greetingAfternoon';
+  return 'home.greetingEvening';
 }
 
 type HeroProps = {
@@ -20,7 +23,7 @@ type HeroProps = {
   inset: boolean;
 };
 
-export function Hero({ user, counts, inset }: HeroProps) {
+export function Hero({ user, counts, inset }: HeroProps): JSX.Element {
   const { t } = useTranslation();
   const fmt = useFormatters();
   const insets = useSafeAreaInsets();

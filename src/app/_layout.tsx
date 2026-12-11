@@ -4,7 +4,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router/stack';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { type JSX, useEffect } from 'react';
 
 import { queryClient } from '@/lib/api/query-client';
 import { AuthProvider, useAuth } from '@/lib/auth/auth-context';
@@ -12,7 +12,7 @@ import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
-export default function RootLayout() {
+export default function RootLayout(): JSX.Element {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
@@ -22,7 +22,7 @@ export default function RootLayout() {
   );
 }
 
-function RootNavigator() {
+function RootNavigator(): JSX.Element | null {
   const { status } = useAuth();
 
   useEffect(() => {

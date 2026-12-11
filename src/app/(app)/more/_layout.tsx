@@ -1,9 +1,10 @@
 import { Stack } from 'expo-router/stack';
+import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useStackScreenOptions } from '@/lib/navigation/stack-options';
 
-export default function MoreLayout() {
+export default function MoreLayout(): JSX.Element {
   const { t } = useTranslation();
   const screenOptions = useStackScreenOptions();
   return (

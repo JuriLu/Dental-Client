@@ -1,6 +1,6 @@
 {
   "name": "manadent",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/ui": "~58.1.1",
@@ -45,7 +45,8 @@
     "@types/react": "~19.3.0",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
   },
   "scripts": {
     "start": "expo start",
@@ -53,7 +54,10 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "export:web": "expo export -p web"
+    "export:web": "expo export -p web",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run typecheck && npm run lint && npm test"
   },
   "private": true
 }

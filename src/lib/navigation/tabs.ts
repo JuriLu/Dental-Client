@@ -1,3 +1,5 @@
+import type { Href } from 'expo-router';
+
 import type { IconName } from '@/components/icon';
 import type { Translation } from '@/lib/i18n/locales/en';
 
@@ -24,7 +26,7 @@ export const settingsLinks = [
   { href: '/more/services', icon: 'medical_services', title: 'services', hint: 'servicesHint' },
   { href: '/more/preferences', icon: 'language', title: 'preferences', hint: 'preferencesHint' },
 ] as const satisfies readonly {
-  href: string;
+  href: Href;
   icon: IconName;
   title: keyof Translation['more'];
   hint: keyof Translation['more'];
