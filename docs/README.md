@@ -1,0 +1,16 @@
+# ManaDent — Documentation
+
+Start here. Rules for how this folder is maintained are in [INSTRUCTIONS.md](./INSTRUCTIONS.md).
+
+## Reading order for someone new
+1. [`../README.md`](../README.md) — run the app, build the APK.
+2. [`../PLAN.md`](../PLAN.md) — what we are building and the phases.
+3. [DMS-0001](./tickets/DMS-0001_Initial_Project_Discussion_And_Architecture.md) — decisions, architecture, per-file notes, how the backend runs.
+4. [`../../Dental-Server/README.md`](../../Dental-Server/README.md) and `openapi.yaml` — the API.
+
+## Tickets
+| Ticket | Title | Version | Date |
+|---|---|---|---|
+| [DMS-0001](./tickets/DMS-0001_Initial_Project_Discussion_And_Architecture.md) | Initial Project Discussion And Architecture (phases 0 + 1) | 0.1.0 | 2026-12-11 |
+
+> New ticket: create `tickets/DMS-<number>_<Description>.md`, add a row above, add a `CHANGELOG.md` entry.

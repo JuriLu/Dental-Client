@@ -1,0 +1,27 @@
+import { format as formatDateFns, type Locale } from 'date-fns';
+import { enGB, it as itLocale, sq as sqLocale } from 'date-fns/locale';
+
+import type { Currency, Language } from '@/types/api';
+
+const dateLocales: Record<Language, Locale> = { en: enGB, it: itLocale, sq: sqLocale };
+const intlLocales: Record<Language, string> = { en: 'en-GB', it: 'it-IT', sq: 'sq-AL' };
+
+export function formatDate(date: Date | string, pattern: string, language: Language) {
+  const value = typeof date === 'string' ? new Date(date) : date;
+  return formatDateFns(value, pattern, { locale: dateLocales[language] });
+}
+
+/** ALL has no minor unit in practice; EUR shows cents. */
+export function formatMoney(amount: number, currency: Currency, language: Language) {
+  const digits = currency === 'ALL' ? 0 : 2;
+  try {
+    return new Intl.NumberFormat(intlLocales[language], {
+      style: 'currency',
+      currency,
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    }).format(amount);
+  } catch {
+    return `${amount.toFixed(digits)} ${currency}`; // engines without full Intl data
+  }
+}

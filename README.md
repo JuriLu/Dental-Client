@@ -1,0 +1,64 @@
+# ManaDent — client
+
+Dental clinic administration app for **Android (APK)** and **web**, built from one codebase with Expo SDK 58 and Expo Router.
+See [PLAN.md](PLAN.md) for scope, decisions and phases. The API contract lives in `../Dental-Server/openapi.yaml`.
+
+## Run it locally
+
+```bash
+# 1. Mock API (in ../Dental-Server)
+npm install && npm start          # http://localhost:3001/api · docs at http://localhost:3001/docs
+
+# 2. This app
+npm install
+cp .env.example .env.local        # set EXPO_PUBLIC_API_URL (see the comments in the file)
+npx expo start                    # press w for web, a for an Android emulator
+```
+
+Demo login: `admin@manadent.local` / `admin123` (shown on the login screen in development).
+
+On a real phone, `EXPO_PUBLIC_API_URL` must be your PC's LAN address (printed by the server at startup), for example `http://192.168.1.20:3001/api`, and both devices must be on the same Wi-Fi.
+
+## Checks
+
+```bash
+npm run typecheck                 # tsc --noEmit
+npm run lint                      # expo lint
+npm run export:web                # static web build → dist/
+```
+
+The web build is a single-page app (`web.output: "single"`). Whatever hosts `dist/` must rewrite unknown paths to `index.html`; otherwise deep links like `/more/preferences` return 404 on reload. `npx expo serve` does not do this rewrite.
+
+## Build the Android APK (EAS, in the cloud)
+
+1. Create a free account at expo.dev, then run `npx eas-cli@latest login`.
+2. Run `npx eas-cli@latest init` once to link the project.
+3. In `eas.json` → `build.preview.env.EXPO_PUBLIC_API_URL`, put the API address the phone will use. The value is baked into the APK at build time. The `192.168.1.100` already there is a placeholder.
+4. Run `npx eas-cli@latest build -p android --profile preview`. When it finishes, open the link on the phone and install the APK. You may need to allow "install unknown apps".
+
+Plain `http://` is allowed in the APK (`usesCleartextTraffic` in `app.json`) because the mock server has no HTTPS. Turn this off once the real backend runs over HTTPS.
+
+## Code map
+
+```
+src/
+├─ app/                 routes only (Expo Router)
+│  ├─ _layout.tsx       providers + auth gate (Stack.Protected)
+│  ├─ login.tsx
+│  └─ (app)/            signed-in area; _layout renders the AppShell
+│     ├─ (home)/        dashboard  → /
+│     ├─ appointments/  → /appointments
+│     ├─ patients/      → /patients
+│     ├─ invoices/      → /invoices
+│     └─ more/          → /more, /more/clinic, /more/services, /more/preferences, /more/components (dev only)
+├─ screens/             screen bodies rendered by the routes
+├─ components/          design-system primitives + app-shell (.tsx Android tabs, .web.tsx sidebar/bottom bar)
+├─ lib/api/             fetch client, endpoints, React Query client
+├─ lib/auth/            auth context, token storage (SecureStore / localStorage on web)
+├─ lib/i18n/            i18next setup, en/it/sq resources, date/money formatters
+├─ lib/navigation/      tab definitions, shared stack header options
+├─ theme/               colours, gradients, spacing, radius, shadows, type ramp
+└─ types/api.ts         domain types mirroring openapi.yaml
+```
+
+Adding a UI string means adding it to `src/lib/i18n/locales/en.ts`. TypeScript then reports any key missing from `it.ts` or `sq.ts`.

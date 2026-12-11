@@ -1,0 +1,18 @@
+import { Stack } from 'expo-router/stack';
+import { useTranslation } from 'react-i18next';
+
+import { useStackScreenOptions } from '@/lib/navigation/stack-options';
+
+export default function MoreLayout() {
+  const { t } = useTranslation();
+  const screenOptions = useStackScreenOptions();
+  return (
+    <Stack screenOptions={screenOptions}>
+      <Stack.Screen name="index" options={{ title: t('nav.more') }} />
+      <Stack.Screen name="clinic" options={{ title: t('more.clinicProfile') }} />
+      <Stack.Screen name="services" options={{ title: t('more.services') }} />
+      <Stack.Screen name="preferences" options={{ title: t('more.preferences') }} />
+      <Stack.Screen name="components" options={{ title: t('more.componentGallery') }} />
+    </Stack>
+  );
+}

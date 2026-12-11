@@ -1,0 +1,178 @@
+# ManaDent — Project Instructions
+
+> The standing rules for this project. Claude reads this file at the start of every session (via `CLAUDE.md`)
+> and bases its suggestions and code on it. When the owner gives a new standing rule, add it here.
+> Keep rules short and testable. Last updated: DMS-0001.
+
+## 1. Project in one paragraph
+
+ManaDent is a dental-clinic admin app for a single user (the owner). Android APK + web, one codebase
+(Expo / React Native / TypeScript). Features: patients, appointments, clinic setup, services, pro-forma
+invoice PDF. Languages: English, Italian, Albanian. Invoices in ALL or EUR (chosen per invoice).
+Not published to any store. The backend is a json-server mock for now (`../Dental-Server`), MongoDB later.
+Plan and phases: [`../PLAN.md`](../PLAN.md). Work history: [`docs/`](./README.md).
+
+## 2. Working agreements (how we work together)
+
+1. **Phases need approval.** Never start the next phase in `PLAN.md` until the owner approves the previous one.
+2. **Tickets.** Work is tracked with ticket codes `DMS-<4-digit number>` (e.g. `DMS-0001`). The owner gives the
+   code; the ticket's description becomes the file name (see §3).
+3. **"Document the work".** When the owner asks to document the work done in a chat, create/update the ticket
+   file in `docs/` as described in §3. The owner supplies the ticket code; if missing, ask for it.
+4. **Credentials are never used or stored.** If the owner shares a login or password in chat, do not use it,
+   do not write it to files or memory, and advise changing it.
+5. **Ask before** anything outward-facing or hard to reverse (pushing, publishing, deleting, building on EAS).
+6. **Verify before declaring done:** `npx tsc --noEmit` and `npx expo lint` must both be clean (add tests/other
+   checks once they exist). Report honestly what was and was not verified (e.g. "not run on a device").
+7. **Expo changes fast.** Check the installed SDK version (`package.json`) and the matching versioned docs
+   before touching Expo/RN APIs. Install packages with `npx expo install`, never `npm add`.
+
+## 3. Documentation rules (`docs/`)
+
+- Folder layout:
+  ```
+  docs/
+    README.md                      index of all tickets + reading order
+    INSTRUCTIONS.md                this file
+    tickets/
+      DMS-0001_Initial_Project_Discussion_And_Architecture.md
+      DMS-0002_<Description_With_Underscores>.md
+  ```
+- **File name:** `DMS-<4 digits>_<Description_In_Title_Case_With_Underscores>.md`.
+- **Each ticket document contains** (omit a section only if truly empty):
+  1. Summary — what the ticket was and the outcome, in 3–5 lines.
+  2. Discussion & decisions — what was discussed, what was decided, what was assumed (mark assumptions).
+  3. What changed — **per file**: path and what it does / what was done to it. Group by folder.
+  4. Architecture / design notes — only what is new or changed in this ticket.
+  5. How to run / verify — commands, and the checks that were actually run with their results.
+  6. Version — version before → after and why (see §6).
+  7. Open points / follow-ups.
+- Write for a developer who joins later and has not seen the chat. No chat-only references ("as I said above").
+- After documenting, add the ticket to the table in `docs/README.md` and an entry to `CHANGELOG.md`.
+- Update living docs in the same ticket if they became stale (`README.md`, `PLAN.md`, `../Dental-Server/README.md`).
+
+## 4. TypeScript rules
+
+### 4.1 Types everywhere
+- `strict` stays on. No implicit `any`; avoid explicit `any` (use `unknown` and narrow).
+- Declare types for: function parameters, **function return types**, class properties, class method return
+  types, exported constants where inference would be too wide, and component props (named `type`/`interface`).
+- Prefer `type` aliases for unions/props and `interface` for contracts that classes `implement`.
+- API shapes live in `src/types/api.ts` and mirror `../Dental-Server/openapi.yaml`. Change both together.
+- Use `as const` / `satisfies` for lookup tables instead of loosening types.
+
+### 4.2 Classes: members, access modifiers, order
+- **Always write an explicit access modifier** on every property and method: `public`, `protected`, `private`
+  (use `readonly` wherever a value never changes after construction). Use `#private` only if runtime privacy is needed.
+- **Order of class members** (top to bottom):
+  1. `static` properties → `static` methods
+  2. instance **properties**: `public` → `protected` → `private` (readonly/constants first within each group)
+  3. `constructor`
+  4. instance **methods**: `public` → `protected` → `private`
+  5. Accessors (`get`/`set`) sit with the methods of the same visibility, before ordinary methods of that group.
+  Properties always come before methods.
+- Every method declares its return type (`void`, `Promise<T>`, …).
+- Constructor parameter properties are allowed for simple injection, but must carry a modifier
+  (`constructor(private readonly http: HttpClient) {}`).
+- One class per file, file named after the class in kebab-case (`api-client.ts` → `ApiClient`).
+
+### 4.3 Object-oriented design (use the four pillars where they fit)
+- **Encapsulation:** state is `private`/`protected`; expose behaviour through small public methods, not fields.
+- **Abstraction:** depend on interfaces / abstract classes, not on concrete implementations
+  (e.g. `TokenStorage`, `HttpClient`, `PdfRenderer`). Callers must not know which implementation they got.
+- **Inheritance:** use for true "is-a" families with shared behaviour (e.g. `ApiError` → `NetworkError`,
+  `UnauthorizedError`, `ValidationError`; a base `Repository<T>`). Keep hierarchies shallow (≤ 3 levels).
+  Prefer composition over inheritance when the relation is "has-a" or only code reuse is wanted.
+- **Polymorphism:** one interface, several implementations chosen at runtime or per platform
+  (e.g. SecureStore vs localStorage token storage; invoice renderer per currency/format; mock vs real API client).
+- **React boundary (important):** React function components and hooks stay **functions** — do not turn UI into
+  classes. Put OOP in the non-UI layer: API clients, repositories/services, storage, error types, formatters,
+  PDF generation, validation. Components call these through hooks.
+- Do not add classes or abstractions "just in case". Introduce one when there are ≥ 2 implementations or a
+  clear seam to test/replace (e.g. the future MongoDB backend).
+
+### 4.4 General style
+- File names: kebab-case. Components: PascalCase named exports. Hooks: `use-*.ts` exporting `useX`.
+- Platform-specific files use `.web.ts(x)` / `.android.ts(x)` with an identical exported API and a default file.
+- Routes only in `src/app`; everything else outside it (screens in `src/screens`, shared UI in `src/components`).
+- Design values come from `src/theme`; no hard-coded colours/spacing in screens.
+- All user-visible strings go through i18n keys in **all three** locales (`en`, `it`, `sq`) — the type system
+  enforces it.
+- Prefer small pure functions; no `console.log` left in committed code.
+
+### 4.5 Enforcement
+Rules above are the standard even when a tool does not check them yet. ESLint (`eslint.config.js`) enforces
+what it can: `explicit-member-accessibility` and `member-ordering` are errors for `src/**` (the member order in §4.2). Missing return types and no-`any` are not yet linted. Existing code that predates a rule is migrated opportunistically
+when touched, not in drive-by rewrites.
+
+## 5. Git rules
+
+- Commit only when the owner asks. Branch off `master` for features (`feature/DMS-0002-short-name`,
+  `bugfix/…`, `hotfix/…`).
+- **Commit message:** `DMS-0002: imperative summary` (≤ 72 chars), blank line, body explaining *why*.
+  Include the version when it changed: `DMS-0002: add patient list (v0.2.0)`.
+- Never commit secrets (`.env.local`, credentials, tokens).
+
+## 6. Versioning (every commit)
+
+**Every commit changes the version**, following [Semantic Versioning](https://semver.org) `MAJOR.MINOR.PATCH`:
+
+| Kind of change | Bump | Example |
+|---|---|---|
+| **Breaking change** — API/contract incompatible, data reset needed, removed feature, anything that forces the owner or users to change something | **MAJOR** (`+1.0.0`) | 1.4.2 → 2.0.0 |
+| **Feature** — new user-visible capability, new screen/endpoint, new phase deliverable | **MINOR** (`0.+1.0`, patch resets) | 1.4.2 → 1.5.0 |
+| **Bugfix** — fixes incorrect behaviour found in normal development | **PATCH** (`0.0.+1`) | 1.4.2 → 1.4.3 |
+| **Hotfix** — urgent fix to something already built/distributed (APK in use, deployed web) | **PATCH** (`0.0.+1`), on a `hotfix/` branch, labelled `hotfix` in the changelog | 1.4.2 → 1.4.3 |
+| Docs-only, refactor, tooling, tests (no behaviour change) | **PATCH** | 1.4.2 → 1.4.3 |
+
+Rules:
+- Version lives in **both** `package.json` (`version`) and `app.json` (`expo.version`). Keep them identical.
+  The Android `versionCode` is auto-incremented by EAS (`appVersionSource: remote`), never edited by hand.
+- While the major version is `0` the app is pre-release (before the first real use): features bump MINOR,
+  everything else PATCH, and breaking changes may bump MINOR. First real use = `1.0.0`.
+- If one commit contains several kinds of change, apply the highest bump once.
+- Record each bump in `CHANGELOG.md` (version, date, ticket code, type, one-line summary) and in the ticket doc.
+- The mock server (`../Dental-Server/package.json`) is versioned separately; bump it when its API changes
+  and note the front-end version it pairs with.
+
+### 6.1 Semantic Versioning 2.0.0 — the reference rules (https://semver.org)
+
+The table above applies these rules to ManaDent. When in doubt, the spec wins. Summary of the spec:
+
+1. **Public API.** SemVer needs a declared public API. For ManaDent that is: the REST contract in
+   `../Dental-Server/openapi.yaml`, the persisted data shapes, and what the owner sees/does in the app.
+2. **Format `X.Y.Z`** — non-negative integers, no leading zeroes, each increases numerically (1.9.0 → 1.10.0).
+3. **A released version is immutable.** Never edit what a version contains after releasing it; ship a new version.
+4. **`0.y.z` is initial development.** Anything may change at any time; the API is not stable.
+   Start at `0.1.0` and increase MINOR for each release (this is where ManaDent is now).
+5. **`1.0.0` defines the public API.** Release it when the app is in real use or something depends on a stable API.
+6. **PATCH** (`x.y.Z`): only backward-compatible bug fixes (an internal change that corrects incorrect behaviour).
+7. **MINOR** (`x.Y.z`): new backward-compatible functionality. **Also required when something is marked deprecated.**
+   PATCH resets to 0.
+8. **MAJOR** (`X.y.z`): any backward-incompatible change. MINOR and PATCH reset to 0.
+9. **Pre-releases**: append `-identifier` (`1.0.0-alpha`, `1.0.0-rc.1`). Identifiers use `[0-9A-Za-z-]`, are not
+   empty, numeric ones have no leading zeroes. A pre-release is lower than its normal version.
+10. **Build metadata**: append `+identifier` (`1.0.0+20261211`); ignored when comparing versions.
+11. **Precedence** compares major, minor, patch numerically, then pre-release identifiers left to right
+    (numeric < alphanumeric; more fields wins if all earlier ones are equal):
+    `1.0.0-alpha < 1.0.0-alpha.1 < 1.0.0-alpha.beta < 1.0.0-beta < 1.0.0-beta.2 < 1.0.0-beta.11 < 1.0.0-rc.1 < 1.0.0`.
+
+FAQ decisions we follow:
+- **Deprecation:** document it, ship a MINOR with the deprecation, keep it for at least one MINOR, then remove it in a MAJOR.
+- **Accidental breaking change in a MINOR/PATCH:** do not edit the released version; release a fixed version that
+  restores compatibility and note the bad version in `CHANGELOG.md`. If reverting would hurt more than keeping it, bump MAJOR.
+- **Updating our own dependencies** without changing our API is compatible: PATCH for a fix, MINOR if it adds functionality.
+- **Git tags** use a `v` prefix (`v0.1.0`); the version itself (in files, changelog) has no `v`.
+- Pre-release labels (`-alpha`, `-rc.N`) are optional; use them for APK test builds that are not yet accepted.
+
+## 7. Where things live (quick map)
+
+| Need | Look here |
+|---|---|
+| Project plan & phases | `PLAN.md` |
+| How to run, build an APK | `README.md` |
+| History of work, architecture, per-file notes | `docs/tickets/` |
+| API contract | `../Dental-Server/openapi.yaml` (and `/docs` when the server runs) |
+| API types / client | `src/types/api.ts`, `src/lib/api/` |
+| Design tokens / shared UI | `src/theme/`, `src/components/` |
+| Translations | `src/lib/i18n/locales/{en,it,sq}.ts` |
