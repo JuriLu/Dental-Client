@@ -4,6 +4,7 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { colors, radius, shadows, spacing } from '@/theme';
 
 import { AppText } from './app-text';
+import { Icon, type IconName } from './icon';
 
 type CardProps = PropsWithChildren<{ style?: StyleProp<ViewStyle>; padded?: boolean }>;
 
@@ -13,19 +14,35 @@ export function Card({ children, style, padded = true }: CardProps) {
 
 type SectionCardProps = PropsWithChildren<{
   title: string;
+  /** Small icon tile before the title, as in the reference forms. */
+  icon?: IconName;
+  /** One line under the title. */
+  subtitle?: string;
   /** Right side of the header, e.g. a "View all" button. */
   action?: ReactNode;
   style?: StyleProp<ViewStyle>;
 }>;
 
 /** A titled card: the reference designs group every form/list section this way. */
-export function SectionCard({ title, action, children, style }: SectionCardProps) {
+export function SectionCard({ title, icon, subtitle, action, children, style }: SectionCardProps) {
   return (
     <Card style={[styles.section, style]}>
       <View style={styles.header}>
-        <AppText variant="headline" accessibilityRole="header" style={styles.title}>
-          {title}
-        </AppText>
+        {icon ? (
+          <View style={styles.iconTile}>
+            <Icon name={icon} size={20} color={colors.primary} />
+          </View>
+        ) : null}
+        <View style={styles.titles}>
+          <AppText variant="headline" accessibilityRole="header">
+            {title}
+          </AppText>
+          {subtitle ? (
+            <AppText variant="caption" tone="muted">
+              {subtitle}
+            </AppText>
+          ) : null}
+        </View>
         {action}
       </View>
       {children}
@@ -44,6 +61,15 @@ const styles = StyleSheet.create({
   },
   padded: { padding: spacing.md },
   section: { gap: spacing.ms },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
-  title: { flexShrink: 1 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.ms },
+  iconTile: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.sm + 2,
+    borderCurve: 'continuous',
+    backgroundColor: colors.primarySoft,
+  },
+  titles: { flex: 1, flexShrink: 1, gap: spacing.xxs },
 });

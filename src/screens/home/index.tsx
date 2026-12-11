@@ -5,8 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { AppText, Avatar, Badge, Button, Card, Icon, InfoBanner, Screen, SectionCard, type IconName } from '@/components';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
-import { ApiError } from '@/lib/api/client';
-import { dashboardApi } from '@/lib/api/endpoints';
+import { api, errorMessageKey } from '@/lib/api';
 import { queryKeys } from '@/lib/api/query-client';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useFormatters } from '@/lib/i18n/use-formatters';
@@ -20,11 +19,10 @@ export function HomeScreen() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { wide, medium } = useBreakpoint();
-  const dashboard = useQuery({ queryKey: queryKeys.dashboard(), queryFn: () => dashboardApi.get() });
+  const dashboard = useQuery({ queryKey: queryKeys.dashboard(), queryFn: ({ signal }) => api.dashboard.get(undefined, signal) });
   const data = dashboard.data;
 
-  const errorMessage =
-    dashboard.error instanceof ApiError && dashboard.error.isNetworkError ? t('common.networkError') : t('common.errorGeneric');
+  const errorMessage = t(errorMessageKey(dashboard.error));
 
   return (
     <Screen

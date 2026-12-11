@@ -5,6 +5,8 @@
 export type Language = 'en' | 'it' | 'sq';
 export type Currency = 'ALL' | 'EUR';
 
+export const CURRENCIES = ['ALL', 'EUR'] as const satisfies readonly Currency[];
+
 export type Preferences = {
   language: Language;
   /** date-fns format string, e.g. "dd/MM/yyyy" */
@@ -22,6 +24,11 @@ export type User = {
 };
 
 export type LoginResponse = { token: string; user: User };
+
+/** Body of `PATCH /me`: any subset of the profile; `preferences` is merged, not replaced. */
+export type UserUpdate = Partial<Pick<User, 'firstName' | 'lastName' | 'email'>> & {
+  preferences?: Partial<Preferences>;
+};
 
 type Timestamps = { createdAt: string; updatedAt: string };
 
@@ -55,13 +62,18 @@ export type Clinic = {
   updatedAt: string;
 };
 
-export type Service = Timestamps & {
-  id: string;
+/** Body of `PUT /clinic`: everything except the server-owned timestamp. */
+export type ClinicInput = Omit<Clinic, 'updatedAt'>;
+
+/** Body of `POST /services` and `PUT /services/{id}` (`ServiceInput` in openapi.yaml). */
+export type ServiceInput = {
   name: string;
   category: string | null;
   prices: Record<Currency, number>;
   active: boolean;
 };
+
+export type Service = Timestamps & ServiceInput & { id: string };
 
 export type PatientStatus = 'active' | 'inactive';
 

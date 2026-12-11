@@ -2,7 +2,7 @@
   "expo": {
     "name": "ManaDent",
     "slug": "manadent",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "manadent",
@@ -40,6 +40,18 @@
       ],
       "expo-localization",
       "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "microphonePermission": false,
+          "colors": {
+            "cropToolbarColor": "#2A0E8F",
+            "cropToolbarIconColor": "#FFFFFF",
+            "cropToolbarActionTextColor": "#FFFFFF",
+            "cropBackButtonIconColor": "#FFFFFF"
+          }
+        }
+      ],
       [
         "expo-build-properties",
         {

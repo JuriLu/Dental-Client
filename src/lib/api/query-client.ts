@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 
-import { ApiError } from './client';
+import { ApiError } from './errors';
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -13,6 +13,13 @@ export const queryClient = new QueryClient({
   },
 });
 
+/** Every React Query key in one place, so invalidation can't drift from the queries. */
 export const queryKeys = {
   dashboard: (date?: string) => ['dashboard', date ?? 'today'] as const,
-};
+  clinic: ['clinic'] as const,
+  services: {
+    all: ['services'] as const,
+    list: () => ['services', 'list'] as const,
+    detail: (id: string) => ['services', 'detail', id] as const,
+  },
+} as const;

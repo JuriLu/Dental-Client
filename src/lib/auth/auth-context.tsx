@@ -1,8 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, use, useEffect, useState, type PropsWithChildren } from 'react';
 
-import { ApiError, setAuthToken, setUnauthorizedHandler } from '@/lib/api/client';
-import { authApi } from '@/lib/api/endpoints';
+import { api, httpClient, UnauthorizedError } from '@/lib/api';
 import { queryClient } from '@/lib/api/query-client';
 import { restoreLanguage, setLanguage } from '@/lib/i18n';
 import type { Language, Preferences, User } from '@/types/api';
@@ -36,7 +35,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [sessionExpired, setSessionExpired] = useState(false);
 
   async function clearSession() {
-    setAuthToken(null);
+    httpClient.setAuthToken(null);
     await Promise.all([tokenStorage.clear(), AsyncStorage.removeItem(USER_CACHE_KEY)]);
     queryClient.clear();
     setUser(null);
@@ -53,7 +52,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         if (!cancelled) setStatus('signedOut');
         return;
       }
-      setAuthToken(token);
+      httpClient.setAuthToken(token);
       const cached = await AsyncStorage.getItem(USER_CACHE_KEY);
       if (cached && !cancelled) {
         const cachedUser = JSON.parse(cached) as User;
@@ -62,14 +61,14 @@ export function AuthProvider({ children }: PropsWithChildren) {
         setStatus('signedIn');
       }
       try {
-        const fresh = await authApi.me();
+        const fresh = await api.auth.me();
         if (cancelled) return;
         await applyUser(fresh);
         setUser(fresh);
         setStatus('signedIn');
       } catch (error) {
         if (cancelled) return;
-        if (error instanceof ApiError && error.status === 401) {
+        if (error instanceof UnauthorizedError) {
           await clearSession();
         } else if (!cached) {
           // Server unreachable and nothing cached: we can't show anything useful, go to login.
@@ -83,16 +82,16 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }, []);
 
   useEffect(() => {
-    setUnauthorizedHandler(() => {
+    httpClient.setUnauthorizedHandler(() => {
       setSessionExpired(true);
       void clearSession();
     });
-    return () => setUnauthorizedHandler(null);
+    return () => httpClient.setUnauthorizedHandler(null);
   }, []);
 
   async function signIn(email: string, password: string) {
-    const { token, user: signedIn } = await authApi.login(email.trim(), password);
-    setAuthToken(token);
+    const { token, user: signedIn } = await api.auth.login(email.trim(), password);
+    httpClient.setAuthToken(token);
     await tokenStorage.set(token);
     await applyUser(signedIn);
     setSessionExpired(false);
@@ -102,7 +101,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   async function signOut() {
     // Fire and forget: the mock server has nothing to revoke, and we sign out locally regardless.
-    authApi.logout().catch(() => undefined);
+    api.auth.logout().catch(() => undefined);
     await clearSession();
   }
 
@@ -111,7 +110,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     // Optimistic: switch language immediately so the UI responds on tap.
     if (patch.language) await setLanguage(patch.language as Language);
     try {
-      const updated = await authApi.updateMe({ preferences: patch });
+      const updated = await api.auth.updateMe({ preferences: patch });
       await applyUser(updated);
       setUser(updated);
     } catch (error) {

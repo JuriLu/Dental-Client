@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { colors, layout, radius, shadows, spacing, type } from '@/theme';
 
-import { AppText } from './app-text';
+import { Field } from './field';
 import { Icon, type IconName } from './icon';
 
 export type TextFieldProps = Omit<TextInputProps, 'style'> & {
@@ -18,20 +18,28 @@ export type TextFieldProps = Omit<TextInputProps, 'style'> & {
   ref?: Ref<TextInputInstance>;
 };
 
-export function TextField({ label, required, error, hint, icon, password, ref, onFocus, onBlur, ...props }: TextFieldProps) {
+export function TextField({
+  label,
+  required,
+  error,
+  hint,
+  icon,
+  password,
+  ref,
+  onFocus,
+  onBlur,
+  ...props
+}: TextFieldProps) {
   const { t } = useTranslation();
   const [focused, setFocused] = useState(false);
   const [revealed, setRevealed] = useState(false);
 
   return (
-    <View style={styles.container}>
-      <AppText variant="label" tone="secondary">
-        {label}
-        {required ? <AppText variant="label" tone="danger"> *</AppText> : null}
-      </AppText>
+    <Field label={label} required={required} hint={hint} error={error}>
       <View
         style={[
           styles.field,
+          props.multiline && styles.fieldMultiline,
           focused && styles.fieldFocused,
           error ? styles.fieldError : null,
           props.editable === false && styles.fieldDisabled,
@@ -44,7 +52,7 @@ export function TextField({ label, required, error, hint, icon, password, ref, o
           selectionColor={colors.primary}
           secureTextEntry={password && !revealed}
           autoCapitalize={password ? 'none' : props.autoCapitalize}
-          style={styles.input}
+          style={[styles.input, props.multiline && styles.inputMultiline]}
           onFocus={(e) => {
             setFocused(true);
             onFocus?.(e);
@@ -61,26 +69,16 @@ export function TextField({ label, required, error, hint, icon, password, ref, o
             accessibilityLabel={revealed ? t('auth.hidePassword') : t('auth.showPassword')}
             hitSlop={spacing.sm}
             onPress={() => setRevealed((r) => !r)}
-            style={({ pressed }) => [styles.eye, pressed && { opacity: 0.6 }]}>
+            style={({ pressed }) => [styles.eye, pressed && styles.eyePressed]}>
             <Icon name={revealed ? 'visibility_off' : 'visibility'} size={20} color={colors.textMuted} />
           </Pressable>
         ) : null}
       </View>
-      {error ? (
-        <AppText variant="caption" tone="danger" accessibilityLiveRegion="polite">
-          {error}
-        </AppText>
-      ) : hint ? (
-        <AppText variant="caption" tone="muted">
-          {hint}
-        </AppText>
-      ) : null}
-    </View>
+    </Field>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { gap: spacing.xs + spacing.xxs },
   field: {
     minHeight: layout.inputHeight,
     flexDirection: 'row',
@@ -93,6 +91,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderCurve: 'continuous',
   },
+  fieldMultiline: { alignItems: 'flex-start' },
   fieldFocused: { borderColor: colors.primary, boxShadow: shadows.focus },
   fieldError: { borderColor: colors.danger },
   fieldDisabled: { backgroundColor: colors.surfaceMuted },
@@ -104,5 +103,7 @@ const styles = StyleSheet.create({
     // RN-web draws its own focus ring; the field border already shows focus.
     outlineStyle: 'none' as never,
   },
+  inputMultiline: { minHeight: 88, textAlignVertical: 'top' },
   eye: { padding: spacing.xs },
+  eyePressed: { opacity: 0.6 },
 });

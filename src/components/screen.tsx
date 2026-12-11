@@ -7,6 +7,8 @@ import { colors, layout, spacing } from '@/theme';
 type ScreenProps = PropsWithChildren<{
   /** Rendered edge-to-edge above the padded content (e.g. a gradient hero). */
   header?: ReactNode;
+  /** Pinned below the scrolling content (e.g. a save bar). */
+  footer?: ReactNode;
   maxWidth?: number;
   refreshing?: boolean;
   onRefresh?: () => void;
@@ -19,6 +21,7 @@ type ScreenProps = PropsWithChildren<{
  */
 export function Screen({
   header,
+  footer,
   maxWidth = layout.maxContentWidth,
   refreshing,
   onRefresh,
@@ -26,7 +29,7 @@ export function Screen({
   children,
 }: ScreenProps) {
   const { medium } = useBreakpoint();
-  return (
+  const scroll = (
     <ScrollView
       style={styles.scroll}
       contentInsetAdjustmentBehavior="automatic"
@@ -46,6 +49,13 @@ export function Screen({
         {children}
       </View>
     </ScrollView>
+  );
+  if (!footer) return scroll;
+  return (
+    <View style={styles.scroll}>
+      {scroll}
+      {footer}
+    </View>
   );
 }
 

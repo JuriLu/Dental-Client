@@ -6,11 +6,13 @@ Start here. Rules for how this folder is maintained are in [INSTRUCTIONS.md](./I
 1. [`../README.md`](../README.md) — run the app, build the APK.
 2. [`../PLAN.md`](../PLAN.md) — what we are building and the phases.
 3. [DMS-0001](./tickets/DMS-0001_Initial_Project_Discussion_And_Architecture.md) — decisions, architecture, per-file notes, how the backend runs.
-4. [`../../Dental-Server/README.md`](../../Dental-Server/README.md) and `openapi.yaml` — the API.
+4. [DMS-0002](./tickets/DMS-0002_Clinic_Setup_Services_And_Unit_Tests.md) — API layer (classes, repositories), forms + validation pattern, clinic and services.
+5. [`../../Dental-Server/README.md`](../../Dental-Server/README.md) and `openapi.yaml` — the API.
 
 ## Tickets
 | Ticket | Title | Version | Date |
 |---|---|---|---|
 | [DMS-0001](./tickets/DMS-0001_Initial_Project_Discussion_And_Architecture.md) | Initial Project Discussion And Architecture (phases 0 + 1) | 0.1.0 | 2026-12-11 |
+| [DMS-0002](./tickets/DMS-0002_Clinic_Setup_Services_And_Unit_Tests.md) | Clinic Setup, Services And Unit Tests (phase 2) | 0.2.0 | 2026-12-11 |
 
 > New ticket: create `tickets/DMS-<number>_<Description>.md`, add a row above, add a `CHANGELOG.md` entry.

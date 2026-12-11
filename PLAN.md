@@ -203,7 +203,9 @@ Dental-Client/
 │  ├─ screens/                   # screen bodies the routes render (+ their private parts)
 │  ├─ components/                # design-system primitives, app-shell(.web).tsx
 │  ├─ hooks/                     # use-breakpoint …
-│  ├─ lib/api/                   # fetch client (token, ApiError), endpoints, React Query client
+│  ├─ lib/api/                   # HttpClient + FetchHttpClient, error classes, repositories, React Query client
+│  ├─ lib/<feature>/              # form schemas and pure logic per feature (clinic, services, …)
+│  ├─ lib/validation/            # shared zod field schemas, server-error mapping
 │  ├─ lib/auth/                  # auth context, token storage (SecureStore | localStorage)
 │  ├─ lib/i18n/                  # i18next setup, locales/en.ts · it.ts · sq.ts, formatters
 │  ├─ lib/navigation/            # tab definitions, shared header options
@@ -235,7 +237,7 @@ Each phase ends with something you can **open and click**, checked on web and on
 - **First Android APK build + web deploy**, to prove the pipeline early
 - **Done when:** you can log in and navigate every (empty) section on web and on the installed APK, switch language, and you approve the look.
 
-### Phase 2 — Clinic setup & services (1–2 days)
+### Phase 2 — Clinic setup & services — 🟡 code done 2026-12-11 (DMS-0002), awaiting your review on device
 - Clinic profile form (logo upload/pick, contact, tax ID, default currency, dentist, invoice settings, default duration)
 - Services price list with ALL + EUR prices: list + add/edit/delete + search
 - My settings: language, date format, week start (saved via `PATCH /me`)

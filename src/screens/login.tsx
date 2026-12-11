@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
 import { AppText, Button, Card, GradientBackground, Icon, InfoBanner, TextField } from '@/components';
-import { ApiError } from '@/lib/api/client';
+import { errorMessageKey, UnauthorizedError } from '@/lib/api';
 import { useAuth } from '@/lib/auth/auth-context';
 import { LANGUAGES, setLanguage } from '@/lib/i18n';
 import { colors, radius, spacing } from '@/theme';
@@ -39,9 +39,7 @@ export function LoginScreen() {
     try {
       await signIn(email, password);
     } catch (error) {
-      if (error instanceof ApiError && error.status === 401) setSubmitError(t('auth.invalidCredentials'));
-      else if (error instanceof ApiError && error.isNetworkError) setSubmitError(t('common.networkError'));
-      else setSubmitError(t('common.errorGeneric'));
+      setSubmitError(error instanceof UnauthorizedError ? t('auth.invalidCredentials') : t(errorMessageKey(error)));
     }
   });
 

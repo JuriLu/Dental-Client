@@ -4,7 +4,8 @@ import { enGB, it as itLocale, sq as sqLocale } from 'date-fns/locale';
 import type { Currency, Language } from '@/types/api';
 
 const dateLocales: Record<Language, Locale> = { en: enGB, it: itLocale, sq: sqLocale };
-const intlLocales: Record<Language, string> = { en: 'en-GB', it: 'it-IT', sq: 'sq-AL' };
+/** BCP 47 tags for Intl APIs (number formatting, collation). */
+export const intlLocales = { en: 'en-GB', it: 'it-IT', sq: 'sq-AL' } as const satisfies Record<Language, string>;
 
 export function formatDate(date: Date | string, pattern: string, language: Language) {
   const value = typeof date === 'string' ? new Date(date) : date;

@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/screens/coming-soon';
+import { ClinicScreen } from '@/screens/clinic';
 
 export default function ClinicRoute() {
-  return <ComingSoon icon="apartment" phase={2} />;
+  return <ClinicScreen />;
 }
