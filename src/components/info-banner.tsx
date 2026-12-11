@@ -29,6 +29,7 @@ export function InfoBanner({ message, title, tone = 'info', action, style }: Inf
   return (
     <View
       style={[styles.banner, { backgroundColor: bg }, style]}
+      accessible
       accessibilityRole={tone === 'danger' ? 'alert' : undefined}
       accessibilityLiveRegion="polite">
       <Icon name={toneIcon[tone]} size={20} color={fg} />

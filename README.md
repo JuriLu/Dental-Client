@@ -25,7 +25,9 @@ On a real phone, `EXPO_PUBLIC_API_URL` must be your PC's LAN address (printed by
 npm run check                     # all three below — run before calling anything done
 npm run typecheck                 # tsc --noEmit
 npm run lint                      # expo lint
-npm test                          # Vitest unit tests (npm run test:watch while coding)
+npm test                          # Vitest (pure logic, *.test.ts) + Jest (components, hooks, screens, *.test.tsx)
+npm run test:unit                 # Vitest only (npm run test:watch while coding)
+npm run test:ui                   # Jest only (npm run test:ui:watch)
 npm run export:web                # static web build → dist/
 ```
 
@@ -63,7 +65,7 @@ src/
 ├─ lib/i18n/            i18next setup, en/it/sq resources, date/money formatters
 ├─ lib/navigation/      tab definitions, shared stack header options
 ├─ hooks/               React Query data hooks (use-clinic, use-services) + use-breakpoint
-├─ test/                shared unit-test fixtures
+├─ test/                test helpers: fixtures, render helpers, router/auth mocks, Jest setup
 ├─ theme/               colours, gradients, spacing, radius, shadows, type ramp
 └─ types/api.ts         domain types mirroring openapi.yaml
 ```

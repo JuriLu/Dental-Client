@@ -3,6 +3,12 @@
 Versions follow [Semantic Versioning](https://semver.org); rules in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) §6.
 Newest first. Types: `feature`, `bugfix`, `hotfix`, `breaking`, `chore`.
 
+## 0.2.2 — 2026-12-11 — DMS-0002 — chore
+Phase 2.2: UI tests with Jest (`jest-expo` + React Native Testing Library): 171 tests for the shared components,
+hooks, auth context, utilities and the login, home, more, preferences, clinic and services screens (`npm run test:ui`).
+`InfoBanner` is now one accessible element so the danger tone is announced as an alert. No other behaviour change.
+See [DMS-0002](docs/tickets/DMS-0002_Clinic_Setup_Services_And_Unit_Tests.md).
+
 ## 0.2.1 — 2026-12-11 — DMS-0002 — chore
 Phase 2.1: TypeScript conventions applied to the existing code (explicit return types, named prop types, `Href`-typed
 links, token storage as classes per platform), stricter `tsconfig` flags and lint rules, Vitest with 73 unit tests

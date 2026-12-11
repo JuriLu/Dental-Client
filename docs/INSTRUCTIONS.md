@@ -22,7 +22,7 @@ Plan and phases: [`../PLAN.md`](../PLAN.md). Work history: [`docs/`](./README.md
 4. **Credentials are never used or stored.** If the owner shares a login or password in chat, do not use it,
    do not write it to files or memory, and advise changing it.
 5. **Ask before** anything outward-facing or hard to reverse (pushing, publishing, deleting, building on EAS).
-6. **Verify before declaring done:** `npm run check` must be clean (= `tsc --noEmit` + `expo lint` + `vitest run`).
+6. **Verify before declaring done:** `npm run check` must be clean (= `tsc --noEmit` + `expo lint` + Vitest + Jest).
    Report honestly what was and was not verified (e.g. "not run on a device").
 7. **Expo changes fast.** Check the installed SDK version (`package.json`) and the matching versioned docs
    before touching Expo/RN APIs. Install packages with `npx expo install`, never `npm add`.
@@ -110,17 +110,33 @@ errors for `src/**`: `explicit-member-accessibility`, `member-ordering` (§4.2),
 (inline callbacks exempt), `no-explicit-any`, `consistent-type-imports`, `no-console` (warn/error allowed).
 The compiler flags in §4.1 live in `tsconfig.json`. Not yet enforced: type-aware rules (`no-floating-promises`).
 
-### 4.6 Tests (Vitest)
-- Runner: **Vitest** (`npm test`, `npm run test:watch`). Config: `vitest.config.mts`.
-- Scope: the non-UI layer — everything in `src/lib` that does not import `react-native` or Expo native modules.
-  Keep logic out of components so it can be tested here (pure functions, classes behind interfaces).
-- Place tests next to the code: `foo.ts` → `foo.test.ts`. **Never under `src/app`** (Expo Router would make them routes).
-  Shared test data goes in `src/test/`.
-- Import `describe/it/expect/vi` from `'vitest'` (no globals). Inject dependencies (e.g. a fake `HttpClient`,
-  a fake `fetch`) instead of mocking modules.
-- Every new pure function, schema, repository or class in `src/lib` gets tests in the same ticket.
+### 4.6 Tests (Vitest + Jest)
+Two runners, split by file extension, so they never pick up each other's files:
+
+| | Vitest | Jest (`jest-expo` + React Native Testing Library) |
+|---|---|---|
+| Files | `*.test.ts` | `*.test.tsx` |
+| Runs | `npm run test:unit` | `npm run test:ui` (`test:ui:watch`) |
+| Config | `vitest.config.mts` | `jest.config.js`, setup in `src/test/jest-*.ts` |
+| For | pure TypeScript in `src/lib`, `src/theme` — nothing that imports `react-native` or Expo native modules | components, hooks, screens, and `src/lib` code that touches React Native / Expo modules (auth context, confirm, image picking) |
+
+`npm test` runs both; `npm run check` = typecheck + lint + both.
+
+- Place tests next to the code: `foo.ts` → `foo.test.ts`, `foo.tsx` → `foo.test.tsx`. **Never under `src/app`**
+  (Expo Router would make them routes). Shared helpers/fixtures live in `src/test/`.
+- Import `describe/it/expect/vi` from `'vitest'`, and `describe/it/expect/jest` from `'@jest/globals'` (no globals).
+- Prefer injecting dependencies (a fake `HttpClient`, a fake `fetch`) over mocking modules. In UI tests, replace the
+  data layer with `jest.spyOn(api.<repository>, 'method')`; `expo-router` and the auth context are the only module
+  mocks (`@/test/router-module`, `@/test/auth-module`, state in `@/test/mocks`).
+- UI tests assert on what the user sees and does: find things by role / label / text (`screen.getByRole('button', { name })`),
+  use `t('some.key')` from `@/test/i18n` instead of hard-coded English, drive them with `fireEvent`. No snapshots.
+  RNTL 14: `render`, `fireEvent`, `renderHook` are async — `await` them. `renderWithProviders` adds React Query.
+- Every new pure function, schema, repository or class in `src/lib` gets tests in the same ticket. A new component,
+  hook or screen gets a Jest test once its behaviour has settled (not while the design is still moving).
+- Not unit-tested on purpose: the navigation shells (`app-shell*.tsx`, `stack-options.tsx`, route files in `src/app`) and
+  the dev-only component gallery — they are thin wiring over Expo Router; cover them with an end-to-end test later.
 - Tests must not depend on the machine's time zone or locale data: build dates with `new Date(y, m, d, h, min)`
-  and assert on digits where ICU output may vary.
+  and assert on digits where ICU output may vary. Don't race mocked promises — hold them back by hand if order matters.
 
 ## 5. Git rules
 
@@ -193,6 +209,6 @@ FAQ decisions we follow:
 | API types / client | `src/types/api.ts`, `src/lib/api/` (`api.*` repositories, error classes) |
 | Data hooks (React Query) | `src/hooks/use-*.ts` |
 | Form schemas / validation | `src/lib/<feature>/*-form.ts`, `src/lib/validation/` |
-| Unit tests | `src/**/*.test.ts`, fixtures in `src/test/` |
+| Unit tests | `src/**/*.test.ts` (Vitest), `src/**/*.test.tsx` (Jest), helpers in `src/test/` |
 | Design tokens / shared UI | `src/theme/`, `src/components/` |
 | Translations | `src/lib/i18n/locales/{en,it,sq}.ts` |

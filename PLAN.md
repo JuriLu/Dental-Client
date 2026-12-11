@@ -168,7 +168,7 @@ Invoice       { id, number /* PF-2026-0001, server-assigned */, patientId, curre
 | Icons | Material Symbols via `expo-symbols` (same names on Android and web) |
 | Native bits | expo-image-picker, expo-print, expo-sharing, expo-secure-store, expo-linking |
 | i18n | i18next + react-i18next + expo-localization, with en / it / sq resources and date-fns locales |
-| Tests | **Vitest** for the non-UI layer (`npm test`, since DMS-0002); component tests (jest-expo + RNTL, or Vitest + react-native-web) to decide in Phase 3; Playwright smoke test on web later |
+| Tests | **Vitest** for pure logic and **Jest (jest-expo + React Native Testing Library)** for components, hooks and screens (`npm test`); Playwright smoke test on web later |
 | Build/ship | EAS Build (Android APK), EAS Update (OTA), static web export |
 
 ### Backend during development: json-server (done)

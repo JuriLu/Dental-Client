@@ -4,9 +4,9 @@
 |---|---|
 | Ticket | DMS-0002 |
 | Date | 2026-12-11 |
-| Branch | `feature/DMS-0002-clinic-setup-services` — two commits: Phase 2 (0.2.0), then Phase 2.1 (0.2.1) |
+| Branch | `feature/DMS-0002-clinic-setup-services` — three commits: Phase 2 (0.2.0), Phase 2.1 (0.2.1), Phase 2.2 (0.2.2) |
 | Covers | **Phase 2** of `PLAN.md` (clinic setup, services price list, my settings), a **TypeScript conventions pass** over the existing code, and **Phase 2.1** (unit tests with Vitest) |
-| Version | 0.1.0 → **0.2.0** (Phase 2) → **0.2.1** (Phase 2.1) — see §6 |
+| Version | 0.1.0 → **0.2.0** (Phase 2) → **0.2.1** (Phase 2.1) → **0.2.2** (Phase 2.2) — see §6 |
 | Status | Implemented; typecheck, lint, 73 unit tests and a 21-step browser scenario pass. **Not yet checked on a real Android device / APK.** |
 
 ## 1. Summary
@@ -171,8 +171,10 @@ Screen ──► hook (use-services.ts) ──► api.services (ServiceRepositor
 ```bash
 cd ../Dental-Server && npm start      # mock API
 npx expo start                        # w = web, a = Android
-npm run check                         # tsc + expo lint + vitest
-npm test                              # unit tests only;  npm run test:watch  while developing
+npm run check                         # tsc + expo lint + Vitest + Jest
+npm test                              # both test runners
+npm run test:unit                     # Vitest (src/lib, theme);  npm run test:watch  while developing
+npm run test:ui                       # Jest (components, hooks, screens);  npm run test:ui:watch
 ```
 
 **Checks run for this ticket**
@@ -197,12 +199,13 @@ npm test                              # unit tests only;  npm run test:watch  wh
 
 ## 6. Version
 
-The ticket is committed in two steps, each with its own version (§6 of the instructions: every commit bumps):
+The ticket is committed in three steps, each with its own version (§6 of the instructions: every commit bumps):
 
 | Commit | Content | Bump | Version |
 |---|---|---|---|
 | Phase 2 | Clinic profile, services price list, preferences; the new API layer and components they need; image-picker plugin | MINOR (new features) | 0.1.0 → **0.2.0** |
 | Phase 2.1 | TypeScript conventions on existing code (return types, named props, `Href` typing, token-storage classes, stricter `tsconfig`/lint), Vitest + 73 unit tests, instructions update | PATCH (tooling/refactor/tests, no behaviour change) | 0.2.0 → **0.2.1** |
+| Phase 2.2 | UI tests with Jest + React Native Testing Library (171 tests: components, hooks, auth context, utilities, screens); `InfoBanner` made one accessible element | PATCH (tests; one accessibility tweak) | 0.2.1 → **0.2.2** |
 
 The mock server is unchanged (stays 0.1.0).
 
@@ -210,9 +213,8 @@ The mock server is unchanged (stays 0.1.0).
 
 - **Owner review of Phase 2** on web and on a phone before Phase 3 starts (§2.1 of the instructions). A new APK is
   needed: `expo-image-picker` and `expo-image-manipulator` are native modules.
-- Component tests: Vitest covers `src/lib` only. For screen/component tests, add `jest-expo` + React Native
-  Testing Library (as in `PLAN.md` §6), or Vitest with `react-native-web` aliasing and Expo mocks — decide when
-  Phase 3 forms are in.
+- UI tests (Phase 2.2): done with Jest — see §8. The navigation shells (`app-shell*.tsx`, `stack-options.tsx`, route files)
+  and the dev component gallery are not unit-tested; cover them with an end-to-end test later.
 - `typescript-language-server` is not installed, so the `typescript-lsp` plugin is inactive
   (`npm i -g typescript-language-server typescript` would enable it).
 - Lint rules that need type information (`no-floating-promises`, `no-misused-promises`) are not enabled; they need
@@ -221,3 +223,26 @@ The mock server is unchanged (stays 0.1.0).
   the server's next change.
 - date-fns capitalises Albanian month names ("Dhjetor"); Albanian normally writes them in lower case. Cosmetic.
 - Guard against leaving a form with unsaved changes (Phase 6).
+
+## 8. Phase 2.2 — UI tests (Jest)
+
+**Why a second runner:** components, hooks and screens import `react-native` and Expo modules, which Vitest cannot load.
+Expo's documented route is `jest-expo` + `@testing-library/react-native` (v14, async `render`/`fireEvent`). Files are split by
+extension: `*.test.ts` → Vitest, `*.test.tsx` → Jest (`jest.config.js`). Rules are in `docs/INSTRUCTIONS.md` §4.6.
+
+**Packages (dev):** `jest`, `jest-expo`, `@testing-library/react-native` (installed with `npx expo install`).
+
+**Helpers in `src/test/`:** `jest-mocks.ts` (AsyncStorage and safe-area official mocks, `setupFiles`), `jest-setup.ts` (i18n),
+`render.tsx` (`renderWithProviders`, `renderHookWithProviders`, `setWindowWidth`), `i18n.ts` (typed `t()`),
+`mocks.ts` + `router-module.ts` + `auth-module.ts` (the two module stand-ins: `expo-router`, auth context),
+`fixtures.ts` (adds `user`, `patientSummary`, `appointment`, `dashboard`).
+
+**Result:** 39 Jest files, 171 tests, plus 2 more Vitest files (navigation tables, theme) — `npm run check` clean
+(typecheck, lint, 81 Vitest tests, 171 Jest tests). Covered: 18 components; `useBreakpoint`, `useClinic`, `useServices` family,
+`useFormatters`, `useValidationMessages`; `AuthProvider`; `confirmAsync`; `pickImageAsDataUrl`; `SecureStoreTokenStorage`; screens
+login, home (+hero, appointment row), more, preferences, clinic, services (list, row, new/edit).
+
+**Source change:** `components/info-banner.tsx` — added `accessible` so the whole banner is one element and the danger tone
+is exposed with role `alert` (a test needs it, and screen readers read it as one message).
+
+**Not verified:** on a device; these are simulated-environment tests.
