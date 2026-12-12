@@ -10,6 +10,9 @@ export default function AppointmentsLayout(): JSX.Element {
   return (
     <Stack screenOptions={screenOptions}>
       <Stack.Screen name="index" options={{ title: t('nav.appointments') }} />
+      <Stack.Screen name="new" options={{ title: t('appointments.newAppointment') }} />
+      <Stack.Screen name="[id]/index" options={{ title: t('appointments.appointmentDetails') }} />
+      <Stack.Screen name="[id]/edit" options={{ title: t('appointments.editAppointment') }} />
     </Stack>
   );
 }

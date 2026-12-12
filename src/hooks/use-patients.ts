@@ -48,7 +48,11 @@ export function usePatients(filters: PatientFilters): UseInfiniteQueryResult<Pat
 }
 
 export function usePatient(id: string): UseQueryResult<Patient, Error> {
-  return useQuery({ queryKey: queryKeys.patients.detail(id), queryFn: ({ signal }) => api.patients.get(id, signal) });
+  return useQuery({
+    queryKey: queryKeys.patients.detail(id),
+    queryFn: ({ signal }) => api.patients.get(id, signal),
+    enabled: id !== '',
+  });
 }
 
 export function usePatientAppointments(id: string): UseQueryResult<Appointment[], Error> {

@@ -7,6 +7,7 @@ import { Platform } from 'react-native';
 
 import { FetchHttpClient } from './fetch-http-client';
 import type { HttpClient } from './http-client';
+import { AppointmentRepository } from './repositories/appointment-repository';
 import { AuthRepository } from './repositories/auth-repository';
 import { ClinicRepository } from './repositories/clinic-repository';
 import { DashboardRepository } from './repositories/dashboard-repository';
@@ -23,6 +24,7 @@ export const API_URL: string = resolveApiUrl(
 export const httpClient: HttpClient = new FetchHttpClient({ baseUrl: API_URL });
 
 export const api = {
+  appointments: new AppointmentRepository(httpClient),
   auth: new AuthRepository(httpClient),
   clinic: new ClinicRepository(httpClient),
   dashboard: new DashboardRepository(httpClient),
@@ -32,5 +34,6 @@ export const api = {
 
 export * from './errors';
 export type { HttpClient, Page, QueryParams, RequestOptions } from './http-client';
+export type { AppointmentQuery } from './repositories/appointment-repository';
 export type { PatientQuery } from './repositories/patient-repository';
 export type { ServiceQuery } from './repositories/service-repository';

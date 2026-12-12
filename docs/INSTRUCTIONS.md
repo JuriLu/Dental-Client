@@ -2,7 +2,7 @@
 
 > The standing rules for this project. Claude reads this file at the start of every session (via `CLAUDE.md`)
 > and bases its suggestions and code on it. When the owner gives a new standing rule, add it here.
-> Keep rules short and testable. Last updated: DMS-0002.
+> Keep rules short and testable. Last updated: DMS-0004.
 
 ## 1. Project in one paragraph
 
@@ -100,6 +100,9 @@ Plan and phases: [`../PLAN.md`](../PLAN.md). Work history: [`docs/`](./README.md
 - Platform-specific files use `.web.ts(x)` / `.android.ts(x)` with an identical exported API and a default file.
 - Routes only in `src/app`; everything else outside it (screens in `src/screens`, shared UI in `src/components`).
 - Design values come from `src/theme`; no hard-coded colours/spacing in screens.
+- **Tell the user what happened, as it happens** (owner rule, DMS-0004). Every create, update, delete and status change
+  shows a toast: success, or failure with the reason (`toast` from `src/lib/toast/toast-center.ts`). Anything that takes
+  time shows a spinner (button `loading`, `ActivityIndicator`). Field-level problems also stay visible next to the field.
 - All user-visible strings go through i18n keys in **all three** locales (`en`, `it`, `sq`) — the type system
   enforces it.
 - Prefer small pure functions; no `console.log` left in committed code.

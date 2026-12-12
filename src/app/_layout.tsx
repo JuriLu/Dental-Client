@@ -8,6 +8,8 @@ import { type JSX, useEffect } from 'react';
 
 import { queryClient } from '@/lib/api/query-client';
 import { AuthProvider, useAuth } from '@/lib/auth/auth-context';
+import { useQueryToasts } from '@/lib/toast/use-query-toasts';
+import { ToastHost } from '@/components/toast-host';
 import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -17,6 +19,7 @@ export default function RootLayout(): JSX.Element {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <RootNavigator />
+        <ToastHost />
       </AuthProvider>
     </QueryClientProvider>
   );
@@ -24,6 +27,7 @@ export default function RootLayout(): JSX.Element {
 
 function RootNavigator(): JSX.Element | null {
   const { status } = useAuth();
+  useQueryToasts();
 
   useEffect(() => {
     if (status !== 'loading') SplashScreen.hideAsync();

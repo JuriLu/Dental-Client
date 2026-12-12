@@ -1,5 +1,7 @@
 import type { Service } from '@/types/api';
 
+import { allServiceNames } from './service-name';
+
 export type ServiceStatusFilter = 'all' | 'active' | 'inactive';
 
 export type ServiceFilter = { search: string; status: ServiceStatusFilter };
@@ -25,15 +27,19 @@ export function filterServices(services: readonly Service[], { search, status }:
     if (status === 'active' && !service.active) return false;
     if (status === 'inactive' && service.active) return false;
     if (!needle) return true;
-    return normalizeSearch(`${service.name} ${service.category ?? ''}`).includes(needle);
+    return normalizeSearch(`${allServiceNames(service)} ${service.category ?? ''}`).includes(needle);
   });
 }
 
 /**
  * Groups by category, categories A→Z with uncategorised services last, services A→Z inside each.
- * `locale` decides the alphabet order (e.g. "Ç" after "C" in Albanian).
+ * `locale` decides the alphabet order (e.g. "Ç" after "C" in Albanian); `nameOf` gives the name shown (translated).
  */
-export function groupByCategory(services: readonly Service[], locale: string): ServiceGroup[] {
+export function groupByCategory(
+  services: readonly Service[],
+  locale: string,
+  nameOf: (service: Service) => string = (service) => service.name,
+): ServiceGroup[] {
   const compare = new Intl.Collator(locale, { sensitivity: 'base' }).compare;
   const groups = new Map<string | null, Service[]>();
   for (const service of services) {
@@ -44,7 +50,7 @@ export function groupByCategory(services: readonly Service[], locale: string): S
   }
   return [...groups.entries()]
     .sort(([a], [b]) => (a === null ? 1 : b === null ? -1 : compare(a, b)))
-    .map(([category, items]) => ({ category, services: items.sort((x, y) => compare(x.name, y.name)) }));
+    .map(([category, items]) => ({ category, services: items.sort((x, y) => compare(nameOf(x), nameOf(y))) }));
 }
 
 /** Distinct categories already in use, for suggestions in the service form. */

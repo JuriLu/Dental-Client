@@ -64,20 +64,22 @@ src/
 │  ├─ login.tsx
 │  └─ (app)/            signed-in area; _layout renders the AppShell
 │     ├─ (home)/        dashboard  → /
-│     ├─ appointments/  → /appointments
+│     ├─ appointments/  → /appointments, /appointments/new, /appointments/:id, /appointments/:id/edit
 │     ├─ patients/      → /patients, /patients/new, /patients/:id, /patients/:id/edit
 │     ├─ invoices/      → /invoices
 │     └─ more/          → /more, /more/clinic, /more/services[/new|/:id], /more/preferences, /more/components (dev only)
 ├─ screens/             screen bodies rendered by the routes
 ├─ components/          design-system primitives + app-shell (.tsx Android tabs, .web.tsx sidebar/bottom bar)
 ├─ lib/api/             HttpClient/FetchHttpClient, error classes, repositories (api.*), React Query client
-├─ lib/clinic/, lib/services/, lib/patients/   form schemas and list logic per feature
+├─ lib/clinic/, lib/services/, lib/patients/, lib/appointments/   form schemas, calendar maths per feature
+├─ lib/services/service-name.ts   service and reason names in the UI language
+├─ lib/toast/           toast center (success / error / info / loading) + background-refresh toasts
 ├─ lib/validation/      shared zod field schemas, server-error mapping
 ├─ lib/media/           image picking (logo)
 ├─ lib/auth/            auth context, token storage (SecureStore / localStorage on web)
 ├─ lib/i18n/            i18next setup, en/it/sq resources, date/money formatters
 ├─ lib/navigation/      tab definitions, shared stack header options
-├─ hooks/               React Query data hooks (use-clinic, use-services, use-patients) + use-breakpoint
+├─ hooks/               React Query data hooks (use-clinic, use-services, use-patients, use-appointments) + use-breakpoint
 ├─ test/                test helpers: fixtures, render helpers, router/auth mocks, Jest setup
 ├─ theme/               colours, gradients, spacing, radius, shadows, type ramp
 └─ types/api.ts         domain types mirroring openapi.yaml

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState, type JSX } from 'react';
-import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -9,7 +9,9 @@ import {
   Badge,
   Button,
   Card,
+  ChipList,
   EmptyState,
+  Icon,
   InfoBanner,
   Screen,
   SectionCard,
@@ -22,18 +24,21 @@ import {
   usePatientInvoices,
   useSetPatientStatus,
 } from '@/hooks/use-patients';
+import { useServiceNames } from '@/hooks/use-service-names';
 import { ConflictError, errorMessageKey, NotFoundError } from '@/lib/api';
+import { completedHistory } from '@/lib/appointments/reasons';
 import { confirmAsync } from '@/lib/confirm';
 import { formatDateInput } from '@/lib/i18n/date-input';
 import { useFormatters } from '@/lib/i18n/use-formatters';
 import { ageOn, fullName, phoneUrl, smsUrl, whatsappUrl } from '@/lib/patients/patient-utils';
-import { appointmentStatusTone, colors, layout, spacing, type Tone } from '@/theme';
-import type { InvoiceStatus, Patient } from '@/types/api';
+import { toast } from '@/lib/toast/toast-center';
+import { appointmentStatusTone, colors, layout, radius, spacing, type Tone } from '@/theme';
+import type { Appointment, InvoiceStatus, Patient } from '@/types/api';
 
 import { ErrorScreen, LoadingScreen } from '../loading-screen';
 import { PatientStatusBadge } from './patient-row';
 
-type Tab = 'info' | 'appointments' | 'invoices';
+type Tab = 'info' | 'history' | 'appointments' | 'invoices';
 
 const invoiceStatusTone: Record<InvoiceStatus, Tone> = {
   draft: 'neutral',
@@ -99,7 +104,7 @@ function PatientDetail({ patient }: PatientDetailProps): JSX.Element {
     try {
       await Linking.openURL(url);
     } catch {
-      setNotice(t('patients.contactFailed'));
+      toast.error(t('patients.contactFailed'));
     }
   }
 
@@ -107,8 +112,9 @@ function PatientDetail({ patient }: PatientDetailProps): JSX.Element {
     setNotice(null);
     try {
       await setStatus.mutateAsync({ id: patient.id, status: active ? 'inactive' : 'active' });
+      toast.success(active ? t('patients.deactivated') : t('patients.activated'));
     } catch (error) {
-      setNotice(`${t('patients.statusFailed')} ${t(errorMessageKey(error))}`);
+      toast.error(`${t('patients.statusFailed')} ${t(errorMessageKey(error))}`);
     }
   }
 
@@ -117,10 +123,12 @@ function PatientDetail({ patient }: PatientDetailProps): JSX.Element {
     setNotice(null);
     try {
       await remove.mutateAsync(patient.id);
+      toast.success(t('patients.deleted'));
       // Not router.back(): the page behind may be another patient (or this deleted one).
       router.replace('/patients');
     } catch (error) {
-      setNotice(error instanceof ConflictError ? t('patients.deleteBlocked') : `${t('patients.deleteFailed')} ${t(errorMessageKey(error))}`);
+      if (error instanceof ConflictError) setNotice(t('patients.deleteBlocked'));
+      else toast.error(`${t('patients.deleteFailed')} ${t(errorMessageKey(error))}`);
     }
   }
 
@@ -153,8 +161,13 @@ function PatientDetail({ patient }: PatientDetailProps): JSX.Element {
           <Button title={t('patients.call')} icon="call" onPress={() => void open(phoneUrl(patient.phone))} />
           <Button title={t('patients.sms')} icon="sms" variant="secondary" onPress={() => void open(smsUrl(patient.phone))} />
           <Button title={t('patients.whatsapp')} icon="chat" variant="secondary" onPress={() => void open(whatsappUrl(patient.phone))} />
-          {/* Placeholders until Phase 4 (appointments) and Phase 5 (pro-forma invoices) exist. */}
-          <Button title={t('patients.schedule')} icon="event" variant="outline" disabled accessibilityHint={t('patients.laterPhaseHint')} />
+          {/* New pro-forma is a placeholder until Phase 5 (pro-forma invoices). */}
+          <Button
+            title={t('patients.schedule')}
+            icon="event"
+            variant="outline"
+            onPress={() => router.push({ pathname: '/appointments/new', params: { patientId: patient.id } })}
+          />
           <Button title={t('patients.newProforma')} icon="receipt_long" variant="outline" disabled accessibilityHint={t('patients.laterPhaseHint')} />
           <Button
             title={t('common.edit')}
@@ -173,12 +186,14 @@ function PatientDetail({ patient }: PatientDetailProps): JSX.Element {
         onChange={setTab}
         options={[
           { value: 'info', label: t('patients.tabInfo') },
+          { value: 'history', label: t('patients.tabHistory') },
           { value: 'appointments', label: t('patients.tabAppointments') },
           { value: 'invoices', label: t('patients.tabInvoices') },
         ]}
       />
 
       {tab === 'info' ? <InfoTab patient={patient} age={age} /> : null}
+      {tab === 'history' ? <HistoryTab patientId={patient.id} /> : null}
       {tab === 'appointments' ? <AppointmentsTab patientId={patient.id} /> : null}
       {tab === 'invoices' ? <InvoicesTab patientId={patient.id} /> : null}
 
@@ -255,9 +270,84 @@ function DetailRow({ label, value }: DetailRowProps): JSX.Element {
   );
 }
 
-function AppointmentsTab({ patientId }: { patientId: string }): JSX.Element {
+function openAppointment(appointment: Appointment): void {
+  router.push({ pathname: '/appointments/[id]', params: { id: appointment.id } });
+}
+
+type PatientTabProps = { patientId: string };
+
+/** Completed visits, newest first, as cards that open the appointment. */
+function HistoryTab({ patientId }: PatientTabProps): JSX.Element {
+  const { t } = useTranslation();
+  const appointments = usePatientAppointments(patientId);
+
+  if (appointments.isPending) return <ActivityIndicator color={colors.primary} style={styles.loader} />;
+  if (appointments.isError) return <InfoBanner tone="danger" message={t(errorMessageKey(appointments.error))} />;
+  const visits = completedHistory(appointments.data);
+  if (visits.length === 0) {
+    return (
+      <Card>
+        <AppText tone="muted" align="center">
+          {t('patients.noHistory')}
+        </AppText>
+      </Card>
+    );
+  }
+  return (
+    <View style={styles.visits}>
+      {visits.map((visit) => (
+        <VisitCard key={visit.id} visit={visit} />
+      ))}
+    </View>
+  );
+}
+
+function VisitCard({ visit }: { visit: Appointment }): JSX.Element {
+  const fmt = useFormatters();
+  const { t } = useTranslation();
+  const names = useServiceNames();
+  const minutes = Math.round((Date.parse(visit.end) - Date.parse(visit.start)) / 60_000);
+  const when = fmt.date(visit.start, 'EEEE d MMMM yyyy');
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${when}, ${names.reasons(visit.reasons)}`}
+      onPress={() => openAppointment(visit)}
+      style={({ pressed }) => [styles.visit, pressed && styles.visitPressed]}>
+      <View style={styles.visitDate}>
+        <AppText variant="headline" tone="primary">
+          {fmt.date(visit.start, 'd')}
+        </AppText>
+        <AppText variant="overline" tone="primary">
+          {fmt.date(visit.start, 'MMM')}
+        </AppText>
+        <AppText variant="caption" tone="muted">
+          {fmt.date(visit.start, 'yyyy')}
+        </AppText>
+      </View>
+      <View style={styles.visitBody}>
+        <View>
+          <AppText variant="bodyStrong">{fmt.date(visit.start, 'EEEE d MMMM')}</AppText>
+          <AppText variant="caption" tone="secondary">
+            {fmt.time(visit.start)}–{fmt.time(visit.end)} · {t('appointments.duration', { minutes })}
+          </AppText>
+        </View>
+        <ChipList items={visit.reasons.map(names.reason)} />
+        {visit.notes ? (
+          <AppText variant="caption" tone="secondary" numberOfLines={2}>
+            {visit.notes}
+          </AppText>
+        ) : null}
+      </View>
+      <Icon name="chevron_right" size={20} color={colors.textMuted} />
+    </Pressable>
+  );
+}
+
+function AppointmentsTab({ patientId }: PatientTabProps): JSX.Element {
   const { t } = useTranslation();
   const fmt = useFormatters();
+  const names = useServiceNames();
   const appointments = usePatientAppointments(patientId);
 
   if (appointments.isPending) return <ActivityIndicator color={colors.primary} style={styles.loader} />;
@@ -274,23 +364,28 @@ function AppointmentsTab({ patientId }: { patientId: string }): JSX.Element {
   return (
     <Card padded={false}>
       {appointments.data.map((appointment, index) => (
-        <View key={appointment.id} style={[styles.historyRow, index > 0 && styles.historySeparator]}>
+        <Pressable
+          key={appointment.id}
+          accessibilityRole="button"
+          accessibilityLabel={`${fmt.shortDate(appointment.start)} ${fmt.time(appointment.start)}, ${names.reasons(appointment.reasons)}`}
+          onPress={() => openAppointment(appointment)}
+          style={({ pressed }) => [styles.historyRow, index > 0 && styles.historySeparator, pressed && styles.historyPressed]}>
           <View style={styles.historyMain}>
             <AppText variant="bodyStrong">
               {fmt.shortDate(appointment.start)} · {fmt.time(appointment.start)}
             </AppText>
             <AppText variant="caption" tone="secondary" numberOfLines={1}>
-              {appointment.reason}
+              {names.reasons(appointment.reasons)}
             </AppText>
           </View>
           <Badge label={t(`status.${appointment.status}`)} tone={appointmentStatusTone[appointment.status]} />
-        </View>
+        </Pressable>
       ))}
     </Card>
   );
 }
 
-function InvoicesTab({ patientId }: { patientId: string }): JSX.Element {
+function InvoicesTab({ patientId }: PatientTabProps): JSX.Element {
   const { t } = useTranslation();
   const fmt = useFormatters();
   const invoices = usePatientInvoices(patientId);
@@ -334,6 +429,31 @@ const styles = StyleSheet.create({
   detailValue: {},
   historyRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
   historySeparator: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  historyPressed: { backgroundColor: colors.surfaceMuted },
   historyMain: { flex: 1, gap: spacing.xxs },
+  visits: { gap: spacing.sm },
+  visit: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.md,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderCurve: 'continuous',
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderLeftWidth: 4,
+    borderLeftColor: colors.success,
+  },
+  visitPressed: { backgroundColor: colors.surfaceMuted },
+  visitDate: {
+    width: 64,
+    alignSelf: 'flex-start',
+    alignItems: 'center',
+    paddingVertical: spacing.sm,
+    borderRadius: radius.md,
+    backgroundColor: colors.primarySoft,
+  },
+  visitBody: { flex: 1, gap: spacing.sm },
   footerActions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingTop: spacing.sm },
 });
