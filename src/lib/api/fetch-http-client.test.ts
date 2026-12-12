@@ -1,0 +1,87 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import { NetworkError, UnauthorizedError, ValidationError } from './errors';
+import { FetchHttpClient, type FetchFn } from './fetch-http-client';
+
+function jsonResponse(status: number, body?: unknown): Response {
+  return new Response(body === undefined ? null : JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+function setup(response: Response | Error): { client: FetchHttpClient; fetchFn: ReturnType<typeof vi.fn<FetchFn>> } {
+  const fetchFn = vi.fn<FetchFn>(async () => {
+    if (response instanceof Error) throw response;
+    return response;
+  });
+  return { client: new FetchHttpClient({ baseUrl: 'http://api.test/api', fetchFn }), fetchFn };
+}
+
+describe('FetchHttpClient', () => {
+  it('GETs JSON and returns the parsed body', async () => {
+    const { client, fetchFn } = setup(jsonResponse(200, [{ id: 's1' }]));
+    await expect(client.request('/services', { query: { active: true } })).resolves.toEqual([{ id: 's1' }]);
+    const [url, init] = fetchFn.mock.calls[0]!;
+    expect(url).toBe('http://api.test/api/services?active=true');
+    expect(init.method).toBe('GET');
+    expect(init.body).toBeUndefined();
+    expect(init.headers).toEqual({ Accept: 'application/json' });
+  });
+
+  it('sends a JSON body and the bearer token', async () => {
+    const { client, fetchFn } = setup(jsonResponse(201, { id: 's9' }));
+    client.setAuthToken('mock.abc');
+    await client.request('/services', { method: 'POST', body: { name: 'X' } });
+    const [, init] = fetchFn.mock.calls[0]!;
+    expect(init.method).toBe('POST');
+    expect(init.body).toBe('{"name":"X"}');
+    expect(init.headers).toMatchObject({ 'Content-Type': 'application/json', Authorization: 'Bearer mock.abc' });
+  });
+
+  it('resolves undefined for 204 No Content', async () => {
+    const { client } = setup(new Response(null, { status: 204 }));
+    await expect(client.request('/auth/logout', { method: 'POST' })).resolves.toBeUndefined();
+  });
+
+  it('throws ValidationError with the field messages on 400', async () => {
+    const { client } = setup(jsonResponse(400, { error: 'ValidationError', message: 'Bad', fields: { name: 'Required.' } }));
+    const error = await client.request('/services', { method: 'POST', body: {} }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ValidationError);
+    expect((error as ValidationError).fields).toEqual({ name: 'Required.' });
+  });
+
+  it('wraps a failed fetch in NetworkError', async () => {
+    const { client } = setup(new TypeError('Failed to fetch'));
+    await expect(client.request('/me')).rejects.toBeInstanceOf(NetworkError);
+  });
+
+  it('lets an aborted request reject with the AbortError itself', async () => {
+    const abort = new DOMException('Aborted', 'AbortError');
+    const { client } = setup(abort);
+    await expect(client.request('/me')).rejects.toBe(abort);
+  });
+
+  it('calls the unauthorized handler on 401 only when a token was sent', async () => {
+    const onUnauthorized = vi.fn();
+
+    const anonymous = setup(jsonResponse(401, { message: 'Invalid email or password.' }));
+    anonymous.client.setUnauthorizedHandler(onUnauthorized);
+    await expect(anonymous.client.request('/auth/login', { method: 'POST' })).rejects.toBeInstanceOf(UnauthorizedError);
+    expect(onUnauthorized).not.toHaveBeenCalled();
+
+    const signedIn = setup(jsonResponse(401, { message: 'Token expired.' }));
+    signedIn.client.setUnauthorizedHandler(onUnauthorized);
+    signedIn.client.setAuthToken('mock.expired');
+    await expect(signedIn.client.request('/me')).rejects.toBeInstanceOf(UnauthorizedError);
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+  });
+
+  it('stops sending the token after sign-out', async () => {
+    const { client, fetchFn } = setup(jsonResponse(200, {}));
+    client.setAuthToken('mock.abc');
+    client.setAuthToken(null);
+    await client.request('/dashboard');
+    expect(fetchFn.mock.calls[0]![1].headers).not.toHaveProperty('Authorization');
+  });
+});

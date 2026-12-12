@@ -1,0 +1,27 @@
+# Changelog
+
+Versions follow [Semantic Versioning](https://semver.org); rules in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) §6.
+Newest first. Types: `feature`, `bugfix`, `hotfix`, `breaking`, `chore`.
+
+## 0.2.2 — 2026-12-11 — DMS-0002 — chore
+Phase 2.2: UI tests with Jest (`jest-expo` + React Native Testing Library): 171 tests for the shared components,
+hooks, auth context, utilities and the login, home, more, preferences, clinic and services screens (`npm run test:ui`).
+`InfoBanner` is now one accessible element so the danger tone is announced as an alert. No other behaviour change.
+See [DMS-0002](docs/tickets/DMS-0002_Clinic_Setup_Services_And_Unit_Tests.md).
+
+## 0.2.1 — 2026-12-11 — DMS-0002 — chore
+Phase 2.1: TypeScript conventions applied to the existing code (explicit return types, named prop types, `Href`-typed
+links, token storage as classes per platform), stricter `tsconfig` flags and lint rules, Vitest with 73 unit tests
+for the non-UI layer (`npm test`, `npm run check`). No behaviour change.
+See [DMS-0002](docs/tickets/DMS-0002_Clinic_Setup_Services_And_Unit_Tests.md).
+
+## 0.2.0 — 2026-12-11 — DMS-0002 — feature
+Phase 2: clinic profile (details, logo, dentist, appointment defaults, pro-forma invoice settings), services price
+list in ALL and EUR (search, filter, add/edit/delete, on/off), date format and week start in Preferences.
+API layer rebuilt on an `HttpClient` interface, repositories and error classes (needed by the new screens).
+See [DMS-0002](docs/tickets/DMS-0002_Clinic_Setup_Services_And_Unit_Tests.md).
+
+## 0.1.0 — 2026-12-11 — DMS-0001 — feature
+Initial project: mock backend with OpenAPI docs, Expo app skeleton (Android + web), purple design system,
+English/Italian/Albanian i18n, login + session, dashboard, navigation, project documentation and instructions.
+See [DMS-0001](docs/tickets/DMS-0001_Initial_Project_Discussion_And_Architecture.md).

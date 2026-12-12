@@ -1,0 +1,119 @@
+import { Image } from 'expo-image';
+import { useState, type JSX } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+
+import { pickImageAsDataUrl } from '@/lib/media/pick-image';
+import { colors, radius, spacing } from '@/theme';
+
+import { AppText } from './app-text';
+import { Button } from './button';
+import { Icon, type IconName } from './icon';
+
+type ImageFieldProps = {
+  /** Data URL or http(s) URL; `null` when empty. */
+  value: string | null;
+  onChange: (value: string | null) => void;
+  emptyLabel: string;
+  chooseLabel: string;
+  changeLabel: string;
+  errorLabel: string;
+  hint?: string;
+  icon?: IconName;
+  /** Longest side of the stored image in pixels. */
+  maxSize?: number;
+};
+
+/** Preview + choose/change/remove for one image (clinic logo now, signature and photos later). */
+export function ImageField({
+  value,
+  onChange,
+  emptyLabel,
+  chooseLabel,
+  changeLabel,
+  errorLabel,
+  hint,
+  icon = 'image',
+  maxSize = 512,
+}: ImageFieldProps): JSX.Element {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function choose(): Promise<void> {
+    setBusy(true);
+    setFailed(false);
+    try {
+      const picked = await pickImageAsDataUrl({ maxSize, aspect: [1, 1] });
+      if (picked) onChange(picked);
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <View style={styles.row}>
+      <View style={styles.preview}>
+        {value ? (
+          <Image source={{ uri: value }} style={styles.image} contentFit="contain" accessibilityIgnoresInvertColors />
+        ) : (
+          <Icon name={icon} size={32} color={colors.textMuted} />
+        )}
+      </View>
+      <View style={styles.body}>
+        {!value ? (
+          <AppText variant="bodyStrong" tone="secondary">
+            {emptyLabel}
+          </AppText>
+        ) : null}
+        {hint ? (
+          <AppText variant="caption" tone="muted">
+            {hint}
+          </AppText>
+        ) : null}
+        <View style={styles.actions}>
+          <Button
+            title={value ? changeLabel : chooseLabel}
+            icon="upload"
+            variant="secondary"
+            size="sm"
+            loading={busy}
+            onPress={choose}
+          />
+          {value ? (
+            <Button title={t('common.remove')} icon="delete" variant="ghost" size="sm" onPress={() => onChange(null)} />
+          ) : null}
+        </View>
+        {failed ? (
+          <AppText variant="caption" tone="danger" accessibilityLiveRegion="polite">
+            {errorLabel}
+          </AppText>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+const PREVIEW = 96;
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  preview: {
+    width: PREVIEW,
+    height: PREVIEW,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+    borderRadius: radius.lg,
+    borderCurve: 'continuous',
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.surfaceMuted,
+  },
+  image: { width: PREVIEW - spacing.sm * 2, height: PREVIEW - spacing.sm * 2 },
+  body: { flex: 1, gap: spacing.sm },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+});

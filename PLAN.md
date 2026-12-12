@@ -50,8 +50,8 @@ Considered and rejected: **Capacitor** (best web fidelity, but the phone UX is a
 - Dashboard: "Next patient" card, today's counts (scheduled / pending / completed), quick-action tiles (New Patient, New Appointment)
 - Bottom tabs (Home · Calendar · Patients · Recalls · More), a side drawer for settings, and a floating "+" button
 - Patient form in 3 steps (Basic → Medical & Emergency → Additional), with photo from camera/gallery
-- Patient detail: header card with **allergy alert**, last visit / last payment / balance, and action row (Schedule · Call · SMS · WhatsApp with a **New patient / Existing patient** toggle (quicksApp · Export PDF)
-- Appointment f-create patient inline)
+- Patient detail: header card with **allergy alert**, last visit / last payment / balance, and action row (Schedule · Call · SMS · WhatsApp · Export PDF)
+- Appointment form with a **New patient / Existing patient** toggle (quick-create patient inline)
 - Calendar: Month / Week / Day / List views, status colour dots, day popup, appointment detail with status chip
 - Full-screen searchable pickers (patient, dentist)
 - Clinic profile (clinic info, dentist info, logo, signature), a Procedures price list, and app settings (date format, week start, notation)
@@ -158,17 +158,17 @@ Invoice       { id, number /* PF-2026-0001, server-assigned */, patientId, curre
 
 | Concern | Choice |
 |---|---|
-| Framework | Expo (latest SDK) · React Native · react-native-web · TypeScript (strict) |
-| Routing | Expo Router (file-based, shared web/mobile) |
-| Styling | NativeWind (Tailwind classes) + design tokens |
+| Framework | Expo SDK 58 · React Native 0.88 · react-native-web · TypeScript (strict) · React Compiler |
+| Routing | Expo Router (file-based, shared web/mobile); native Material tabs on Android, headless tabs → sidebar / bottom bar on web |
+| Styling | `StyleSheet` + typed design tokens in `src/theme` (NativeWind dropped: not needed, and one less SDK-compatibility risk) |
 | Server state | TanStack Query |
 | Forms / validation | react-hook-form + zod (zod schemas reusable on the server) |
 | Dates | date-fns |
 | Calendar views | `react-native-big-calendar` (month/week/day, works on web); custom list view |
-| Icons | lucide-react-native |
+| Icons | Material Symbols via `expo-symbols` (same names on Android and web) |
 | Native bits | expo-image-picker, expo-print, expo-sharing, expo-secure-store, expo-linking |
 | i18n | i18next + react-i18next + expo-localization, with en / it / sq resources and date-fns locales |
-| Tests | Jest + React Native Testing Library (logic, forms); Playwright smoke test on web later |
+| Tests | **Vitest** for pure logic and **Jest (jest-expo + React Native Testing Library)** for components, hooks and screens (`npm test`); Playwright smoke test on web later |
 | Build/ship | EAS Build (Android APK), EAS Update (OTA), static web export |
 
 ### Backend during development: json-server (done)
@@ -189,27 +189,31 @@ The front-end talks to it over plain HTTP through a typed client (`src/lib/api`)
 
 ```
 Dental-Client/
-├─ app/                          # routes (Expo Router) — same files for web & mobile
-│  ├─ _layout.tsx                # providers: theme, query client, i18n, auth gate
-│  ├─ (auth)/login.tsx
-│  └─ (app)/
-│     ├─ _layout.tsx             # responsive shell: Sidebar (wide) | Tabs (narrow)
-│     ├─ index.tsx               # dashboard
-│     ├─ patients/  index · new · [id]/index · [id]/edit
-│     ├─ appointments/ index · new · [id]
-│     ├─ invoices/  index · new · [id]
-│     └─ settings/  clinic · services · preferences (language, date format, week start)
 ├─ src/
-│  ├─ components/ui/             # design-system primitives
-│  ├─ components/layout/         # Sidebar, TabBar, TopBar, PageHeader, ResponsiveGrid
-│  ├─ features/{patients,appointments,invoices,clinic,dashboard}/  # screens' parts, hooks, schemas
-│  ├─ lib/api/                   # HTTP client (fetch + token), endpoint functions, TanStack Query hooks
-│  ├─ lib/pdf/                   # invoice HTML template + generate/share helpers
-│  ├─ theme/                     # tokens
-│  ├─ i18n/                      # index.ts + en.json · it.json · sq.json
-│  └─ types/                     # domain models mirroring openapi.yaml (§5)
-├─ assets/                       # icon, splash, fonts
-├─ app.json · eas.json · tailwind.config.js · tsconfig.json
+│  ├─ app/                       # routes ONLY (Expo Router) — same files for web & Android
+│  │  ├─ _layout.tsx             # providers (query client, auth, i18n) + auth gate (Stack.Protected)
+│  │  ├─ login.tsx · +not-found.tsx
+│  │  └─ (app)/
+│  │     ├─ _layout.tsx          # AppShell: native tabs (Android) | sidebar ≥1024px / bottom bar (web)
+│  │     ├─ (home)/index.tsx     # dashboard  → /
+│  │     ├─ patients/            # index · new · [id] · [id]/edit          (phase 3)
+│  │     ├─ appointments/        # index · new · [id]                      (phase 4)
+│  │     ├─ invoices/            # index · new · [id]                      (phase 5)
+│  │     └─ more/                # index · clinic · services · preferences · components (dev)
+│  ├─ screens/                   # screen bodies the routes render (+ their private parts)
+│  ├─ components/                # design-system primitives, app-shell(.web).tsx
+│  ├─ hooks/                     # use-breakpoint …
+│  ├─ lib/api/                   # HttpClient + FetchHttpClient, error classes, repositories, React Query client
+│  ├─ lib/<feature>/              # form schemas and pure logic per feature (clinic, services, …) + *.test.ts
+│  ├─ lib/validation/            # shared zod field schemas, server-error mapping
+│  ├─ lib/auth/                  # auth context, token storage (SecureStore | localStorage)
+│  ├─ lib/i18n/                  # i18next setup, locales/en.ts · it.ts · sq.ts, formatters
+│  ├─ lib/navigation/            # tab definitions, shared header options
+│  ├─ lib/pdf/                   # invoice HTML template + generate/share helpers (phase 5)
+│  ├─ theme/                     # colours, gradients, tokens
+│  └─ types/api.ts               # domain models mirroring openapi.yaml (§5)
+├─ assets/                       # icon, splash
+├─ app.json · eas.json · tsconfig.json · .env.example
 └─ Mobile-Version/ · Web-Version/  # your references (git-ignored)
 ```
 
@@ -224,8 +228,8 @@ Each phase ends with something you can **open and click**, checked on web and on
 - json-server mock API + OpenAPI docs in `../Dental-Server`, smoke-tested (auth, validation, CRUD, invoice numbering/totals, dashboard)
 - Still to do on your side: create a free **Expo account** (needed for cloud APK builds). Android Studio is optional (emulator / local builds only).
 
-### Phase 1 — Skeleton, design system, i18n (2–3 days)
-- `create-expo-app` with TypeScript + Expo Router, NativeWind, ESLint/Prettier, path aliases
+### Phase 1 — Skeleton, design system, i18n — 🟡 code done 2026-12-11, awaiting your review on device + first APK
+- `create-expo-app` with TypeScript + Expo Router, ESLint, path aliases (StyleSheet + tokens instead of NativeWind, see §6)
 - Purple theme tokens, fonts, core UI components (§3), plus a hidden `/dev/components` gallery page to review them
 - **i18n wired from the start:** en / it / sq resource files, language switch in Settings, locale-aware date/number formatting
 - Responsive shell: sidebar on web/wide, bottom tabs + drawer on phone; placeholder pages for every route
@@ -233,11 +237,17 @@ Each phase ends with something you can **open and click**, checked on web and on
 - **First Android APK build + web deploy**, to prove the pipeline early
 - **Done when:** you can log in and navigate every (empty) section on web and on the installed APK, switch language, and you approve the look.
 
-### Phase 2 — Clinic setup & services (1–2 days)
+### Phase 2 — Clinic setup & services — 🟡 code done 2026-12-11 (DMS-0002), awaiting your review on device
 - Clinic profile form (logo upload/pick, contact, tax ID, default currency, dentist, invoice settings, default duration)
 - Services price list with ALL + EUR prices: list + add/edit/delete + search
 - My settings: language, date format, week start (saved via `PATCH /me`)
 - **Done when:** you can configure the clinic and the data persists across reloads/app restarts.
+
+### Phase 2.1 — TypeScript conventions + unit tests — ✅ done 2026-12-11 (DMS-0002)
+- Instructions §4 applied to existing code: explicit return types everywhere, named prop types, stricter `tsconfig`
+  flags and lint rules; API layer rebuilt as classes (`HttpClient`, repositories, error hierarchy, token storage)
+- **Vitest** unit tests for the non-UI layer: API client, errors, repositories, schemas, formatters, list logic, translations
+- **Done when:** `npm run check` (typecheck + lint + tests) is clean.
 
 ### Phase 3 — Patients (3–4 days)
 - List: shown immediately, search (name/phone/code), status filter. Table on web, cards on mobile, with pagination/infinite scroll

@@ -1,0 +1,105 @@
+/** Shared test data. Mirrors ../Dental-Server/seed.js where it matters. */
+import type { ValidationMessages } from '@/lib/validation/messages';
+import type { AppointmentWithPatient, Clinic, Dashboard, PatientSummary, Service, User } from '@/types/api';
+
+/** Plain-text messages, so assertions read like the rule they check. */
+export const messages: ValidationMessages = {
+  required: 'required',
+  email: 'email',
+  number: 'number',
+  wholeNumber: 'wholeNumber',
+  min: (min) => `min ${min}`,
+  max: (max) => `max ${max}`,
+  time: 'time',
+  endAfterStart: 'endAfterStart',
+  invoicePrefix: 'invoicePrefix',
+};
+
+export const clinic: Clinic = {
+  name: 'ManaDent',
+  logoUrl: null,
+  phone: '+355 69 000 0000',
+  email: 'info@manadent.example',
+  address: 'Rruga e Kavajës 1',
+  city: 'Tirana',
+  country: 'Albania',
+  taxId: 'L00000000A',
+  defaultCurrency: 'ALL',
+  defaultAppointmentMinutes: 30,
+  workingHours: { start: '08:00', end: '20:00' },
+  dentist: {
+    firstName: 'Juri',
+    lastName: 'Admin',
+    displayName: 'Dr. Juri',
+    licenseNo: null,
+    degree: 'DDS',
+    signatureUrl: null,
+  },
+  invoice: {
+    prefix: 'PF',
+    nextNumber: 3,
+    validityDays: 30,
+    bankDetails: 'IBAN AL00',
+    footerNote: null,
+  },
+  updatedAt: '2026-11-11T09:00:00.000Z',
+};
+
+const stamp = { createdAt: '2026-11-11T09:00:00.000Z', updatedAt: '2026-11-11T09:00:00.000Z' };
+
+export function service(overrides: Partial<Service> & Pick<Service, 'id' | 'name'>): Service {
+  return { category: null, prices: { ALL: 1000, EUR: 10 }, active: true, ...stamp, ...overrides };
+}
+
+export const user: User = {
+  id: 'u1',
+  email: 'admin@manadent.example',
+  firstName: 'Juri',
+  lastName: 'Admin',
+  role: 'admin',
+  preferences: { language: 'en', dateFormat: 'dd/MM/yyyy', weekStartsOn: 1 },
+};
+
+export const patientSummary: PatientSummary = {
+  id: 'p1',
+  code: 'P-0001',
+  firstName: 'Ana',
+  lastName: 'Berisha',
+  phone: '+355 69 111 1111',
+  photoUrl: null,
+  allergies: { has: false, details: null },
+};
+
+/** Local-time ISO string, so assertions on "09:30" hold in every time zone. */
+export function localIso(hour: number, minute: number): string {
+  return new Date(2026, 10, 11, hour, minute).toISOString();
+}
+
+export function appointment(overrides: Partial<AppointmentWithPatient> = {}): AppointmentWithPatient {
+  return {
+    id: 'a1',
+    patientId: 'p1',
+    start: localIso(9, 30),
+    end: localIso(10, 0),
+    status: 'confirmed',
+    reason: 'Check-up',
+    notes: null,
+    createdAt: '2026-11-01T00:00:00.000Z',
+    updatedAt: '2026-11-01T00:00:00.000Z',
+    patient: patientSummary,
+    ...overrides,
+  };
+}
+
+export function dashboard(overrides: Partial<Dashboard> = {}): Dashboard {
+  const next = appointment();
+  return {
+    date: '2026-11-11',
+    appointments: { total: 4, scheduled: 1, confirmed: 2, completed: 1, cancelled: 0, no_show: 0 },
+    nextAppointment: next,
+    today: [next],
+    upcoming: [appointment({ id: 'a2', reason: 'Cleaning', status: 'scheduled' })],
+    patients: { total: 120, active: 100 },
+    ...overrides,
+  };
+}
