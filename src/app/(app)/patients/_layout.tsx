@@ -10,6 +10,9 @@ export default function PatientsLayout(): JSX.Element {
   return (
     <Stack screenOptions={screenOptions}>
       <Stack.Screen name="index" options={{ title: t('nav.patients') }} />
+      <Stack.Screen name="new" options={{ title: t('patients.newPatient') }} />
+      <Stack.Screen name="[id]/index" options={{ title: t('patients.patientDetails') }} />
+      <Stack.Screen name="[id]/edit" options={{ title: t('patients.editPatient') }} />
     </Stack>
   );
 }

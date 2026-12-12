@@ -17,7 +17,20 @@ npx expo start                    # press w for web, a for an Android emulator
 
 Demo login: `admin@manadent.local` / `admin123` (shown on the login screen in development).
 
-On a real phone, `EXPO_PUBLIC_API_URL` must be your PC's LAN address (printed by the server at startup), for example `http://192.168.1.20:3001/api`, and both devices must be on the same Wi-Fi.
+### Testing on an Android phone
+
+With the phone and the PC on the same Wi-Fi, run the API and `npx expo start`, then scan the QR code in Expo Go.
+In development, a `localhost` API address is replaced by the address of the PC serving the app, so no setting is needed.
+If it still cannot connect:
+
+- Allow Node.js through Windows Firewall for your (private) network; the API listens on port 3001.
+- Or connect by USB with USB debugging on: `adb reverse tcp:3001 tcp:3001` and `adb reverse tcp:8081 tcp:8081`, then `npx expo start --localhost`.
+- An APK has no dev server: set `EXPO_PUBLIC_API_URL` to the PC's LAN address before building.
+
+### Why the first start is slow in development
+
+`npx expo start` builds an unminified bundle (about 11 MB for Android) the first time it is asked for. Later reloads use
+the cache. To judge the real speed, use a production build: `npx expo start --no-dev --minify`, or an APK.
 
 ## Checks
 
@@ -52,19 +65,19 @@ src/
 │  └─ (app)/            signed-in area; _layout renders the AppShell
 │     ├─ (home)/        dashboard  → /
 │     ├─ appointments/  → /appointments
-│     ├─ patients/      → /patients
+│     ├─ patients/      → /patients, /patients/new, /patients/:id, /patients/:id/edit
 │     ├─ invoices/      → /invoices
 │     └─ more/          → /more, /more/clinic, /more/services[/new|/:id], /more/preferences, /more/components (dev only)
 ├─ screens/             screen bodies rendered by the routes
 ├─ components/          design-system primitives + app-shell (.tsx Android tabs, .web.tsx sidebar/bottom bar)
 ├─ lib/api/             HttpClient/FetchHttpClient, error classes, repositories (api.*), React Query client
-├─ lib/clinic/, lib/services/   form schemas and list logic per feature
+├─ lib/clinic/, lib/services/, lib/patients/   form schemas and list logic per feature
 ├─ lib/validation/      shared zod field schemas, server-error mapping
 ├─ lib/media/           image picking (logo)
 ├─ lib/auth/            auth context, token storage (SecureStore / localStorage on web)
 ├─ lib/i18n/            i18next setup, en/it/sq resources, date/money formatters
 ├─ lib/navigation/      tab definitions, shared stack header options
-├─ hooks/               React Query data hooks (use-clinic, use-services) + use-breakpoint
+├─ hooks/               React Query data hooks (use-clinic, use-services, use-patients) + use-breakpoint
 ├─ test/                test helpers: fixtures, render helpers, router/auth mocks, Jest setup
 ├─ theme/               colours, gradients, spacing, radius, shadows, type ramp
 └─ types/api.ts         domain types mirroring openapi.yaml

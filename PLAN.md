@@ -249,7 +249,8 @@ Each phase ends with something you can **open and click**, checked on web and on
 - **Vitest** unit tests for the non-UI layer: API client, errors, repositories, schemas, formatters, list logic, translations
 - **Done when:** `npm run check` (typecheck + lint + tests) is clean.
 
-### Phase 3 — Patients (3–4 days)
+### Phase 3 — Patients — 🟡 code done 2026-12-12 (DMS-0003), awaiting your review on device
+_Schedule and New pro-forma are disabled placeholders on the detail page until Phases 4 and 5._
 - List: shown immediately, search (name/phone/code), status filter. Table on web, cards on mobile, with pagination/infinite scroll
 - Add/Edit: 3-step wizard on mobile, sectioned single page on web, with zod validation (required: first name, last name, phone)
 - Photo: camera or gallery (mobile), file upload (web)

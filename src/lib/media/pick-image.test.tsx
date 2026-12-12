@@ -46,6 +46,25 @@ describe('pickImageAsDataUrl', () => {
     expect(fakes.resize).not.toHaveBeenCalled();
   });
 
+  it('takes a photo with the camera once permission is granted', async () => {
+    jest.spyOn(ImagePicker, 'requestCameraPermissionsAsync').mockResolvedValue({ granted: true } as never);
+    const camera = jest
+      .spyOn(ImagePicker, 'launchCameraAsync')
+      .mockResolvedValue({ canceled: false, assets: [{ uri: 'file://c.jpg', width: 100, height: 80 }] } as never);
+    const library = jest.spyOn(ImagePicker, 'launchImageLibraryAsync');
+    fakeManipulator('QUJD');
+    await expect(pickImageAsDataUrl({ maxSize: 512, source: 'camera' })).resolves.toBe('data:image/png;base64,QUJD');
+    expect(camera).toHaveBeenCalled();
+    expect(library).not.toHaveBeenCalled();
+  });
+
+  it('returns null, without opening the camera, when permission is denied', async () => {
+    jest.spyOn(ImagePicker, 'requestCameraPermissionsAsync').mockResolvedValue({ granted: false } as never);
+    const camera = jest.spyOn(ImagePicker, 'launchCameraAsync');
+    await expect(pickImageAsDataUrl({ maxSize: 512, source: 'camera' })).resolves.toBeNull();
+    expect(camera).not.toHaveBeenCalled();
+  });
+
   it('fails, and still frees native memory, when encoding gives nothing', async () => {
     pick({ uri: 'file://a.jpg', width: 100, height: 80 });
     const fakes = fakeManipulator(undefined);

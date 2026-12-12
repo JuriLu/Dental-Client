@@ -17,6 +17,20 @@ describe('ImageField', () => {
     await waitFor(() => expect(onChange).toHaveBeenCalledWith('data:image/png;base64,AAAA'));
   });
 
+  it('offers a camera button only when given a label, and takes the photo from the camera', async () => {
+    const onChange = jest.fn();
+    const pick = jest.spyOn(pickImage, 'pickImageAsDataUrl').mockResolvedValue('data:image/png;base64,BBBB');
+    await render(<ImageField value={null} onChange={onChange} {...labels} cameraLabel="Take photo" />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Take photo' }));
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith('data:image/png;base64,BBBB'));
+    expect(pick).toHaveBeenCalledWith(expect.objectContaining({ source: 'camera' }));
+  });
+
+  it('has no camera button without a camera label', async () => {
+    await render(<ImageField value={null} onChange={jest.fn()} {...labels} />);
+    expect(screen.queryByRole('button', { name: 'Take photo' })).toBeNull();
+  });
+
   it('leaves the value alone when the picker is cancelled', async () => {
     const onChange = jest.fn();
     jest.spyOn(pickImage, 'pickImageAsDataUrl').mockResolvedValue(null);

@@ -1,6 +1,7 @@
 import type { JSX } from 'react';
-import { ComingSoon } from '@/screens/coming-soon';
+
+import { PatientListScreen } from '@/screens/patients';
 
 export default function PatientsRoute(): JSX.Element {
-  return <ComingSoon icon="group" phase={3} />;
+  return <PatientListScreen />;
 }

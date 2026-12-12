@@ -8,7 +8,10 @@ module.exports = {
   testMatch: ['<rootDir>/src/**/*.test.tsx'],
   setupFiles: ['<rootDir>/src/test/jest-mocks.ts'],
   setupFilesAfterEnv: ['<rootDir>/src/test/jest-setup.ts'],
-  moduleNameMapper: { '^@/(.*)$': '<rootDir>/src/$1' },
+  moduleNameMapper: {
+    '^country-flag-icons/3x2/.*\\.svg$': '<rootDir>/src/test/asset-stub.js',
+    '^@/(.*)$': '<rootDir>/src/$1',
+  },
   clearMocks: true,
   // Cold transforms of react-native on a busy machine can take a while on the first test of a file.
   testTimeout: 20000,

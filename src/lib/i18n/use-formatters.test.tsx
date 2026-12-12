@@ -23,6 +23,12 @@ describe('useFormatters', () => {
     expect(result.current.shortDate(day)).toBe('2026-12-11');
   });
 
+  it('exposes the date format pattern, for typing dates', async () => {
+    resetAuth({ user: { ...user, preferences: { ...user.preferences, dateFormat: 'MM/dd/yyyy' } } });
+    const { result } = await renderHook(() => useFormatters());
+    expect(result.current.dateFormat).toBe('MM/dd/yyyy');
+  });
+
   it('falls back to dd/MM/yyyy without a user or with an unknown format', async () => {
     resetAuth({ user: null });
     const first = await renderHook(() => useFormatters());

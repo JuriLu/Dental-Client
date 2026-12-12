@@ -8,11 +8,13 @@ export function useValidationMessages(): ValidationMessages {
   return {
     required: t('common.required'),
     email: t('auth.invalidEmail'),
+    phone: t('validation.phone'),
     number: t('validation.number'),
     wholeNumber: t('validation.wholeNumber'),
     min: (min) => t('validation.min', { min }),
     max: (max) => t('validation.max', { max }),
     time: t('validation.time'),
+    date: (format) => t('validation.date', { format }),
     endAfterStart: t('validation.endAfterStart'),
     invoicePrefix: t('validation.invoicePrefix'),
   };

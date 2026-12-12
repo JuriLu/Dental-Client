@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useState, type JSX } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { pickImageAsDataUrl } from '@/lib/media/pick-image';
@@ -18,6 +18,8 @@ type ImageFieldProps = {
   chooseLabel: string;
   changeLabel: string;
   errorLabel: string;
+  /** Adds a "take photo" button (shown on Android only; the web has no camera step). */
+  cameraLabel?: string;
   hint?: string;
   icon?: IconName;
   /** Longest side of the stored image in pixels. */
@@ -32,6 +34,7 @@ export function ImageField({
   chooseLabel,
   changeLabel,
   errorLabel,
+  cameraLabel,
   hint,
   icon = 'image',
   maxSize = 512,
@@ -40,11 +43,11 @@ export function ImageField({
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  async function choose(): Promise<void> {
+  async function choose(source: 'library' | 'camera'): Promise<void> {
     setBusy(true);
     setFailed(false);
     try {
-      const picked = await pickImageAsDataUrl({ maxSize, aspect: [1, 1] });
+      const picked = await pickImageAsDataUrl({ maxSize, aspect: [1, 1], source });
       if (picked) onChange(picked);
     } catch {
       setFailed(true);
@@ -80,8 +83,11 @@ export function ImageField({
             variant="secondary"
             size="sm"
             loading={busy}
-            onPress={choose}
+            onPress={() => void choose('library')}
           />
+          {cameraLabel && Platform.OS !== 'web' ? (
+            <Button title={cameraLabel} icon="photo_camera" variant="secondary" size="sm" onPress={() => void choose('camera')} />
+          ) : null}
           {value ? (
             <Button title={t('common.remove')} icon="delete" variant="ghost" size="sm" onPress={() => onChange(null)} />
           ) : null}

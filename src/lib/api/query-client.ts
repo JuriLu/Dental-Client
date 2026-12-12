@@ -16,6 +16,13 @@ export const queryClient: QueryClient = new QueryClient({
 export const queryKeys = {
   dashboard: (date?: string) => ['dashboard', date ?? 'today'] as const,
   clinic: ['clinic'] as const,
+  patients: {
+    all: ['patients'] as const,
+    list: (filters: { q: string; status: string }) => ['patients', 'list', filters] as const,
+    detail: (id: string) => ['patients', 'detail', id] as const,
+    appointments: (id: string) => ['patients', 'detail', id, 'appointments'] as const,
+    invoices: (id: string) => ['patients', 'detail', id, 'invoices'] as const,
+  },
   services: {
     all: ['services'] as const,
     list: () => ['services', 'list'] as const,

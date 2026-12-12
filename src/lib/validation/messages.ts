@@ -5,6 +5,7 @@
 export type ValidationMessages = {
   required: string;
   email: string;
+  phone: string;
   /** Not a number, or too many decimals. */
   number: string;
   wholeNumber: string;
@@ -12,6 +13,8 @@ export type ValidationMessages = {
   max: (max: number) => string;
   /** Not HH:MM. */
   time: string;
+  /** Not a real date in the chosen format; `format` is shown to the user, e.g. `DD/MM/YYYY`. */
+  date: (format: string) => string;
   endAfterStart: string;
   invoicePrefix: string;
 };
