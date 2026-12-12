@@ -15,6 +15,7 @@ export const en = {
     nextMonth: "Next month",
     chooseYear: "Choose year",
     appName: 'ManaDent',
+    developedBy: 'Developed by {{name}} · {{year}}',
     tagline: 'Dental clinic management',
     save: 'Save',
     cancel: 'Cancel',

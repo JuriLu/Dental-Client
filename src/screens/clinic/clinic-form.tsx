@@ -8,6 +8,7 @@ import {
   FormRow,
   FormTextField,
   ImageField,
+  PhoneField,
   SaveBar,
   Screen,
   SectionCard,
@@ -101,7 +102,7 @@ export function ClinicForm({ clinic }: ClinicFormProps): JSX.Element {
       <SectionCard title={t('clinic.sectionDetails')} icon="apartment">
         <FormTextField control={control} name="name" label={t('clinic.name')} required autoCapitalize="words" />
         <FormRow>
-          <FormTextField control={control} name="phone" label={t('clinic.phone')} required icon="call" keyboardType="phone-pad" autoComplete="tel" />
+          <PhoneField control={control} name="phone" label={t('clinic.phone')} required />
           <FormTextField
             control={control}
             name="email"

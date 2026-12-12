@@ -3,6 +3,13 @@
 Versions follow [Semantic Versioning](https://semver.org); rules in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) §6.
 Newest first. Types: `feature`, `bugfix`, `hotfix`, `breaking`, `chore`.
 
+## 0.5.0 — 2026-12-12 — DMS-0004-1 — feature
+Buttons glow purple-to-gold on hover and press; selected choices, including Today in the calendar, are solid purple.
+Delete and sign-out confirmations are an in-app popover over a blurred background. The clinic's name and logo head the
+side menu, the clinic phone field is validated like the patient's, and a developer credit was added. Mock server 0.3.0
+moves deleted records to a trash list. Adds `expo-blur`, so Android builds must be rebuilt.
+See [DMS-0004-1](docs/tickets/DMS-0004-1_Button_Effects_Confirm_Popover_Soft_Delete_And_Clinic_Branding.md).
+
 ## 0.4.1 — 2026-12-12 — DMS-0004 — chore
 Unit tests for the new appointment, toast and time picker code and for the older files that had none; a racy test in
 `use-services.test.tsx` fixed. No behaviour change.

@@ -36,6 +36,14 @@ export function viewRange(view: CalendarView, anchor: Date, weekStartsOn: 0 | 1)
   }
 }
 
+/** Whether the period on screen is the one with today in it. */
+export function showsToday(view: CalendarView, anchor: Date, weekStartsOn: 0 | 1, now: Date = new Date()): boolean {
+  // The month grid also shows days of the neighbouring months; those don't count.
+  if (view === 'month') return anchor.getFullYear() === now.getFullYear() && anchor.getMonth() === now.getMonth();
+  const { from, to } = viewRange(view, anchor, weekStartsOn);
+  return now >= from && now < to;
+}
+
 /** The next (`1`) or previous (`-1`) period of a view. */
 export function shiftAnchor(view: CalendarView, anchor: Date, direction: 1 | -1): Date {
   switch (view) {

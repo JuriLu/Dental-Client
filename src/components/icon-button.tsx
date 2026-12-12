@@ -4,6 +4,7 @@ import { Pressable, StyleSheet } from 'react-native';
 import { colors, layout, radius, shadows } from '@/theme';
 
 import { Icon, type IconName } from './icon';
+import { hoverEffect, hoverTransition } from './interaction';
 
 type IconButtonProps = {
   icon: IconName;
@@ -24,7 +25,13 @@ export function IconButton({ icon, label, onPress, variant = 'outline', disabled
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, primary ? styles.primary : styles.outline, pressed && styles.pressed, disabled && styles.disabled]}>
+      style={(state) => [
+        styles.button,
+        hoverTransition,
+        primary ? styles.primary : styles.outline,
+        !disabled && hoverEffect(state),
+        disabled && styles.disabled,
+      ]}>
       <Icon name={icon} size={22} color={primary ? colors.onPrimary : colors.text} />
     </Pressable>
   );
@@ -40,6 +47,5 @@ const styles = StyleSheet.create({
   },
   outline: { borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   primary: { backgroundColor: colors.primary, boxShadow: shadows.raised },
-  pressed: { opacity: 0.7 },
   disabled: { opacity: 0.4 },
 });

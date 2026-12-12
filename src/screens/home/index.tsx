@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { JSX } from 'react';
 
 import { AppText, Avatar, Badge, Button, Card, Icon, InfoBanner, Screen, SectionCard, type IconName } from '@/components';
+import { hoverEffect, hoverTransition } from '@/components/interaction';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useServiceNames } from '@/hooks/use-service-names';
 import { api, errorMessageKey } from '@/lib/api';
@@ -144,7 +145,7 @@ function QuickAction({ icon, title, hint, href }: QuickActionProps): JSX.Element
       accessibilityLabel={title}
       accessibilityHint={hint}
       onPress={() => router.navigate(href)}
-      style={({ pressed }) => [styles.action, pressed && styles.actionPressed]}>
+      style={(state) => [styles.action, hoverTransition, hoverEffect(state)]}>
       <View style={styles.actionIcon}>
         <Icon name={icon} size={22} color={colors.primary} />
       </View>
@@ -194,7 +195,6 @@ const styles = StyleSheet.create({
     borderCurve: 'continuous',
     backgroundColor: colors.surfaceMuted,
   },
-  actionPressed: { backgroundColor: colors.primarySoft },
   actionIcon: {
     width: 40,
     height: 40,

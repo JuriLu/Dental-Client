@@ -13,6 +13,8 @@ import { colors, layout, radius, spacing } from '@/theme';
 
 import { AppText } from './app-text';
 import { Avatar } from './avatar';
+import { ClinicBrand } from './clinic-brand';
+import { DeveloperCredit } from './developer-credit';
 import { GradientBackground } from './gradient-background';
 import { Icon, type IconName } from './icon';
 
@@ -49,12 +51,7 @@ function Sidebar(): JSX.Element {
   return (
     <GradientBackground variant="sidebar" style={styles.sidebar}>
       <View style={styles.brand}>
-        <View style={styles.brandTile}>
-          <Icon name="dentistry" size={24} color={colors.onPrimary} />
-        </View>
-        <AppText variant="title" tone="onPrimary">
-          {t('common.appName')}
-        </AppText>
+        <ClinicBrand />
       </View>
 
       <View style={styles.navGroup} accessibilityRole="menu">
@@ -92,11 +89,14 @@ function Sidebar(): JSX.Element {
           accessibilityRole="button"
           accessibilityLabel={t('common.signOut')}
           onPress={async () => {
-            if (await confirmAsync(t('more.signOutConfirm'))) await signOut();
+            if (await confirmAsync(t('more.signOutConfirm'), t('common.signOut'))) await signOut();
           }}
           style={(state) => [styles.iconButton, isActive(state) && styles.itemHover]}>
           <Icon name="logout" size={20} color={colors.onPrimary} />
         </Pressable>
+      </View>
+      <View style={styles.credit}>
+        <DeveloperCredit tone="onPrimaryMuted" />
       </View>
     </GradientBackground>
   );
@@ -162,16 +162,7 @@ const styles = StyleSheet.create({
   hidden: { display: 'none' },
   slot: { flex: 1 },
   sidebar: { width: layout.sidebarWidth, padding: spacing.md, gap: spacing.lg },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.ms, paddingHorizontal: spacing.xs, paddingTop: spacing.sm },
-  brandTile: {
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.md,
-    borderCurve: 'continuous',
-    backgroundColor: colors.onPrimarySubtle,
-  },
+  brand: { paddingHorizontal: spacing.xs, paddingTop: spacing.sm },
   navGroup: { gap: spacing.xs },
   groupLabel: { paddingHorizontal: spacing.ms, paddingBottom: spacing.xs },
   item: {
@@ -195,6 +186,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.onPrimarySubtle,
   },
   userText: { flex: 1 },
+  credit: { marginTop: -spacing.md },
   iconButton: { padding: spacing.sm, borderRadius: radius.md },
   bottomBar: {
     flexDirection: 'row',

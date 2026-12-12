@@ -5,6 +5,7 @@ import {
   numberToText,
   optionalEmail,
   optionalText,
+  phoneText,
   requiredText,
   timeText,
 } from '@/lib/validation/fields';
@@ -58,7 +59,7 @@ export function createClinicSchema(m: ValidationMessages): z.ZodType<ClinicInput
   return z.object({
     name: requiredText(m),
     logoUrl: z.string().nullable(),
-    phone: requiredText(m),
+    phone: requiredText(m).pipe(phoneText(m)),
     email: optionalEmail(m),
     address: optionalText(),
     city: optionalText(),

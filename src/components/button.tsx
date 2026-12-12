@@ -6,8 +6,9 @@ import { colors, gradients, layout, radius, shadows, spacing, type TextTone } fr
 
 import { AppText } from './app-text';
 import { Icon, type IconName } from './icon';
+import { hoverEffect, hoverTransition, isHovered } from './interaction';
 
-type Variant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'onPrimary';
+type Variant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'accent' | 'onPrimary';
 type Size = 'sm' | 'md' | 'lg';
 
 const variantStyles: Record<Variant, { container: ViewStyle; text: TextTone; icon: string }> = {
@@ -20,6 +21,12 @@ const variantStyles: Record<Variant, { container: ViewStyle; text: TextTone; ico
   },
   ghost: { container: {}, text: 'primary', icon: colors.primary },
   danger: { container: { backgroundColor: colors.dangerSoft }, text: 'danger', icon: colors.danger },
+  // Looks like `outline` at rest; fills with the purple → gold gradient on hover.
+  accent: {
+    container: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderStrong },
+    text: 'default',
+    icon: colors.text,
+  },
   // Translucent white, for use on top of the brand gradient.
   onPrimary: { container: { backgroundColor: colors.onPrimarySubtle }, text: 'onPrimary', icon: colors.onPrimary },
 };
@@ -38,6 +45,8 @@ export type ButtonProps = {
   icon?: IconName;
   loading?: boolean;
   disabled?: boolean;
+  /** Stays highlighted because its choice is the current one. */
+  selected?: boolean;
   /** Stretch to the container width. */
   block?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -52,6 +61,7 @@ export function Button({
   icon,
   loading = false,
   disabled = false,
+  selected,
   block = false,
   style,
   accessibilityHint,
@@ -65,37 +75,51 @@ export function Button({
       accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityHint={accessibilityHint}
-      accessibilityState={{ disabled: inactive, busy: loading }}
+      accessibilityState={{ disabled: inactive, busy: loading, ...(selected === undefined ? {} : { selected }) }}
       disabled={inactive}
       onPress={onPress}
-      style={({ pressed }) => [
+      style={(state) => [
         styles.base,
+        hoverTransition,
         v.container,
         s.container,
         block && styles.block,
-        pressed && styles.pressed,
+        selected && styles.selected,
+        !inactive && hoverEffect(state, variant === 'danger' ? 'danger' : 'brand'),
+        !inactive && variant === 'danger' && (state.pressed || isHovered(state)) && styles.dangerHot,
         disabled && styles.disabled,
         style,
       ]}>
-      {variant === 'primary' ? (
-        <LinearGradient
-          colors={gradients.button.colors}
-          locations={gradients.button.locations}
-          start={gradients.button.start}
-          end={gradients.button.end}
-          style={StyleSheet.absoluteFill}
-        />
-      ) : null}
-      <View style={styles.content}>
-        {loading ? (
-          <ActivityIndicator size="small" color={v.icon} />
-        ) : icon ? (
-          <Icon name={icon} size={s.icon} color={v.icon} />
-        ) : null}
-        <AppText variant={size === 'sm' ? 'label' : 'bodyStrong'} tone={v.text} numberOfLines={1}>
-          {title}
-        </AppText>
-      </View>
+      {(state) => {
+        const hot = !inactive && (state.pressed || isHovered(state));
+        // Filled backgrounds need white text.
+        const filled = selected || (hot && (variant === 'danger' || variant === 'accent'));
+        const iconColor = filled ? colors.onPrimary : v.icon;
+        const gradient = variant === 'primary' ? gradients.button : variant === 'accent' && hot ? gradients.accent : null;
+        return (
+          <>
+            {gradient ? (
+              <LinearGradient
+                colors={gradient.colors}
+                locations={gradient.locations}
+                start={gradient.start}
+                end={gradient.end}
+                style={[StyleSheet.absoluteFill, styles.gradient]}
+              />
+            ) : null}
+            <View style={styles.content}>
+              {loading ? (
+                <ActivityIndicator size="small" color={iconColor} />
+              ) : icon ? (
+                <Icon name={icon} size={s.icon} color={iconColor} />
+              ) : null}
+              <AppText variant={size === 'sm' ? 'label' : 'bodyStrong'} tone={filled ? 'onPrimary' : v.text} numberOfLines={1}>
+                {title}
+              </AppText>
+            </View>
+          </>
+        );
+      }}
     </Pressable>
   );
 }
@@ -111,6 +135,8 @@ const styles = StyleSheet.create({
   },
   block: { alignSelf: 'stretch' },
   content: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  pressed: { opacity: 0.82, transform: [{ scale: 0.985 }] },
+  selected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  dangerHot: { backgroundColor: colors.danger },
+  gradient: { borderRadius: radius.md },
   disabled: { opacity: 0.45 },
 });
