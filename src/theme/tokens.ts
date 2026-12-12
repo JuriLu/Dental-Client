@@ -29,6 +29,9 @@ export const shadows = {
   raised: '0 6px 18px rgba(67, 24, 209, 0.14)',
   overlay: '0 12px 32px rgba(16, 10, 40, 0.22)',
   focus: '0 0 0 3px rgba(67, 24, 209, 0.18)',
+  // Button hover: purple on the left fading into gold on the right.
+  glow: '-6px 4px 16px rgba(67, 24, 209, 0.34), 6px 4px 16px rgba(214, 160, 35, 0.46)',
+  glowDanger: '0 4px 16px rgba(198, 40, 40, 0.42)',
 } as const;
 
 export const motion = {
@@ -46,6 +49,7 @@ export const type = {
   bodyStrong: { fontSize: 15, lineHeight: 22, fontWeight: '600' },
   label: { fontSize: 13, lineHeight: 18, fontWeight: '600' },
   caption: { fontSize: 12, lineHeight: 16, fontWeight: '400' },
+  fine: { fontSize: 10, lineHeight: 14, fontWeight: '300', letterSpacing: 0.3 },
   overline: { fontSize: 11, lineHeight: 14, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase' },
   stat: { fontSize: 26, lineHeight: 32, fontWeight: '700' },
 } as const satisfies Record<string, TextStyle>;

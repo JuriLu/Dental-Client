@@ -14,6 +14,7 @@ import {
   minutesOfDay,
   parseClock,
   shiftAnchor,
+  showsToday,
   viewRange,
   type CalendarView,
 } from '@/lib/appointments/schedule';
@@ -77,7 +78,14 @@ export function AppointmentCalendarScreen(): JSX.Element {
       <View style={[styles.toolbar, medium && styles.toolbarWide]}>
         <View style={styles.nav}>
           <IconButton icon="chevron_left" label={t('appointments.previous')} onPress={() => setAnchor(shiftAnchor(view, anchor, -1))} />
-          <Button title={t('appointments.today')} variant="outline" size="sm" onPress={() => setAnchor(new Date())} />
+          <Button
+            title={t('appointments.today')}
+            variant="outline"
+            size="sm"
+            selected={showsToday(view, anchor, fmt.weekStartsOn)}
+            style={styles.centered}
+            onPress={() => setAnchor(new Date())}
+          />
           <IconButton icon="chevron_right" label={t('appointments.next')} onPress={() => setAnchor(shiftAnchor(view, anchor, 1))} />
           <AppText variant="headline" accessibilityRole="header" numberOfLines={1} style={styles.title}>
             {title}
@@ -89,7 +97,7 @@ export function AppointmentCalendarScreen(): JSX.Element {
         <View style={styles.actions}>
           <SegmentedControl accessibilityLabel={t('appointments.viewLabel')} value={view} onChange={setView} options={views} />
           {medium ? (
-            <Button title={t('appointments.newAppointment')} icon="add" onPress={() => book(view === 'day' ? anchor : new Date())} />
+            <Button title={t('appointments.newAppointment')} icon="add" style={styles.centered} onPress={() => book(view === 'day' ? anchor : new Date())} />
           ) : (
             <IconButton icon="add" label={t('appointments.newAppointment')} variant="primary" onPress={() => book(view === 'day' ? anchor : new Date())} />
           )}
@@ -143,4 +151,6 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, justifyContent: 'space-between' },
   body: { flex: 1, backgroundColor: colors.surface, borderRadius: 16, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', padding: spacing.sm },
   loader: { paddingVertical: spacing.xl },
+  // Button aligns to the start by default.
+  centered: { alignSelf: 'center' },
 });

@@ -201,7 +201,7 @@ function PatientDetail({ patient }: PatientDetailProps): JSX.Element {
         <Button
           title={active ? t('patients.deactivate') : t('patients.activate')}
           icon={active ? 'person_off' : 'person'}
-          variant="outline"
+          variant="accent"
           loading={setStatus.isPending}
           onPress={() => void toggleStatus()}
         />

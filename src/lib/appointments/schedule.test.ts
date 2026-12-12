@@ -11,6 +11,7 @@ import {
   occupiesChair,
   parseClock,
   shiftAnchor,
+  showsToday,
   viewRange,
 } from './schedule';
 
@@ -112,5 +113,22 @@ describe('small helpers', () => {
     expect(formatClock(24 * 60 + 30)).toBe('23:59');
     expect(minutesOfDay(at(16, 14, 5))).toBe(845);
     expect(dayKey(new Date(2026, 0, 5))).toBe('2026-01-05');
+  });
+});
+
+describe('showsToday', () => {
+  const now = new Date(2026, 11, 12, 15, 0); // Saturday
+
+  it.each([
+    ['day', new Date(2026, 11, 12), true],
+    ['day', new Date(2026, 11, 11), false],
+    ['week', new Date(2026, 11, 7), true],
+    ['week', new Date(2026, 11, 14), false],
+    ['month', new Date(2026, 11, 1), true],
+    ['month', new Date(2026, 10, 30), false],
+    ['list', new Date(2026, 11, 12), true],
+    ['list', new Date(2026, 11, 13), false],
+  ] as const)('%s view anchored at %s', (view, anchor, expected) => {
+    expect(showsToday(view, anchor, 1, now)).toBe(expected);
   });
 });

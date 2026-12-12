@@ -3,21 +3,29 @@ import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { JSX, PropsWithChildren } from 'react';
 
-import { AppText, Avatar, Card, ListRow, Screen } from '@/components';
+import { AppText, Avatar, Card, ClinicBrand, DeveloperCredit, GradientBackground, ListRow, Screen } from '@/components';
+import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useAuth } from '@/lib/auth/auth-context';
 import { confirmAsync } from '@/lib/confirm';
 import { settingsLinks } from '@/lib/navigation/tabs';
-import { layout, spacing } from '@/theme';
+import { layout, radius, spacing } from '@/theme';
 
 export function MoreScreen(): JSX.Element {
   const { t } = useTranslation();
   const { user, signOut } = useAuth();
+  const { wide } = useBreakpoint();
   const name = user ? `${user.firstName} ${user.lastName}` : '';
   const clinicLinks = settingsLinks.filter((l) => l.href !== '/more/preferences');
   const accountLinks = settingsLinks.filter((l) => l.href === '/more/preferences');
 
   return (
     <Screen maxWidth={layout.maxFormWidth}>
+      {/* Wide screens show this in the side menu instead. */}
+      {wide ? null : (
+        <GradientBackground style={styles.brand}>
+          <ClinicBrand />
+        </GradientBackground>
+      )}
       <Card style={styles.profile}>
         <Avatar name={name} size={52} />
         <View style={styles.profileText}>
@@ -67,6 +75,7 @@ export function MoreScreen(): JSX.Element {
           <ListRow icon="palette" title={t('more.componentGallery')} onPress={() => router.push('/more/components')} />
         </Group>
       ) : null}
+      {wide ? null : <DeveloperCredit />}
     </Screen>
   );
 }
@@ -87,6 +96,7 @@ function Group({ title, children }: GroupProps): JSX.Element {
 }
 
 const styles = StyleSheet.create({
+  brand: { padding: spacing.md, borderRadius: radius.lg, borderCurve: 'continuous', overflow: 'hidden' },
   profile: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   profileText: { flex: 1, gap: spacing.xxs },
   group: { gap: spacing.sm },

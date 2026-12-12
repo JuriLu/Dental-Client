@@ -1,13 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState, type JSX } from 'react';
 import { Controller, get, useForm, useWatch, type FieldErrors } from 'react-hook-form';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import {
-  AppText,
   Button,
   Card,
+  Chip,
   DateField,
   Field,
   FormRow,
@@ -36,7 +36,7 @@ import {
 import { applyServerErrors } from '@/lib/validation/apply-server-errors';
 import { useValidationMessages } from '@/lib/validation/use-validation-messages';
 import { toast } from '@/lib/toast/toast-center';
-import { colors, layout, radius, spacing } from '@/theme';
+import { layout, spacing } from '@/theme';
 import type { Patient, PatientInput } from '@/types/api';
 
 type PatientFormProps = {
@@ -81,6 +81,7 @@ export function PatientForm({ patient, onSaved }: PatientFormProps): JSX.Element
     mode: 'onTouched',
   });
   const hasAllergies = useWatch({ control, name: 'allergies.has' });
+  const chosenSource = useWatch({ control, name: 'source' });
 
   const submit = handleSubmit(
     async (input) => {
@@ -251,15 +252,12 @@ export function PatientForm({ patient, onSaved }: PatientFormProps): JSX.Element
             <FormTextField control={control} name="source" label={t('patients.source')} autoCapitalize="sentences" />
             <View style={styles.chips}>
               {PATIENT_SOURCES.map((source) => (
-                <Pressable
+                <Chip
                   key={source}
-                  accessibilityRole="button"
+                  label={source}
+                  selected={source === chosenSource}
                   onPress={() => setValue('source', source, { shouldDirty: true, shouldValidate: true })}
-                  style={({ pressed }) => [styles.chip, pressed && styles.chipPressed]}>
-                  <AppText variant="label" tone="primary">
-                    {source}
-                  </AppText>
-                </Pressable>
+                />
               ))}
             </View>
             <FormTextField control={control} name="notes" label={t('patients.notes')} multiline />
@@ -286,12 +284,4 @@ export function PatientForm({ patient, onSaved }: PatientFormProps): JSX.Element
 
 const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  chip: {
-    minHeight: 32,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.ms,
-    borderRadius: radius.full,
-    backgroundColor: colors.primarySoft,
-  },
-  chipPressed: { backgroundColor: colors.primarySoftBorder },
 });

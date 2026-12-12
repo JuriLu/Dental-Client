@@ -300,3 +300,24 @@ All blocking decisions are made (see the table at the top). Defaults I've assume
 - **No VAT line** on the pro-forma in v1.
 - **Web vs mobile split** as in §4 (waiting-room board on web only; call/WhatsApp/camera on Android).
 - Seed/demo dentist name is "Dr. Juri". Change it in Clinic settings.
+
+---
+
+## 10. Future ideas (noted 2026-12-12, not planned)
+
+Not approved work: no phase starts from this list without the owner's approval.
+
+**ManaDent for more than one clinic.** Offer the app to other users, each with their own instance.
+- **Super admin view** to oversee all instances.
+- **Per instance:** its own repository, with its own design, app name, logo and some different functionality.
+- **Insight and incident reports:** for each instance, see what happened.
+- Changing name and logo from inside one installed app is of limited use (the launcher icon and name are fixed at
+  build time); per-instance branding would be set when the instance is built.
+
+**To decide when this is taken up**
+- A repository per client, or one codebase with per-instance configuration and feature flags. The second is much cheaper
+  to maintain (one fix reaches everyone); separate repositories only pay off if clients diverge a lot.
+- Data isolation: a database per instance, or one database with a tenant id on every record.
+- Roles beyond the single admin, and what a super admin may see of patient data (health data: privacy law applies).
+
+**Cheap to keep in mind until then:** keep the app name, logo and colours in one place, and the API address configurable.

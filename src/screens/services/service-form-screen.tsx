@@ -2,13 +2,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import { useState, type JSX } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import {
-  AppText,
   Button,
   Card,
+  Chip,
   EmptyState,
   FormRow,
   FormTextField,
@@ -30,7 +30,7 @@ import { serviceName } from '@/lib/services/service-name';
 import { applyServerErrors } from '@/lib/validation/apply-server-errors';
 import { useValidationMessages } from '@/lib/validation/use-validation-messages';
 import { toast } from '@/lib/toast/toast-center';
-import { colors, layout, radius, spacing } from '@/theme';
+import { layout, spacing } from '@/theme';
 import type { Service, ServiceInput } from '@/types/api';
 
 import { ErrorScreen, LoadingScreen } from '../loading-screen';
@@ -101,6 +101,7 @@ function ServiceForm({ service }: ServiceFormProps): JSX.Element {
     mode: 'onTouched',
   });
   const watchedName = useWatch({ control, name: 'name' }).trim();
+  const chosenCategory = useWatch({ control, name: 'category' }).trim();
 
   const onSave = handleSubmit(
     async (input) => {
@@ -174,15 +175,12 @@ function ServiceForm({ service }: ServiceFormProps): JSX.Element {
         {categories.length > 0 ? (
           <View style={styles.chips}>
             {categories.map((category) => (
-              <Pressable
+              <Chip
                 key={category}
-                accessibilityRole="button"
+                label={category}
+                selected={category === chosenCategory}
                 onPress={() => setValue('category', category, { shouldDirty: true, shouldValidate: true })}
-                style={({ pressed }) => [styles.chip, pressed && styles.chipPressed]}>
-                <AppText variant="label" tone="primary">
-                  {category}
-                </AppText>
-              </Pressable>
+              />
             ))}
           </View>
         ) : null}
@@ -227,12 +225,4 @@ function ServiceForm({ service }: ServiceFormProps): JSX.Element {
 
 const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  chip: {
-    minHeight: 32,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.ms,
-    borderRadius: radius.full,
-    backgroundColor: colors.primarySoft,
-  },
-  chipPressed: { backgroundColor: colors.primarySoftBorder },
 });
