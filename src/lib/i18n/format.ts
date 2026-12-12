@@ -1,5 +1,9 @@
-import { format as formatDateFns, type Locale } from 'date-fns';
-import { enGB, it as itLocale, sq as sqLocale } from 'date-fns/locale';
+// Subpath imports: the `date-fns` and `date-fns/locale` barrels put every function and language in the bundle.
+import { format as formatDateFns } from 'date-fns/format';
+import type { Locale } from 'date-fns/locale';
+import { enGB } from 'date-fns/locale/en-GB';
+import { it as itLocale } from 'date-fns/locale/it';
+import { sq as sqLocale } from 'date-fns/locale/sq';
 
 import type { Currency, Language } from '@/types/api';
 

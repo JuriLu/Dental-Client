@@ -2,6 +2,9 @@
  * The app's single API entry point. Screens and hooks use `api.*`; nothing else creates clients.
  * Base URL comes from EXPO_PUBLIC_API_URL — see .env.example.
  */
+import Constants from 'expo-constants';
+import { Platform } from 'react-native';
+
 import { FetchHttpClient } from './fetch-http-client';
 import type { HttpClient } from './http-client';
 import { AuthRepository } from './repositories/auth-repository';
@@ -9,8 +12,13 @@ import { ClinicRepository } from './repositories/clinic-repository';
 import { DashboardRepository } from './repositories/dashboard-repository';
 import { PatientRepository } from './repositories/patient-repository';
 import { ServiceRepository } from './repositories/service-repository';
+import { resolveApiUrl } from './resolve-api-url';
 
-export const API_URL: string = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3001/api';
+export const API_URL: string = resolveApiUrl(
+  process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3001/api',
+  // Only set while developing, and only meaningful on a device.
+  Platform.OS === 'web' ? undefined : Constants.expoConfig?.hostUri,
+);
 
 export const httpClient: HttpClient = new FetchHttpClient({ baseUrl: API_URL });
 

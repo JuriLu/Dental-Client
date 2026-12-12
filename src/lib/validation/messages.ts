@@ -5,6 +5,7 @@
 export type ValidationMessages = {
   required: string;
   email: string;
+  phone: string;
   /** Not a number, or too many decimals. */
   number: string;
   wholeNumber: string;

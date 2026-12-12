@@ -2,6 +2,9 @@ import { buildUrl } from './build-url';
 import { createApiError, NetworkError } from './errors';
 import type { HttpClient, Page, RequestOptions } from './http-client';
 
+/** Generous for a small clinic API, but finite. */
+export const REQUEST_TIMEOUT_MS = 15_000;
+
 export type FetchFn = (url: string, init: RequestInit) => Promise<Response>;
 
 export type FetchHttpClientOptions = {
@@ -63,16 +66,30 @@ export class FetchHttpClient implements HttpClient {
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (this.token !== null) headers.Authorization = `Bearer ${this.token}`;
 
+    // A server that never answers must not leave the app waiting (e.g. on the splash screen).
+    const controller = new AbortController();
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, REQUEST_TIMEOUT_MS);
+    const cancel = (): void => controller.abort();
+    if (signal?.aborted) controller.abort();
+    signal?.addEventListener('abort', cancel);
+
     try {
       return await this.fetchFn(buildUrl(this.baseUrl, path, query), {
         method,
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
-        signal,
+        signal: controller.signal,
       });
     } catch (cause) {
-      if (isAbortError(cause)) throw cause; // React Query cancelled it: not a failure
+      if (isAbortError(cause) && !timedOut) throw cause; // React Query cancelled it: not a failure
       throw new NetworkError({ cause });
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', cancel);
     }
   }
 }

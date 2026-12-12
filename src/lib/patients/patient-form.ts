@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { formatDateInput, parseDateInput } from '@/lib/i18n/date-input';
-import { optionalEmail, optionalText, requiredText } from '@/lib/validation/fields';
+import { optionalEmail, optionalText, phoneText, requiredText } from '@/lib/validation/fields';
 import type { ValidationMessages } from '@/lib/validation/messages';
 import { GENDERS, type Gender, type Patient, type PatientInput, type PatientStatus } from '@/types/api';
 
@@ -52,7 +52,7 @@ export function createPatientSchema(m: ValidationMessages, dateFormat: string): 
         }
         return api;
       }),
-      phone: requiredText(m),
+      phone: requiredText(m).pipe(phoneText(m)),
       email: optionalEmail(m),
       address: optionalText(),
       city: optionalText(),
@@ -63,7 +63,7 @@ export function createPatientSchema(m: ValidationMessages, dateFormat: string): 
       allergies: z.object({ has: z.boolean(), details: z.string().trim() }),
       medicalNotes: optionalText(),
       notes: optionalText(),
-      emergencyContact: z.object({ name: z.string().trim(), phone: z.string().trim() }),
+      emergencyContact: z.object({ name: z.string().trim(), phone: phoneText(m) }),
       status: z.enum(['active', 'inactive']),
     })
     .superRefine((values, ctx) => {

@@ -1,6 +1,6 @@
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form';
 
-import { ValidationError } from '@/lib/api';
+import { ValidationError } from '@/lib/api/errors';
 
 /**
  * Shows the server's field errors (400) under the matching inputs. Form values mirror the API

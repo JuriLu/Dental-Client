@@ -3,6 +3,12 @@
 Versions follow [Semantic Versioning](https://semver.org); rules in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) §6.
 Newest first. Types: `feature`, `bugfix`, `hotfix`, `breaking`, `chore`.
 
+## 0.3.1 — 2026-12-12 — DMS-0003 — bugfix
+Patient form: date of birth can be picked from a calendar; phone numbers are validated, grouped by country and shown with
+the country flag; email endings that do not exist (e.g. `.comtest`) are rejected.
+Faster and more robust: smaller web bundle, requests time out after 15 s, and on a phone in development the API address
+follows the computer running Expo.
+
 ## 0.3.0 — 2026-12-12 — DMS-0003 — feature
 Phase 3: patients. Searchable, filterable, paged list (table on web, cards on phones), detail page with allergy alert,
 call/SMS/WhatsApp and Info · Appointments · Invoices tabs, add/edit form (3-step wizard on phones) with camera/gallery/file

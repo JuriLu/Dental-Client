@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { NetworkError, ValidationError } from '@/lib/api';
+import { NetworkError, ValidationError } from '@/lib/api/errors';
 
 import { applyServerErrors } from './apply-server-errors';
 

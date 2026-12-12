@@ -43,9 +43,9 @@ describe('NewPatientScreen on a wide screen', () => {
     await renderWithProviders(<NewPatientScreen />);
     await fill(t('patients.firstName'), 'Ana');
     await fill(t('patients.lastName'), 'Berisha');
-    await fill(t('patients.phone'), '+355 69 1');
+    await fill(t('patients.phone'), '+355 69 111 1111');
     await fireEvent.press(screen.getByRole('button', { name: t('common.save') }));
-    await waitFor(() => expect(create).toHaveBeenCalledWith(expect.objectContaining({ firstName: 'Ana', lastName: 'Berisha', phone: '+355 69 1', status: 'active' })));
+    await waitFor(() => expect(create).toHaveBeenCalledWith(expect.objectContaining({ firstName: 'Ana', lastName: 'Berisha', phone: '+355 69 111 1111', status: 'active' })));
     await waitFor(() => expect(routerMock.replace).toHaveBeenCalledWith({ pathname: '/patients/[id]', params: { id: 'p9' } }));
   });
 });
@@ -62,7 +62,7 @@ describe('NewPatientScreen on a phone', () => {
 
     await fill(t('patients.firstName'), 'Ana');
     await fill(t('patients.lastName'), 'Berisha');
-    await fill(t('patients.phone'), '+355 69 1');
+    await fill(t('patients.phone'), '+355 69 111 1111');
     await fireEvent.press(screen.getByRole('button', { name: t('common.next') }));
     expect(await screen.findByText(t('common.step', { current: 2, total: 3 }))).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: t('common.next') }));

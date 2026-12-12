@@ -56,6 +56,21 @@ describe('FetchHttpClient', () => {
     });
   });
 
+  it('gives up with a NetworkError when the server never answers', async () => {
+    vi.useFakeTimers();
+    const fetchFn = vi.fn<FetchFn>(
+      (_url, init) =>
+        new Promise((_resolve, reject) => {
+          init.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+        }),
+    );
+    const client = new FetchHttpClient({ baseUrl: 'http://api.test', fetchFn });
+    const failure = expect(client.request('/slow')).rejects.toBeInstanceOf(NetworkError);
+    await vi.advanceTimersByTimeAsync(15_000);
+    await failure;
+    vi.useRealTimers();
+  });
+
   it('sends a JSON body and the bearer token', async () => {
     const { client, fetchFn } = setup(jsonResponse(201, { id: 's9' }));
     client.setAuthToken('mock.abc');

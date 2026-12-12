@@ -82,3 +82,27 @@ create with validation, edit, deactivate/activate, delete blocked (409) and dele
 - Wire the disabled "Schedule" (Phase 4) and "New pro-forma" (Phase 5) buttons on the detail page.
 - Photos as data URLs bloat `db.json`; move to file storage with the real backend (Phase 7).
 - Table row actions (quick call/edit) from the mockups are not included; the whole row opens the patient.
+
+## 8. Follow-up: form tweaks and loading time (0.3.0 → 0.3.1)
+
+**Requested:** calendar for the date of birth; phone validation, country grouping and flag; stricter email; slow first
+start; phone cannot reach the local API.
+
+**Decisions**
+- **Own calendar** (`components/calendar.tsx`, `date-field.tsx`): same behaviour on web and Android, with year and month
+  shortcuts. Typing the date still works. The week starts as set in Preferences.
+- **Phones** use `libphonenumber-js`; a number without `+` is read as Albanian. Saved in international spacing.
+  A stored number that is not valid must be corrected before that patient can be saved again.
+- **Flags** are SVG images from `country-flag-icons` (Windows has no flag emoji).
+- **Email:** the ending must be in the IANA list (`tlds`), or `.example`/`.test` (demo data). Applies to patient and
+  clinic. It cannot tell whether a mailbox exists. The server does not check this.
+- **Speed:** `date-fns` imported by subpath. Shared web bundle 2.3 MB → 1.5 MB. The long first start seen with
+  `expo start` is development bundling (Android: 11 MB, 19 s the first time); a production web build loaded in about
+  0.6 s on the PC itself (no network delay).
+- **Network:** 15 s request timeout; `resolveApiUrl` swaps `localhost` for the dev server's address on devices.
+
+**Also changed:** `lib/phone/`, `lib/calendar/`, `lib/validation/{email,fields}.ts`, `lib/api/{fetch-http-client,resolve-api-url,index}.ts`,
+`components/{phone-field,text-field}.tsx`, locales, `jest.config.js` + `test/asset-stub.js`. Tests added for each.
+
+**Verified:** `npm run check`; headless Edge (web): grouping, flag, `.comtest` rejected, calendar pick, save.
+**Not verified:** on an Android device (calendar modal, flags, automatic API address).

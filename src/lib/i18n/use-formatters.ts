@@ -16,6 +16,8 @@ export type Formatters = {
   /** Numeric date in the format the user chose in Preferences, e.g. 11/12/2026. */
   shortDate: (value: Date | string) => string;
   time: (value: Date | string) => string;
+  /** The first day of the week chosen in Preferences (0 = Sunday, 1 = Monday). */
+  weekStartsOn: 0 | 1;
   money: (amount: number, currency: Currency) => string;
 };
 
@@ -29,6 +31,7 @@ export function useFormatters(): Formatters {
   return {
     language,
     dateFormat,
+    weekStartsOn: user?.preferences.weekStartsOn ?? 1,
     date: (value, pattern) => formatDate(value, pattern, language),
     shortDate: (value) => formatDate(value, dateFormat, language),
     time: (value) => formatDate(value, 'HH:mm', language),

@@ -8,10 +8,12 @@ import {
   AppText,
   Button,
   Card,
+  DateField,
   Field,
   FormRow,
   FormTextField,
   ImageField,
+  PhoneField,
   SaveBar,
   Screen,
   SectionCard,
@@ -22,6 +24,7 @@ import {
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useSavePatient } from '@/hooks/use-patients';
 import { errorMessageKey } from '@/lib/api';
+import { toApiDate } from '@/lib/calendar/calendar';
 import { useFormatters } from '@/lib/i18n/use-formatters';
 import {
   createPatientSchema,
@@ -60,6 +63,7 @@ export function PatientForm({ patient, onSaved }: PatientFormProps): JSX.Element
   const { medium } = useBreakpoint();
   const messages = useValidationMessages();
   const save = useSavePatient();
+  const [now] = useState(() => new Date());
   const [step, setStep] = useState(0);
   const [status, setStatus] = useState<SaveBarStatus | null>(null);
 
@@ -105,6 +109,7 @@ export function PatientForm({ patient, onSaved }: PatientFormProps): JSX.Element
   }
 
   const wizard = !medium;
+  const today = toApiDate({ year: now.getFullYear(), month: now.getMonth(), day: now.getDate() });
   const onLastStep = !wizard || step === LAST_STEP;
   const show = (index: number): boolean => !wizard || step === index;
   const barStatus: SaveBarStatus | null =
@@ -177,15 +182,8 @@ export function PatientForm({ patient, onSaved }: PatientFormProps): JSX.Element
             )}
           />
           <FormRow>
-            <FormTextField
-              control={control}
-              name="birthDate"
-              label={t('patients.birthDate')}
-              placeholder={dateFormat.toUpperCase()}
-              keyboardType="numbers-and-punctuation"
-              icon="cake"
-            />
-            <FormTextField control={control} name="phone" label={t('patients.phone')} required icon="call" keyboardType="phone-pad" autoComplete="tel" />
+            <DateField control={control} name="birthDate" label={t('patients.birthDate')} icon="cake" min="1900-01-01" max={today} initial="1990-01-01" />
+            <PhoneField control={control} name="phone" label={t('patients.phone')} required />
           </FormRow>
           <FormTextField
             control={control}
@@ -232,13 +230,7 @@ export function PatientForm({ patient, onSaved }: PatientFormProps): JSX.Element
           <SectionCard title={t('patients.emergencyContact')} icon="emergency">
             <FormRow>
               <FormTextField control={control} name="emergencyContact.name" label={t('patients.emergencyName')} autoCapitalize="words" />
-              <FormTextField
-                control={control}
-                name="emergencyContact.phone"
-                label={t('patients.emergencyPhone')}
-                icon="call"
-                keyboardType="phone-pad"
-              />
+              <PhoneField control={control} name="emergencyContact.phone" label={t('patients.emergencyPhone')} />
             </FormRow>
           </SectionCard>
         </>

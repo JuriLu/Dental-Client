@@ -1,4 +1,6 @@
-import { parse, differenceInYears, isValid } from 'date-fns';
+import { differenceInYears } from 'date-fns/differenceInYears';
+import { isValid } from 'date-fns/isValid';
+import { parse } from 'date-fns/parse';
 
 import type { Patient, PatientSummary } from '@/types/api';
 

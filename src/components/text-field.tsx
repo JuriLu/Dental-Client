@@ -1,4 +1,4 @@
-import { useState, type JSX, type Ref } from 'react';
+import { useState, type JSX, type ReactNode, type Ref } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -13,6 +13,10 @@ export type TextFieldProps = Omit<TextInputProps, 'style'> & {
   error?: string;
   hint?: string;
   icon?: IconName;
+  /** Shown inside the field before the text, instead of an icon. */
+  leading?: ReactNode;
+  /** Shown inside the field after the text, e.g. a button. */
+  trailing?: ReactNode;
   /** Adds a show/hide toggle and hides the value. */
   password?: boolean;
   ref?: Ref<TextInputInstance>;
@@ -24,6 +28,8 @@ export function TextField({
   error,
   hint,
   icon,
+  leading,
+  trailing,
   password,
   ref,
   onFocus,
@@ -44,6 +50,7 @@ export function TextField({
           error ? styles.fieldError : null,
           props.editable === false && styles.fieldDisabled,
         ]}>
+        {leading}
         {icon ? <Icon name={icon} size={20} color={focused ? colors.primary : colors.textMuted} /> : null}
         <TextInput
           ref={ref}
@@ -63,6 +70,7 @@ export function TextField({
           }}
           {...props}
         />
+        {trailing}
         {password ? (
           <Pressable
             accessibilityRole="button"

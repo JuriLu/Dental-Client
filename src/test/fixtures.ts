@@ -6,6 +6,7 @@ import type { AppointmentWithPatient, Clinic, Dashboard, Patient, PatientSummary
 export const messages: ValidationMessages = {
   required: 'required',
   email: 'email',
+  phone: 'phone',
   number: 'number',
   wholeNumber: 'wholeNumber',
   min: (min) => `min ${min}`,

@@ -1,6 +1,10 @@
 /** Source language. `it` and `sq` are type-checked against this shape, so no key can be missing. */
 export const en = {
   common: {
+    openCalendar: "Open calendar",
+    previousMonth: "Previous month",
+    nextMonth: "Next month",
+    chooseYear: "Choose year",
     appName: 'ManaDent',
     tagline: 'Dental clinic management',
     save: 'Save',
@@ -118,6 +122,7 @@ export const en = {
     sunday: 'Sunday',
   },
   validation: {
+    phone: "Enter a valid phone number, e.g. +355 68 123 4567.",
     date: 'Use the format {{format}}, with a date that is not in the future.',
     number: 'Enter a number, e.g. 1500 or 12.50.',
     wholeNumber: 'Enter a whole number.',

@@ -2,6 +2,10 @@ import type { Translation } from './en';
 
 export const sq: Translation = {
   common: {
+    openCalendar: "Hap kalendarin",
+    previousMonth: "Muaji i kaluar",
+    nextMonth: "Muaji tjetër",
+    chooseYear: "Zgjidhni vitin",
     appName: 'ManaDent',
     tagline: 'Menaxhimi i klinikës dentare',
     save: 'Ruaj',
@@ -119,6 +123,7 @@ export const sq: Translation = {
     sunday: 'E diel',
   },
   validation: {
+    phone: "Shkruani një numër telefoni të vlefshëm, p.sh. +355 68 123 4567.",
     date: 'Përdor formatin {{format}}, me një datë që nuk është në të ardhmen.',
     number: 'Shkruaj një numër, p.sh. 1500 ose 12,50.',
     wholeNumber: 'Shkruaj një numër të plotë.',

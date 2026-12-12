@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+import { normalizePhone } from '@/lib/phone/phone';
+
+import { isEmail } from './email';
 import type { ValidationMessages } from './messages';
 
 /**
@@ -43,11 +46,27 @@ export function optionalEmail(m: ValidationMessages): z.ZodType<string | null, s
     .trim()
     .transform((value, ctx) => {
       if (!value) return null;
-      if (!z.email().safeParse(value).success) {
+      if (!isEmail(value)) {
         ctx.addIssue({ code: 'custom', message: m.email });
         return z.NEVER;
       }
       return value;
+    });
+}
+
+/** A real phone number, returned in international spacing. Empty text stays empty (pair with a required check). */
+export function phoneText(m: ValidationMessages): z.ZodType<string, string> {
+  return z
+    .string()
+    .trim()
+    .transform((value, ctx) => {
+      if (!value) return '';
+      const phone = normalizePhone(value);
+      if (phone === null) {
+        ctx.addIssue({ code: 'custom', message: m.phone });
+        return z.NEVER;
+      }
+      return phone;
     });
 }
 

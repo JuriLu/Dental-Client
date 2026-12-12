@@ -8,7 +8,7 @@ const FORMAT = 'dd/MM/yyyy';
 const schema = createPatientSchema(messages, FORMAT);
 
 function values(overrides: Partial<PatientFormValues> = {}): PatientFormValues {
-  return { ...patientToFormValues(undefined, FORMAT), firstName: 'Ana', lastName: 'Berisha', phone: '+355 69 1', ...overrides };
+  return { ...patientToFormValues(undefined, FORMAT), firstName: 'Ana', lastName: 'Berisha', phone: '+355 69 111 1111', ...overrides };
 }
 
 /** Error messages by field path for an invalid form. */
@@ -24,7 +24,7 @@ describe('createPatientSchema', () => {
     expect(result).toMatchObject({
       firstName: 'Ana',
       lastName: 'Berisha',
-      phone: '+355 69 1',
+      phone: '+355 69 111 1111',
       gender: null,
       birthDate: null,
       email: null,
@@ -87,15 +87,15 @@ describe('createPatientSchema', () => {
   describe('emergency contact', () => {
     it('is null when both parts are empty and an object when both are given', () => {
       expect(schema.parse(values()).emergencyContact).toBeNull();
-      expect(schema.parse(values({ emergencyContact: { name: ' Mira ', phone: '+355 1' } })).emergencyContact).toEqual({
+      expect(schema.parse(values({ emergencyContact: { name: ' Mira ', phone: '+355 69 222 2222' } })).emergencyContact).toEqual({
         name: 'Mira',
-        phone: '+355 1',
+        phone: '+355 69 222 2222',
       });
     });
 
     it('needs the phone when there is a name, and the name when there is a phone', () => {
       expect(errorsOf(values({ emergencyContact: { name: 'Mira', phone: '' } }))).toEqual({ 'emergencyContact.phone': 'required' });
-      expect(errorsOf(values({ emergencyContact: { name: '', phone: '+355 1' } }))).toEqual({ 'emergencyContact.name': 'required' });
+      expect(errorsOf(values({ emergencyContact: { name: '', phone: '+355 69 222 2222' } }))).toEqual({ 'emergencyContact.name': 'required' });
     });
   });
 
@@ -119,14 +119,14 @@ describe('patientToFormValues', () => {
   });
 
   it('writes the birth date in the chosen format and nulls as empty text', () => {
-    const form = patientToFormValues(patient({ idNumber: null, emergencyContact: { name: 'Mira', phone: '1' } }), FORMAT);
+    const form = patientToFormValues(patient({ idNumber: null, emergencyContact: { name: 'Mira', phone: '+355 69 222 2222' } }), FORMAT);
     expect(form.birthDate).toBe('11/12/1990');
     expect(form.idNumber).toBe('');
-    expect(form.emergencyContact).toEqual({ name: 'Mira', phone: '1' });
+    expect(form.emergencyContact).toEqual({ name: 'Mira', phone: '+355 69 222 2222' });
   });
 
   it('round-trips through the schema', () => {
-    const original = patient({ allergies: { has: true, details: 'Penicillin' }, emergencyContact: { name: 'Mira', phone: '1' } });
+    const original = patient({ allergies: { has: true, details: 'Penicillin' }, emergencyContact: { name: 'Mira', phone: '+355 69 222 2222' } });
     const back = schema.parse(patientToFormValues(original, FORMAT));
     expect(back).toMatchObject({
       firstName: original.firstName,

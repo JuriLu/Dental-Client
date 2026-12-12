@@ -2,6 +2,10 @@ import type { Translation } from './en';
 
 export const it: Translation = {
   common: {
+    openCalendar: "Apri calendario",
+    previousMonth: "Mese precedente",
+    nextMonth: "Mese successivo",
+    chooseYear: "Scegli anno",
     appName: 'ManaDent',
     tagline: 'Gestione dello studio dentistico',
     save: 'Salva',
@@ -119,6 +123,7 @@ export const it: Translation = {
     sunday: 'Domenica',
   },
   validation: {
+    phone: "Inserisci un numero di telefono valido, es. +355 68 123 4567.",
     date: 'Usa il formato {{format}}, con una data non futura.',
     number: 'Inserisci un numero, ad es. 1500 o 12,50.',
     wholeNumber: 'Inserisci un numero intero.',
