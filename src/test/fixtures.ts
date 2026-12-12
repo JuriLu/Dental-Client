@@ -1,6 +1,6 @@
 /** Shared test data. Mirrors ../Dental-Server/seed.js where it matters. */
 import type { ValidationMessages } from '@/lib/validation/messages';
-import type { AppointmentWithPatient, Clinic, Dashboard, Patient, PatientSummary, Service, User } from '@/types/api';
+import type { Appointment, AppointmentWithPatient, Clinic, Dashboard, Patient, PatientSummary, Service, User } from '@/types/api';
 
 /** Plain-text messages, so assertions read like the rule they check. */
 export const messages: ValidationMessages = {
@@ -12,6 +12,7 @@ export const messages: ValidationMessages = {
   min: (min) => `min ${min}`,
   max: (max) => `max ${max}`,
   time: 'time',
+  appointmentEnd: 'appointmentEnd',
   date: (format) => `date ${format}`,
   endAfterStart: 'endAfterStart',
   invoicePrefix: 'invoicePrefix',
@@ -50,7 +51,7 @@ export const clinic: Clinic = {
 const stamp = { createdAt: '2026-11-11T09:00:00.000Z', updatedAt: '2026-11-11T09:00:00.000Z' };
 
 export function service(overrides: Partial<Service> & Pick<Service, 'id' | 'name'>): Service {
-  return { category: null, prices: { ALL: 1000, EUR: 10 }, active: true, ...stamp, ...overrides };
+  return { translations: { en: null, it: null, sq: null }, category: null, prices: { ALL: 1000, EUR: 10 }, active: true, ...stamp, ...overrides };
 }
 
 export const user: User = {
@@ -84,13 +85,19 @@ export function appointment(overrides: Partial<AppointmentWithPatient> = {}): Ap
     start: localIso(9, 30),
     end: localIso(10, 0),
     status: 'confirmed',
-    reason: 'Check-up',
+    reasons: [{ serviceId: null, label: 'Check-up' }],
     notes: null,
     createdAt: '2026-11-01T00:00:00.000Z',
     updatedAt: '2026-11-01T00:00:00.000Z',
     patient: patientSummary,
     ...overrides,
   };
+}
+
+/** An appointment as POST/PUT/PATCH return it: without the expanded patient. */
+export function plainAppointment(overrides: Partial<AppointmentWithPatient> = {}): Appointment {
+  const { patient: _patient, ...plain } = appointment(overrides);
+  return plain;
 }
 
 export function dashboard(overrides: Partial<Dashboard> = {}): Dashboard {
@@ -100,7 +107,7 @@ export function dashboard(overrides: Partial<Dashboard> = {}): Dashboard {
     appointments: { total: 4, scheduled: 1, confirmed: 2, completed: 1, cancelled: 0, no_show: 0 },
     nextAppointment: next,
     today: [next],
-    upcoming: [appointment({ id: 'a2', reason: 'Cleaning', status: 'scheduled' })],
+    upcoming: [appointment({ id: 'a2', reasons: [{ serviceId: null, label: 'Cleaning' }], status: 'scheduled' })],
     patients: { total: 120, active: 100 },
     ...overrides,
   };

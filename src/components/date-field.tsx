@@ -1,15 +1,15 @@
 import { useState, type JSX } from 'react';
 import { Controller, type Control, type FieldPathByValue, type FieldValues } from 'react-hook-form';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { formatDateInput, parseDateInput } from '@/lib/i18n/date-input';
 import { useFormatters } from '@/lib/i18n/use-formatters';
-import { colors, radius, spacing } from '@/theme';
+import { colors, spacing } from '@/theme';
 
-import { Button } from './button';
 import { Calendar } from './calendar';
 import { Icon } from './icon';
+import { PickerModal } from './picker-modal';
 import { TextField, type TextFieldProps } from './text-field';
 
 type DateFieldProps<T extends FieldValues, TOut> = Pick<TextFieldProps, 'label' | 'required' | 'hint' | 'icon'> & {
@@ -63,32 +63,25 @@ export function DateField<T extends FieldValues, TOut>({
                 </Pressable>
               }
             />
-            <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
-              <View style={styles.backdrop}>
-                <View style={styles.card}>
-                  <Calendar
-                    value={typed !== null && typed >= min && typed <= max ? typed : null}
-                    min={min}
-                    max={max}
-                    initial={initial}
-                    onSelect={(date) => {
-                      field.onChange(formatDateInput(date, dateFormat));
-                      field.onBlur();
-                      setOpen(false);
-                    }}
-                  />
-                  <Button title={t('common.close')} variant="ghost" onPress={() => setOpen(false)} />
-                </View>
-              </View>
-            </Modal>
+            <PickerModal visible={open} onClose={() => setOpen(false)}>
+              {/* Mounted only while open, so it starts from what is typed now. */}
+              {open ? (
+                <Calendar
+                  value={typed !== null && typed >= min && typed <= max ? typed : null}
+                  min={min}
+                  max={max}
+                  initial={initial}
+                  onSelect={(date) => {
+                    field.onChange(formatDateInput(date, dateFormat));
+                    field.onBlur();
+                    setOpen(false);
+                  }}
+                />
+              ) : null}
+            </PickerModal>
           </>
         );
       }}
     />
   );
 }
-
-const styles = StyleSheet.create({
-  backdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.md, backgroundColor: 'rgba(20, 10, 60, 0.45)' },
-  card: { width: '100%', maxWidth: 360, gap: spacing.sm, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.surface },
-});

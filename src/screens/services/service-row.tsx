@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { AppSwitch, AppText, Icon } from '@/components';
 import { useFormatters } from '@/lib/i18n/use-formatters';
+import { serviceName } from '@/lib/services/service-name';
 import { colors, layout, spacing } from '@/theme';
 import type { Service } from '@/types/api';
 
@@ -21,18 +22,19 @@ export function ServiceRow({ service, wide, separator, onPress, onToggle }: Serv
   const fmt = useFormatters();
   const all = fmt.money(service.prices.ALL, 'ALL');
   const eur = fmt.money(service.prices.EUR, 'EUR');
+  const name = serviceName(service, fmt.language);
 
   return (
     <View style={[styles.row, separator && styles.separator]}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${service.name}, ${all}, ${eur}`}
+        accessibilityLabel={`${name}, ${all}, ${eur}`}
         accessibilityHint={t('services.editService')}
         onPress={onPress}
         style={({ pressed }) => [styles.main, pressed && styles.pressed]}>
         <View style={styles.name}>
           <AppText variant="bodyStrong" tone={service.active ? 'default' : 'muted'} numberOfLines={2}>
-            {service.name}
+            {name}
           </AppText>
           {wide ? null : (
             <AppText variant="caption" tone="secondary">
@@ -56,7 +58,7 @@ export function ServiceRow({ service, wide, separator, onPress, onToggle }: Serv
         <AppSwitch
           value={service.active}
           onValueChange={onToggle}
-          accessibilityLabel={t('services.activeToggle', { name: service.name })}
+          accessibilityLabel={t('services.activeToggle', { name })}
         />
       </View>
     </View>

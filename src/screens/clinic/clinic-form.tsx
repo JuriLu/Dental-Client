@@ -12,6 +12,7 @@ import {
   Screen,
   SectionCard,
   SegmentedControl,
+  TimeField,
   type SaveBarStatus,
 } from '@/components';
 import { useSaveClinic } from '@/hooks/use-clinic';
@@ -21,6 +22,7 @@ import { formatInvoiceNumber } from '@/lib/clinic/invoice-number';
 import { useFormatters } from '@/lib/i18n/use-formatters';
 import { applyServerErrors } from '@/lib/validation/apply-server-errors';
 import { useValidationMessages } from '@/lib/validation/use-validation-messages';
+import { toast } from '@/lib/toast/toast-center';
 import { layout } from '@/theme';
 import { CURRENCIES, type Clinic, type ClinicInput } from '@/types/api';
 
@@ -62,15 +64,19 @@ export function ClinicForm({ clinic }: ClinicFormProps): JSX.Element {
       try {
         const saved = await save.mutateAsync(input);
         reset(clinicToFormValues(saved));
-        setStatus({ tone: 'success', message: t('clinic.saved') });
+        toast.success(t('clinic.saved'));
       } catch (error) {
         const message = applyServerErrors(error, setError)
           ? t('common.fixErrors')
           : `${t('clinic.saveFailed')} ${t(errorMessageKey(error))}`;
         setStatus({ tone: 'danger', message });
+        toast.error(message);
       }
     },
-    () => setStatus({ tone: 'danger', message: t('common.fixErrors') }),
+    () => {
+      setStatus({ tone: 'danger', message: t('common.fixErrors') });
+      toast.error(t('common.fixErrors'));
+    },
   );
 
   const barStatus: SaveBarStatus =
@@ -161,8 +167,8 @@ export function ClinicForm({ clinic }: ClinicFormProps): JSX.Element {
           keyboardType="number-pad"
         />
         <FormRow>
-          <FormTextField control={control} name="workingHours.start" label={t('clinic.opensAt')} required placeholder="08:00" icon="schedule" />
-          <FormTextField control={control} name="workingHours.end" label={t('clinic.closesAt')} required placeholder="20:00" icon="schedule" />
+          <TimeField control={control} name="workingHours.start" label={t('clinic.opensAt')} required placeholder="08:00" icon="schedule" />
+          <TimeField control={control} name="workingHours.end" label={t('clinic.closesAt')} required placeholder="20:00" icon="schedule" />
         </FormRow>
       </SectionCard>
 

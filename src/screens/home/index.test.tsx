@@ -58,8 +58,19 @@ describe('HomeScreen', () => {
     await renderWithProviders(<HomeScreen />);
     await fireEvent.press(await screen.findByRole('button', { name: t('home.newPatient') }));
     expect(routerMock.navigate).toHaveBeenCalledWith('/patients/new');
+    await fireEvent.press(screen.getByRole('button', { name: t('home.newAppointment') }));
+    expect(routerMock.navigate).toHaveBeenCalledWith('/appointments/new');
     await fireEvent.press(screen.getByRole('button', { name: t('home.newInvoice') }));
     expect(routerMock.navigate).toHaveBeenCalledWith('/invoices');
+  });
+
+  it('opens an appointment from the lists and from the next-patient card', async () => {
+    jest.spyOn(api.dashboard, 'get').mockResolvedValue(dashboard());
+    await renderWithProviders(<HomeScreen />);
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('home.nextPatient')}`) }));
+    expect(routerMock.push).toHaveBeenCalledWith({ pathname: '/appointments/[id]', params: { id: expect.any(String) } });
+    await fireEvent.press(screen.getAllByRole('button', { name: /^09:30, Ana Berisha/ })[0]!);
+    expect(routerMock.push).toHaveBeenCalledTimes(2);
   });
 
   it('puts the hero inside the page on wide screens', async () => {

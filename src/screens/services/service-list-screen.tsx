@@ -18,7 +18,9 @@ import { useServices, useToggleService } from '@/hooks/use-services';
 import { errorMessageKey } from '@/lib/api';
 import { intlLocales } from '@/lib/i18n/format';
 import { useFormatters } from '@/lib/i18n/use-formatters';
+import { serviceName } from '@/lib/services/service-name';
 import { filterServices, groupByCategory, type ServiceStatusFilter } from '@/lib/services/service-list';
+import { toast } from '@/lib/toast/toast-center';
 import { colors, spacing } from '@/theme';
 
 import { ServiceRow, ServiceTableHeader } from './service-row';
@@ -34,7 +36,7 @@ export function ServiceListScreen(): JSX.Element {
   const [status, setStatus] = useState<ServiceStatusFilter>('all');
 
   const all = services.data ?? [];
-  const groups = groupByCategory(filterServices(all, { search, status }), intlLocales[language]);
+  const groups = groupByCategory(filterServices(all, { search, status }), intlLocales[language], (s) => serviceName(s, language));
   const openNew = (): void => router.push('/more/services/new');
 
   return (
@@ -67,9 +69,6 @@ export function ServiceListScreen(): JSX.Element {
         </View>
       </View>
 
-      {toggle.isError ? (
-        <InfoBanner tone="danger" message={`${t('services.toggleFailed')} ${t(errorMessageKey(toggle.error))}`} />
-      ) : null}
 
       {services.isPending ? (
         <ActivityIndicator color={colors.primary} style={styles.loader} />
@@ -111,7 +110,15 @@ export function ServiceListScreen(): JSX.Element {
                   wide={medium}
                   separator={index > 0 || (medium && groupIndex === 0)}
                   onPress={() => router.push({ pathname: '/more/services/[id]', params: { id: service.id } })}
-                  onToggle={(active) => toggle.mutate({ id: service.id, active })}
+                  onToggle={(active) =>
+                    toggle.mutate(
+                      { id: service.id, active },
+                      {
+                        onSuccess: () => toast.success(t(active ? 'services.enabled' : 'services.disabled', { name: serviceName(service, language) })),
+                        onError: (error) => toast.error(`${t('services.toggleFailed')} ${t(errorMessageKey(error))}`),
+                      },
+                    )
+                  }
                 />
               ))}
             </Card>

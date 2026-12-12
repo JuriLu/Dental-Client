@@ -16,5 +16,7 @@ export type ValidationMessages = {
   /** Not a real date in the chosen format; `format` is shown to the user, e.g. `DD/MM/YYYY`. */
   date: (format: string) => string;
   endAfterStart: string;
+  /** An appointment's end time is not after its start time. */
+  appointmentEnd: string;
   invoicePrefix: string;
 };

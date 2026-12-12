@@ -1,6 +1,7 @@
 import type { JSX } from 'react';
-import { ComingSoon } from '@/screens/coming-soon';
+
+import { AppointmentCalendarScreen } from '@/screens/appointments';
 
 export default function AppointmentsRoute(): JSX.Element {
-  return <ComingSoon icon="calendar_month" phase={4} />;
+  return <AppointmentCalendarScreen />;
 }

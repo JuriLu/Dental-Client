@@ -6,6 +6,7 @@ import type { JSX } from 'react';
 
 import { AppText, Avatar, Badge, Button, Card, Icon, InfoBanner, Screen, SectionCard, type IconName } from '@/components';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
+import { useServiceNames } from '@/hooks/use-service-names';
 import { api, errorMessageKey } from '@/lib/api';
 import { queryKeys } from '@/lib/api/query-client';
 import { useAuth } from '@/lib/auth/auth-context';
@@ -53,7 +54,7 @@ export function HomeScreen(): JSX.Element {
             ) : data && data.today.length > 0 ? (
               <View>
                 {data.today.map((a, i) => (
-                  <AppointmentRow key={a.id} appointment={a} separator={i > 0} />
+                  <AppointmentRow key={a.id} appointment={a} separator={i > 0} onPress={() => openAppointment(a)} />
                 ))}
               </View>
             ) : data ? (
@@ -66,7 +67,7 @@ export function HomeScreen(): JSX.Element {
               {data.upcoming.length > 0 ? (
                 <View>
                   {data.upcoming.map((a, i) => (
-                    <AppointmentRow key={a.id} appointment={a} showDate separator={i > 0} />
+                    <AppointmentRow key={a.id} appointment={a} showDate separator={i > 0} onPress={() => openAppointment(a)} />
                   ))}
                 </View>
               ) : (
@@ -80,7 +81,7 @@ export function HomeScreen(): JSX.Element {
           <SectionCard title={t('home.quickActions')}>
             <View style={styles.actions}>
               <QuickAction icon="person_add" title={t('home.newPatient')} hint={t('home.newPatientHint')} href="/patients/new" />
-              <QuickAction icon="event" title={t('home.newAppointment')} hint={t('home.newAppointmentHint')} href="/appointments" />
+              <QuickAction icon="event" title={t('home.newAppointment')} hint={t('home.newAppointmentHint')} href="/appointments/new" />
               <QuickAction icon="receipt_long" title={t('home.newInvoice')} hint={t('home.newInvoiceHint')} href="/invoices" />
             </View>
           </SectionCard>
@@ -97,13 +98,19 @@ export function HomeScreen(): JSX.Element {
   );
 }
 
+function openAppointment(a: AppointmentWithPatient): void {
+  router.push({ pathname: '/appointments/[id]', params: { id: a.id } });
+}
+
 type NextPatientProps = { appointment: AppointmentWithPatient };
 
 function NextPatient({ appointment: a }: NextPatientProps): JSX.Element {
   const { t } = useTranslation();
   const fmt = useFormatters();
   const name = `${a.patient.firstName} ${a.patient.lastName}`;
+  const reasons = useServiceNames().reasons(a.reasons);
   return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`${t('home.nextPatient')}: ${name}`} onPress={() => openAppointment(a)}>
     <Card style={styles.next}>
       <AppText variant="overline" tone="primary">
         {t('home.nextPatient')}
@@ -115,7 +122,7 @@ function NextPatient({ appointment: a }: NextPatientProps): JSX.Element {
             {name}
           </AppText>
           <AppText variant="body" tone="secondary" numberOfLines={1}>
-            {fmt.time(a.start)}–{fmt.time(a.end)} · {a.reason}
+            {fmt.time(a.start)}–{fmt.time(a.end)} · {reasons}
           </AppText>
         </View>
         <Badge label={t(`status.${a.status}`)} tone={appointmentStatusTone[a.status]} />
@@ -124,6 +131,7 @@ function NextPatient({ appointment: a }: NextPatientProps): JSX.Element {
         <InfoBanner tone="danger" message={t('home.allergyAlert', { details: a.patient.allergies.details ?? '—' })} />
       ) : null}
     </Card>
+    </Pressable>
   );
 }
 

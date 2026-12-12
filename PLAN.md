@@ -258,7 +258,9 @@ _Schedule and New pro-forma are disabled placeholders on the detail page until P
 - Searchable patient picker (reused by appointments and invoices), listing all patients without a search
 - **Done when:** full CRUD works on web and Android.
 
-### Phase 4 — Appointments (4–5 days)
+### Phase 4 — Appointments — 🟡 code done 2026-12-12 (DMS-0004), awaiting your review on device
+_Also in DMS-0004: toasts for every save/update/delete/status change and for background refresh failures; service names
+per language; several reasons per appointment; a History tab of completed visits on every patient._
 - Calendar Month / Week / Day / List, status colours, date navigation, "today" line
 - Create: existing patient (picker) **or** new patient (quick inline form); date, start/end (end auto-filled from the default duration), reason, notes; overlap warning
 - Detail sheet/popover: change status in one tap (confirmed / completed / cancelled / no-show), edit, delete, open patient

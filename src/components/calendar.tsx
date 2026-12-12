@@ -8,6 +8,7 @@ import { colors, radius, spacing } from '@/theme';
 
 import { AppText } from './app-text';
 import { Icon } from './icon';
+import { PICKER_CELL as CELL, PickerOption } from './picker-option';
 
 type CalendarProps = {
   /** `yyyy-MM-dd`, or null when nothing is chosen. */
@@ -49,7 +50,7 @@ export function Calendar({ value, min, max, initial, onSelect }: CalendarProps):
         <ScrollView style={styles.years} contentOffset={{ x: 0, y: Math.max(row - 2, 0) * CELL }}>
           <View style={styles.wrap}>
             {years.map((year) => (
-              <Option
+              <PickerOption
                 key={year}
                 label={String(year)}
                 selected={year === shown.year}
@@ -69,10 +70,10 @@ export function Calendar({ value, min, max, initial, onSelect }: CalendarProps):
   if (view === 'months') {
     return (
       <View style={styles.body}>
-        <Option label={String(shown.year)} selected={false} width="100%" onPress={() => setView('years')} />
+        <PickerOption label={String(shown.year)} selected={false} width="100%" onPress={() => setView('years')} />
         <View style={styles.wrap}>
           {Array.from({ length: 12 }, (_, month) => (
-            <Option
+            <PickerOption
               key={month}
               label={monthName(month)}
               selected={month === shown.month}
@@ -144,21 +145,6 @@ export function Calendar({ value, min, max, initial, onSelect }: CalendarProps):
   );
 }
 
-type OptionProps = { label: string; selected: boolean; width: `${number}%`; disabled?: boolean; onPress: () => void };
-
-function Option({ label, selected, width, disabled = false, onPress }: OptionProps): JSX.Element {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected, disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => [styles.option, { width }, pressed && styles.pressed, selected && styles.selected]}>
-      <AppText tone={disabled ? 'muted' : selected ? 'primary' : 'default'}>{label}</AppText>
-    </Pressable>
-  );
-}
-
 type ArrowProps = { icon: 'chevron_left' | 'chevron_right'; label: string; disabled: boolean; onPress: () => void };
 
 function Arrow({ icon, label, disabled, onPress }: ArrowProps): JSX.Element {
@@ -175,13 +161,10 @@ function Arrow({ icon, label, disabled, onPress }: ArrowProps): JSX.Element {
   );
 }
 
-const CELL = 44;
-
 const styles = StyleSheet.create({
   body: { gap: spacing.sm },
   years: { height: CELL * 6 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap' },
-  option: { height: CELL, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, padding: spacing.sm },
   arrow: { width: CELL, height: CELL, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full },

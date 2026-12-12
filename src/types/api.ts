@@ -67,7 +67,10 @@ export type ClinicInput = Omit<Clinic, 'updatedAt'>;
 
 /** Body of `POST /services` and `PUT /services/{id}` (`ServiceInput` in openapi.yaml). */
 export type ServiceInput = {
+  /** Main name; shown when there is no translation for the reader's language. */
   name: string;
+  /** Name per app language; null = use `name`. The server always returns all three. */
+  translations: Record<Language, string | null>;
   category: string | null;
   prices: Record<Currency, number>;
   active: boolean;
@@ -127,10 +130,17 @@ export type Appointment = Timestamps & {
   start: string;
   end: string;
   status: AppointmentStatus;
-  reason: string;
+  /** What the visit is for, in order; at least one. */
+  reasons: AppointmentReason[];
   notes: string | null;
   patient?: Patient; // with _expand=patient
 };
+
+/** A service (shown in the reader's language) or free text; `label` is the text as entered. */
+export type AppointmentReason = { serviceId: string | null; label: string };
+
+/** Body of `POST /appointments` and `PUT /appointments/{id}` (`AppointmentInput` in openapi.yaml). */
+export type AppointmentInput = Pick<Appointment, 'patientId' | 'start' | 'end' | 'status' | 'reasons' | 'notes'>;
 
 export type AppointmentWithPatient = Omit<Appointment, 'patient'> & { patient: PatientSummary };
 

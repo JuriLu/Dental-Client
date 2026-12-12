@@ -3,6 +3,20 @@
 Versions follow [Semantic Versioning](https://semver.org); rules in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) §6.
 Newest first. Types: `feature`, `bugfix`, `hotfix`, `breaking`, `chore`.
 
+## 0.4.1 — 2026-12-12 — DMS-0004 — chore
+Unit tests for the new appointment, toast and time picker code and for the older files that had none; a racy test in
+`use-services.test.tsx` fixed. No behaviour change.
+
+## 0.4.0 — 2026-12-12 — DMS-0004 — feature
+Phase 4: appointments. Calendar with Day / Week / Month / List views, status colours, "now" line and tap-a-free-slot
+booking; book an existing or a brand-new patient, end time from the clinic's default length, double-booking warning;
+appointment page with one-tap status, call/SMS/WhatsApp, edit and delete. Dashboard and patient pages open appointments,
+and "Schedule" on a patient now books them. Toasts now confirm every save, update, delete and status change (or say why
+it failed), and report failed background refreshes. Service names can be translated per language; appointments take
+several reasons (chips, numbered from three); each patient has a History tab of completed visits. Needs mock server
+0.2.0 (it upgrades `db.json` on start and keeps a backup). Times are typed or picked from a clock.
+See [DMS-0004](docs/tickets/DMS-0004_Appointments_Calendar_And_Toasts.md).
+
 ## 0.3.1 — 2026-12-12 — DMS-0003 — bugfix
 Patient form: date of birth can be picked from a calendar; phone numbers are validated, grouped by country and shown with
 the country flag; email endings that do not exist (e.g. `.comtest`) are rejected.

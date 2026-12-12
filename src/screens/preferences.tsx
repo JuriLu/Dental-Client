@@ -2,11 +2,12 @@ import { useState, type JSX, type PropsWithChildren } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { AppText, Card, Icon, InfoBanner, ListRow, Screen, SegmentedControl } from '@/components';
+import { AppText, Card, Icon, ListRow, Screen, SegmentedControl } from '@/components';
 import { useAuth } from '@/lib/auth/auth-context';
 import { LANGUAGES } from '@/lib/i18n';
 import { DATE_FORMATS, DEFAULT_DATE_FORMAT } from '@/lib/i18n/date-formats';
 import { useFormatters } from '@/lib/i18n/use-formatters';
+import { toast } from '@/lib/toast/toast-center';
 import { colors, layout, spacing } from '@/theme';
 import type { Preferences } from '@/types/api';
 
@@ -19,20 +20,18 @@ export function PreferencesScreen(): JSX.Element {
   const fmt = useFormatters();
   const { user, updatePreferences } = useAuth();
   const [saving, setSaving] = useState<Saving | null>(null);
-  const [result, setResult] = useState<'saved' | 'failed' | null>(null);
   const prefs = user?.preferences;
   const today = new Date();
 
   async function save(choice: Saving): Promise<void> {
     if (!prefs || prefs[choice.key] === choice.value || saving) return;
     setSaving(choice);
-    setResult(null);
     try {
       const patch: Partial<Preferences> = { [choice.key]: choice.value };
       await updatePreferences(patch);
-      setResult('saved');
+      toast.success(t('preferences.saved'));
     } catch {
-      setResult('failed');
+      toast.error(t('preferences.saveFailed'));
     } finally {
       setSaving(null);
     }
@@ -99,8 +98,6 @@ export function PreferencesScreen(): JSX.Element {
         />
       </Section>
 
-      {result === 'saved' ? <InfoBanner tone="success" message={t('preferences.saved')} /> : null}
-      {result === 'failed' ? <InfoBanner tone="danger" message={t('preferences.saveFailed')} /> : null}
     </Screen>
   );
 }

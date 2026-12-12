@@ -4,7 +4,7 @@ import { Linking } from 'react-native';
 
 import { api, ConflictError, NotFoundError } from '@/lib/api';
 import { confirmAsync } from '@/lib/confirm';
-import { patient } from '@/test/fixtures';
+import { patient, plainAppointment, service } from '@/test/fixtures';
 import { t } from '@/test/i18n';
 import { resetAuth, routerMock } from '@/test/mocks';
 import { renderWithProviders, setWindowWidth } from '@/test/render';
@@ -68,9 +68,10 @@ describe('PatientDetailScreen', () => {
     expect(await screen.findByText(t('patients.contactFailed'))).toBeOnTheScreen();
   });
 
-  it('shows Schedule and New pro-forma as disabled placeholders', async () => {
+  it('books an appointment for the patient, and keeps New pro-forma as a placeholder', async () => {
     await open();
-    expect(screen.getByRole('button', { name: t('patients.schedule') })).toBeDisabled();
+    await fireEvent.press(screen.getByRole('button', { name: t('patients.schedule') }));
+    expect(routerMock.push).toHaveBeenCalledWith({ pathname: '/appointments/new', params: { patientId: 'p1' } });
     expect(screen.getByRole('button', { name: t('patients.newProforma') })).toBeDisabled();
   });
 
@@ -86,6 +87,39 @@ describe('PatientDetailScreen', () => {
     expect(await screen.findByText(t('patients.noAppointments'))).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('radio', { name: t('patients.tabInvoices') }));
     expect(await screen.findByText(t('patients.noInvoices'))).toBeOnTheScreen();
+  });
+
+  it('shows completed visits as cards in the history, newest first, opening the appointment', async () => {
+    jest.spyOn(api.services, 'list').mockResolvedValue([
+      service({ id: 's1', name: 'Cleaning', translations: { en: null, it: 'Pulizia', sq: 'Pastrim' } }),
+    ]);
+    jest.spyOn(api.patients, 'appointments').mockResolvedValue([
+      plainAppointment({ id: 'old', status: 'completed', start: new Date(2026, 0, 5, 9).toISOString(), end: new Date(2026, 0, 5, 9, 30).toISOString() }),
+      plainAppointment({ id: 'gone', status: 'cancelled', start: new Date(2026, 2, 1, 9).toISOString() }),
+      plainAppointment({
+        id: 'new',
+        status: 'completed',
+        start: new Date(2026, 1, 9, 10).toISOString(),
+        end: new Date(2026, 1, 9, 11).toISOString(),
+        reasons: [{ serviceId: 's1', label: 'Cleaning' }, { serviceId: null, label: 'Tooth 36' }],
+        notes: 'All good',
+      }),
+    ]);
+    await open();
+    await fireEvent.press(screen.getByRole('radio', { name: t('patients.tabHistory') }));
+    expect(await screen.findByText('All good')).toBeOnTheScreen();
+    expect(await screen.findByText('Cleaning')).toBeOnTheScreen();
+    const cards = screen.getAllByRole('button', { name: /2026,/ });
+    expect(cards).toHaveLength(2);
+    expect(cards[0]).toHaveAccessibleName(/Cleaning, Tooth 36$/);
+    await fireEvent.press(cards[0]!);
+    expect(routerMock.push).toHaveBeenCalledWith({ pathname: '/appointments/[id]', params: { id: 'new' } });
+  });
+
+  it('says so when there are no completed visits yet', async () => {
+    await open();
+    await fireEvent.press(screen.getByRole('radio', { name: t('patients.tabHistory') }));
+    expect(await screen.findByText(t('patients.noHistory'))).toBeOnTheScreen();
   });
 
   it('deactivates an active patient', async () => {

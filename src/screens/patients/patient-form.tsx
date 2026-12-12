@@ -35,6 +35,7 @@ import {
 } from '@/lib/patients/patient-form';
 import { applyServerErrors } from '@/lib/validation/apply-server-errors';
 import { useValidationMessages } from '@/lib/validation/use-validation-messages';
+import { toast } from '@/lib/toast/toast-center';
 import { colors, layout, radius, spacing } from '@/theme';
 import type { Patient, PatientInput } from '@/types/api';
 
@@ -85,16 +86,20 @@ export function PatientForm({ patient, onSaved }: PatientFormProps): JSX.Element
     async (input) => {
       setStatus(null);
       try {
-        onSaved(await save.mutateAsync({ id: patient?.id, input }));
+        const saved = await save.mutateAsync({ id: patient?.id, input });
+        toast.success(patient ? t('patients.updated') : t('patients.created'));
+        onSaved(saved);
       } catch (error) {
         const fieldErrors = applyServerErrors(error, setError);
         const message = fieldErrors ? t('common.fixErrors') : `${t('patients.saveFailed')} ${t(errorMessageKey(error))}`;
         setStatus({ tone: 'danger', message });
+        toast.error(message);
       }
     },
     (errors) => {
       if (!medium) setStep(firstStepWithError(errors));
       setStatus({ tone: 'danger', message: t('common.fixErrors') });
+      toast.error(t('common.fixErrors'));
     },
   );
 

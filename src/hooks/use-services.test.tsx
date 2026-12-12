@@ -39,15 +39,20 @@ describe('useService', () => {
   });
 
   it('has no data for an id that is nowhere in the cache until it loads', async () => {
-    jest.spyOn(api.services, 'get').mockResolvedValue(filling);
+    // Held back by hand, so the answer cannot arrive before the first assertion.
+    let respond: (value: typeof filling) => void = () => undefined;
+    jest.spyOn(api.services, 'get').mockReturnValue(new Promise((resolve) => (respond = resolve)));
     const { result } = await renderHookWithProviders(() => useService('s2'));
     expect(result.current.data).toBeUndefined();
+    await act(async () => {
+      respond(filling);
+    });
     await waitFor(() => expect(result.current.data).toEqual(filling));
   });
 });
 
 describe('useSaveService', () => {
-  const input = { name: 'X', category: null, prices: { ALL: 1, EUR: 1 }, active: true };
+  const input = { name: 'X', translations: { en: null, it: null, sq: null }, category: null, prices: { ALL: 1, EUR: 1 }, active: true };
 
   it('creates when there is no id', async () => {
     const create = jest.spyOn(api.services, 'create').mockResolvedValue(cleaning);

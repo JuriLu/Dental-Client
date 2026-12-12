@@ -86,7 +86,7 @@ describe('ClinicScreen form', () => {
     await typeInto(t('clinic.name'), '');
     await fireEvent.press(screen.getByRole('button', { name: saveLabel() }));
     expect(await screen.findByText(t('common.required'))).toBeOnTheScreen();
-    expect(screen.getByText(t('common.fixErrors'))).toBeOnTheScreen();
+    expect(screen.getAllByText(t('common.fixErrors'))).toHaveLength(2); // save bar + toast
     expect(replace).not.toHaveBeenCalled();
   });
 
@@ -148,7 +148,7 @@ describe('ClinicScreen form', () => {
     await loaded();
     await typeInto(t('clinic.city'), 'Durrës');
     await fireEvent.press(screen.getByRole('button', { name: saveLabel() }));
-    expect(await screen.findByText(new RegExp(t('clinic.saveFailed')))).toBeOnTheScreen();
+    expect(await screen.findAllByText(new RegExp(t('clinic.saveFailed')))).toHaveLength(2); // save bar + toast
     expect(screen.getByLabelText(t('clinic.city')).props.value).toBe('Durrës');
   });
 
@@ -157,5 +157,18 @@ describe('ClinicScreen form', () => {
     await renderWithProviders(<ClinicScreen />);
     await loaded();
     expect(screen.getByLabelText(t('clinic.phone'))).toBeOnTheScreen();
+  });
+});
+
+describe('ClinicScreen working hours', () => {
+  it('can be picked from a clock', async () => {
+    jest.spyOn(api.clinic, 'get').mockResolvedValue(clinic);
+    await renderWithProviders(<ClinicScreen />);
+    await loaded();
+    await fireEvent.press(screen.getByRole('button', { name: `${t('common.openClock')}: ${t('clinic.opensAt')}` }));
+    await fireEvent.press(screen.getByRole('button', { name: '07' }));
+    await fireEvent.press(screen.getByRole('button', { name: ':45' }));
+    await fireEvent.press(screen.getByRole('button', { name: t('common.ok') }));
+    expect(screen.getByDisplayValue('07:45')).toBeOnTheScreen();
   });
 });

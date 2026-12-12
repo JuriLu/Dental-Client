@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import { useState, type JSX } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -21,12 +21,15 @@ import {
 import { useDeleteService, useSaveService, useService, useServices } from '@/hooks/use-services';
 import { errorMessageKey, NotFoundError } from '@/lib/api';
 import { confirmAsync } from '@/lib/confirm';
+import { LANGUAGES } from '@/lib/i18n';
 import { intlLocales } from '@/lib/i18n/format';
 import { useFormatters } from '@/lib/i18n/use-formatters';
 import { createServiceSchema, serviceToFormValues, type ServiceFormValues } from '@/lib/services/service-form';
 import { categoriesOf } from '@/lib/services/service-list';
+import { serviceName } from '@/lib/services/service-name';
 import { applyServerErrors } from '@/lib/validation/apply-server-errors';
 import { useValidationMessages } from '@/lib/validation/use-validation-messages';
+import { toast } from '@/lib/toast/toast-center';
 import { colors, layout, radius, spacing } from '@/theme';
 import type { Service, ServiceInput } from '@/types/api';
 
@@ -97,31 +100,40 @@ function ServiceForm({ service }: ServiceFormProps): JSX.Element {
     defaultValues: serviceToFormValues(service),
     mode: 'onTouched',
   });
+  const watchedName = useWatch({ control, name: 'name' }).trim();
 
   const onSave = handleSubmit(
     async (input) => {
       setStatus(null);
       try {
         await save.mutateAsync({ id: service?.id, input });
+        toast.success(service ? t('services.updated') : t('services.created'));
         close();
       } catch (error) {
         const message = applyServerErrors(error, setError)
           ? t('common.fixErrors')
           : `${t('services.saveFailed')} ${t(errorMessageKey(error))}`;
         setStatus({ tone: 'danger', message });
+        toast.error(message);
       }
     },
-    () => setStatus({ tone: 'danger', message: t('common.fixErrors') }),
+    () => {
+      setStatus({ tone: 'danger', message: t('common.fixErrors') });
+      toast.error(t('common.fixErrors'));
+    },
   );
 
   async function onDelete(): Promise<void> {
     if (!service) return;
-    if (!(await confirmAsync(t('services.deleteConfirm', { name: service.name }), t('common.delete')))) return;
+    if (!(await confirmAsync(t('services.deleteConfirm', { name: serviceName(service, language) }), t('common.delete')))) return;
     try {
       await remove.mutateAsync(service.id);
+      toast.success(t('services.deleted'));
       close();
     } catch (error) {
-      setStatus({ tone: 'danger', message: `${t('services.deleteFailed')} ${t(errorMessageKey(error))}` });
+      const message = `${t('services.deleteFailed')} ${t(errorMessageKey(error))}`;
+      setStatus({ tone: 'danger', message });
+      toast.error(message);
     }
   }
 
@@ -174,6 +186,18 @@ function ServiceForm({ service }: ServiceFormProps): JSX.Element {
             ))}
           </View>
         ) : null}
+      </SectionCard>
+
+      <SectionCard title={t('services.sectionNames')} icon="translate" subtitle={t('services.namesHint')}>
+        {LANGUAGES.map((lang) => (
+          <FormTextField
+            key={lang}
+            control={control}
+            name={`translations.${lang}`}
+            label={t(`languages.${lang}`)}
+            placeholder={watchedName || t('services.namePlaceholder')}
+          />
+        ))}
       </SectionCard>
 
       <SectionCard title={t('services.sectionPrices')} icon="payments" subtitle={t('services.pricesHint')}>
