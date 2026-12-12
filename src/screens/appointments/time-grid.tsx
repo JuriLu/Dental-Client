@@ -13,6 +13,7 @@ import type { AppointmentWithPatient } from '@/types/api';
 export const HOUR_HEIGHT = 64;
 const SLOT_MINUTES = 30;
 const GUTTER = 52;
+const COMPACT_LINE = 13;
 
 type TimeGridProps = {
   days: Date[];
@@ -159,16 +160,13 @@ function AppointmentBlock({ appointment: a, compact, tall, onPress, style }: Blo
         pressed && styles.blockPressed,
       ]}>
       {compact ? (
-        <>
-          <AppText variant="caption" style={[styles.compactText, { color: tone.fg }]} numberOfLines={1}>
-            {fmt.time(a.start)}
-          </AppText>
-          {tall ? (
-            <AppText variant="caption" style={styles.compactText} tone="secondary" numberOfLines={1}>
-              {a.patient.lastName}
-            </AppText>
-          ) : null}
-        </>
+        // A week on a phone: the position already says the time, so the room goes to the patient's name.
+        <AppText
+          variant="caption"
+          style={[styles.compactText, { color: tone.fg }, freed && styles.struck]}
+          numberOfLines={Math.max(1, Math.floor((style.height - 4) / COMPACT_LINE))}>
+          {a.patient.lastName}
+        </AppText>
       ) : (
         <>
           <AppText variant="label" numberOfLines={1} style={[{ color: tone.fg }, freed && styles.struck]}>
@@ -221,7 +219,7 @@ const styles = StyleSheet.create({
     borderColor: colors.surface,
   },
   blockCompact: { paddingHorizontal: 2, borderLeftWidth: 2 },
-  compactText: { fontSize: 10, lineHeight: 13 },
+  compactText: { fontSize: 10, lineHeight: COMPACT_LINE },
   blockFreed: { opacity: 0.55 },
   blockPressed: { opacity: 0.8 },
   struck: { textDecorationLine: 'line-through' },

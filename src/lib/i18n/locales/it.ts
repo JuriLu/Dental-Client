@@ -7,6 +7,7 @@ export const it: Translation = {
     removeItem: "Rimuovi {{name}}",
     refreshFailed: "Impossibile aggiornare. Mostro gli ultimi dati caricati.",
     backOnline: "Di nuovo connesso al server.",
+    cameraDenied: "Accesso alla fotocamera disattivato. Consentilo nelle impostazioni del telefono.",
     openCalendar: "Apri calendario",
     openClock: "Apri orologio",
     ok: "OK",

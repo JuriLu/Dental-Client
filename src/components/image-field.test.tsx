@@ -2,6 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import * as pickImage from '@/lib/media/pick-image';
+import { toast } from '@/lib/toast/toast-center';
 
 import { ImageField } from './image-field';
 
@@ -45,6 +46,16 @@ describe('ImageField', () => {
     await render(<ImageField value={null} onChange={jest.fn()} {...labels} />);
     await fireEvent.press(screen.getByRole('button', { name: 'Choose' }));
     expect(await screen.findByText('Bad image')).toBeOnTheScreen();
+  });
+
+  it('says so when the camera permission is refused', async () => {
+    const error = jest.spyOn(toast, 'error');
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    jest.spyOn(pickImage, 'pickImageAsDataUrl').mockRejectedValue(new pickImage.CameraPermissionError('no'));
+    await render(<ImageField value={null} onChange={jest.fn()} {...labels} cameraLabel="Take photo" />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Take photo' }));
+    await waitFor(() => expect(error).toHaveBeenCalled());
+    expect(screen.queryByText('Bad image')).toBeNull();
   });
 
   it('offers change and remove when there is an image', async () => {

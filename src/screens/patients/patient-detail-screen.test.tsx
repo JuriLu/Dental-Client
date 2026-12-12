@@ -71,7 +71,7 @@ describe('PatientDetailScreen', () => {
   it('books an appointment for the patient, and keeps New pro-forma as a placeholder', async () => {
     await open();
     await fireEvent.press(screen.getByRole('button', { name: t('patients.schedule') }));
-    expect(routerMock.push).toHaveBeenCalledWith({ pathname: '/appointments/new', params: { patientId: 'p1' } });
+    expect(routerMock.push).toHaveBeenCalledWith({ pathname: '/appointments/new', params: { patientId: 'p1' } }, { withAnchor: true });
     expect(screen.getByRole('button', { name: t('patients.newProforma') })).toBeDisabled();
   });
 
@@ -113,7 +113,7 @@ describe('PatientDetailScreen', () => {
     expect(cards).toHaveLength(2);
     expect(cards[0]).toHaveAccessibleName(/Cleaning, Tooth 36$/);
     await fireEvent.press(cards[0]!);
-    expect(routerMock.push).toHaveBeenCalledWith({ pathname: '/appointments/[id]', params: { id: 'new' } });
+    expect(routerMock.push).toHaveBeenCalledWith({ pathname: '/appointments/[id]', params: { id: 'new' } }, { withAnchor: true });
   });
 
   it('says so when there are no completed visits yet', async () => {

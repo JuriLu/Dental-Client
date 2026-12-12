@@ -7,6 +7,7 @@ export const sq: Translation = {
     removeItem: "Hiq {{name}}",
     refreshFailed: "Nuk u rifreskua. Po shfaqen të dhënat e fundit.",
     backOnline: "U lidh sërish me serverin.",
+    cameraDenied: "Qasja te kamera është e çaktivizuar. Lejoje te cilësimet e telefonit.",
     openCalendar: "Hap kalendarin",
     openClock: "Hap orën",
     ok: "OK",

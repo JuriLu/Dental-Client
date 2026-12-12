@@ -54,7 +54,7 @@ describe('AppointmentDetailScreen', () => {
   it('opens the patient and the edit form', async () => {
     await open();
     await fireEvent.press(screen.getByRole('button', { name: t('appointments.openPatient') }));
-    expect(routerMock.push).toHaveBeenCalledWith({ pathname: '/patients/[id]', params: { id: 'p1' } });
+    expect(routerMock.push).toHaveBeenCalledWith({ pathname: '/patients/[id]', params: { id: 'p1' } }, { withAnchor: true });
     await fireEvent.press(screen.getByRole('button', { name: t('common.edit') }));
     expect(routerMock.push).toHaveBeenCalledWith({ pathname: '/appointments/[id]/edit', params: { id: 'a1' } });
   });

@@ -1,4 +1,4 @@
-import { Link, usePathname } from 'expo-router';
+import { Link, router, usePathname, type Href } from 'expo-router';
 import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
 import { Pressable, StyleSheet, View, type PressableStateCallbackType } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -56,7 +56,7 @@ function Sidebar(): JSX.Element {
 
       <View style={styles.navGroup} accessibilityRole="menu">
         {mainTabs.map((tab) => (
-          <TabTrigger key={tab.name} name={tab.name} asChild>
+          <TabTrigger key={tab.name} name={tab.name} asChild resetOnFocus onPress={() => backToRoot(tab.href, pathname)}>
             <SidebarItem icon={tab.icon} label={t(`nav.${tab.wideLabel}`)} />
           </TabTrigger>
         ))}
@@ -128,14 +128,20 @@ function SidebarItem({ icon, label, isFocused, href: _href, ...props }: NavItemP
   );
 }
 
+/** The tab of the section already shown: leave the sub-page (say, a half-open form) for the section's first page. */
+function backToRoot(href: Href & string, pathname: string): void {
+  if (href !== '/' && pathname.startsWith(`${href}/`)) router.dismissTo(href);
+}
+
 function BottomBar(): JSX.Element {
   const { t } = useTranslation();
+  const pathname = usePathname();
   const insets = useSafeAreaInsets();
-  const tabs = [...mainTabs.map((tab) => ({ name: tab.name, icon: tab.icon, label: tab.label })), moreTab];
+  const tabs = [...mainTabs, moreTab];
   return (
     <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, spacing.xs) }]} accessibilityRole="tablist">
       {tabs.map((tab) => (
-        <TabTrigger key={tab.name} name={tab.name} asChild>
+        <TabTrigger key={tab.name} name={tab.name} asChild resetOnFocus onPress={() => backToRoot(tab.href, pathname)}>
           <BottomBarItem icon={tab.icon} label={t(`nav.${tab.label}`)} />
         </TabTrigger>
       ))}

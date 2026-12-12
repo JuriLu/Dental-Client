@@ -9,6 +9,7 @@ import { type JSX, useEffect, useRef } from 'react';
 import { StyleSheet, type ViewInstance } from 'react-native';
 
 import { queryClient } from '@/lib/api/query-client';
+import { useAppFocus } from '@/lib/api/use-app-focus';
 import { AuthProvider, useAuth } from '@/lib/auth/auth-context';
 import { useQueryToasts } from '@/lib/toast/use-query-toasts';
 import { ConfirmHost } from '@/components/confirm-host';
@@ -20,6 +21,7 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout(): JSX.Element {
   // What the confirmation popover blurs.
   const appRef = useRef<ViewInstance>(null);
+  useAppFocus();
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>

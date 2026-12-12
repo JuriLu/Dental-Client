@@ -10,7 +10,8 @@ Start here. Rules for how this folder is maintained are in [INSTRUCTIONS.md](./I
 5. [DMS-0003](./tickets/DMS-0003_Patients_Register_List_Detail_And_Picker.md) — patients: paged list, wizard form, detail, picker.
 6. [DMS-0004](./tickets/DMS-0004_Appointments_Calendar_And_Toasts.md) — calendar, appointment form/detail, toasts.
 7. [DMS-0004-1](./tickets/DMS-0004-1_Button_Effects_Confirm_Popover_Soft_Delete_And_Clinic_Branding.md) — button effects, confirm popover, soft delete, clinic branding.
-8. [`../../Dental-Server/README.md`](../../Dental-Server/README.md) and `openapi.yaml` — the API.
+8. [DMS-0004-2](./tickets/DMS-0004-2_Android_Testing_Fixes_Keyboard_Week_View_Sync_And_Navigation.md) — fixes from the first Android device test.
+9. [`../../Dental-Server/README.md`](../../Dental-Server/README.md) and `openapi.yaml` — the API.
 
 ## Tickets
 | Ticket | Title | Version | Date |
@@ -20,5 +21,6 @@ Start here. Rules for how this folder is maintained are in [INSTRUCTIONS.md](./I
 | [DMS-0003](./tickets/DMS-0003_Patients_Register_List_Detail_And_Picker.md) | Patients: Register, List, Detail And Picker (phase 3) | 0.3.0, 0.3.1 | 2026-12-12 |
 | [DMS-0004](./tickets/DMS-0004_Appointments_Calendar_And_Toasts.md) | Appointments Calendar And Toasts (phase 4) | 0.4.1 | 2026-12-12 |
 | [DMS-0004-1](./tickets/DMS-0004-1_Button_Effects_Confirm_Popover_Soft_Delete_And_Clinic_Branding.md) | Button Effects, Confirm Popover, Soft Delete And Clinic Branding | 0.5.0 | 2026-12-12 |
+| [DMS-0004-2](./tickets/DMS-0004-2_Android_Testing_Fixes_Keyboard_Week_View_Sync_And_Navigation.md) | Android Testing Fixes: Keyboard, Week View, Sync And Navigation | 0.5.1 | 2026-12-12 |
 
 > New ticket: create `tickets/DMS-<number>_<Description>.md`, add a row above, add a `CHANGELOG.md` entry.
