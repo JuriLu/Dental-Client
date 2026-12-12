@@ -1,6 +1,6 @@
 import { buildUrl } from './build-url';
 import { createApiError, NetworkError } from './errors';
-import type { HttpClient, RequestOptions } from './http-client';
+import type { HttpClient, Page, RequestOptions } from './http-client';
 
 export type FetchFn = (url: string, init: RequestInit) => Promise<Response>;
 
@@ -35,8 +35,19 @@ export class FetchHttpClient implements HttpClient {
   }
 
   public async request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+    const { data } = await this.fetchJson<T>(path, options);
+    return data;
+  }
+
+  public async requestPage<T>(path: string, options: RequestOptions = {}): Promise<Page<T>> {
+    const { data, response } = await this.fetchJson<T[]>(path, options);
+    const total = Number.parseInt(response.headers.get('X-Total-Count') ?? '', 10);
+    return { items: data, total: Number.isNaN(total) ? null : total };
+  }
+
+  private async fetchJson<T>(path: string, options: RequestOptions): Promise<{ data: T; response: Response }> {
     const response = await this.send(path, options);
-    if (response.status === 204) return undefined as T;
+    if (response.status === 204) return { data: undefined as T, response };
 
     const data: unknown = await response.json().catch(() => null);
     if (!response.ok) {
@@ -44,7 +55,7 @@ export class FetchHttpClient implements HttpClient {
       if (response.status === 401 && this.token !== null) this.unauthorizedHandler?.();
       throw createApiError(response.status, data);
     }
-    return data as T;
+    return { data: data as T, response };
   }
 
   private async send(path: string, { method = 'GET', body, query, signal }: RequestOptions): Promise<Response> {

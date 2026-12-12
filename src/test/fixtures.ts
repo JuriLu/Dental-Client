@@ -1,6 +1,6 @@
 /** Shared test data. Mirrors ../Dental-Server/seed.js where it matters. */
 import type { ValidationMessages } from '@/lib/validation/messages';
-import type { AppointmentWithPatient, Clinic, Dashboard, PatientSummary, Service, User } from '@/types/api';
+import type { AppointmentWithPatient, Clinic, Dashboard, Patient, PatientSummary, Service, User } from '@/types/api';
 
 /** Plain-text messages, so assertions read like the rule they check. */
 export const messages: ValidationMessages = {
@@ -11,6 +11,7 @@ export const messages: ValidationMessages = {
   min: (min) => `min ${min}`,
   max: (max) => `max ${max}`,
   time: 'time',
+  date: (format) => `date ${format}`,
   endAfterStart: 'endAfterStart',
   invoicePrefix: 'invoicePrefix',
 };
@@ -100,6 +101,33 @@ export function dashboard(overrides: Partial<Dashboard> = {}): Dashboard {
     today: [next],
     upcoming: [appointment({ id: 'a2', reason: 'Cleaning', status: 'scheduled' })],
     patients: { total: 120, active: 100 },
+    ...overrides,
+  };
+}
+
+export function patient(overrides: Partial<Patient> = {}): Patient {
+  return {
+    id: 'p1',
+    code: 'P-0001',
+    firstName: 'Ana',
+    lastName: 'Berisha',
+    gender: 'female',
+    birthDate: '1990-12-11',
+    phone: '+355 69 111 1111',
+    email: 'ana@example.test',
+    address: 'Rruga 1',
+    city: 'Tirana',
+    idNumber: null,
+    profession: null,
+    source: 'Referral',
+    photoUrl: null,
+    allergies: { has: false, details: null },
+    medicalNotes: null,
+    notes: null,
+    emergencyContact: null,
+    status: 'active',
+    createdAt: '2026-11-01T00:00:00.000Z',
+    updatedAt: '2026-11-01T00:00:00.000Z',
     ...overrides,
   };
 }

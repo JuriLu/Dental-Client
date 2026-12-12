@@ -79,7 +79,7 @@ export function HomeScreen(): JSX.Element {
         <View style={[styles.sideColumn, medium && styles.sideColumnWide]}>
           <SectionCard title={t('home.quickActions')}>
             <View style={styles.actions}>
-              <QuickAction icon="person_add" title={t('home.newPatient')} hint={t('home.newPatientHint')} href="/patients" />
+              <QuickAction icon="person_add" title={t('home.newPatient')} hint={t('home.newPatientHint')} href="/patients/new" />
               <QuickAction icon="event" title={t('home.newAppointment')} hint={t('home.newAppointmentHint')} href="/appointments" />
               <QuickAction icon="receipt_long" title={t('home.newInvoice')} hint={t('home.newInvoiceHint')} href="/invoices" />
             </View>

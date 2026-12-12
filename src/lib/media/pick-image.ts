@@ -6,16 +6,26 @@ export type PickImageOptions = {
   maxSize: number;
   /** Crop ratio offered on Android (the web file dialog has no cropper). */
   aspect?: [number, number];
+  /** `camera` takes a new photo (Android; asks for the camera permission). Default: the gallery / file dialog. */
+  source?: 'library' | 'camera';
 };
 
 /**
- * Lets the user pick an image from the gallery (Android) or a file (web), scales it down and
+ * Lets the user pick an image from the gallery (Android) or a file (web), or take one with the camera, scales it down and
  * returns it as a PNG data URL, ready to store in the API (`logoUrl`, later `photoUrl`).
  * PNG keeps transparent logo backgrounds.
  * @returns the data URL, or `null` if the user cancelled.
  */
-export async function pickImageAsDataUrl({ maxSize, aspect }: PickImageOptions): Promise<string | null> {
-  const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: 'images', allowsEditing: true, aspect });
+export async function pickImageAsDataUrl({ maxSize, aspect, source = 'library' }: PickImageOptions): Promise<string | null> {
+  const options: ImagePicker.ImagePickerOptions = { mediaTypes: 'images', allowsEditing: true, aspect };
+  if (source === 'camera') {
+    const permission = await ImagePicker.requestCameraPermissionsAsync();
+    if (!permission.granted) return null; // refusing the permission is the same as cancelling
+  }
+  const result =
+    source === 'camera'
+      ? await ImagePicker.launchCameraAsync(options)
+      : await ImagePicker.launchImageLibraryAsync(options);
   const asset = result.canceled ? undefined : result.assets[0];
   if (!asset) return null;
 

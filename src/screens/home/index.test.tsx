@@ -57,7 +57,7 @@ describe('HomeScreen', () => {
     jest.spyOn(api.dashboard, 'get').mockResolvedValue(dashboard());
     await renderWithProviders(<HomeScreen />);
     await fireEvent.press(await screen.findByRole('button', { name: t('home.newPatient') }));
-    expect(routerMock.navigate).toHaveBeenCalledWith('/patients');
+    expect(routerMock.navigate).toHaveBeenCalledWith('/patients/new');
     await fireEvent.press(screen.getByRole('button', { name: t('home.newInvoice') }));
     expect(routerMock.navigate).toHaveBeenCalledWith('/invoices');
   });

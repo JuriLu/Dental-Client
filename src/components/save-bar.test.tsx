@@ -12,6 +12,11 @@ describe('SaveBar', () => {
     expect(onSave).toHaveBeenCalledTimes(1);
   });
 
+  it('can use another icon for the main button', async () => {
+    await render(<SaveBar saveLabel="Next" saveIcon="arrow_forward" onSave={jest.fn()} saving={false} />);
+    expect(screen.getByRole('button', { name: 'Next' })).toBeOnTheScreen();
+  });
+
   it('shows the status message and the secondary action', async () => {
     await render(
       <SaveBar

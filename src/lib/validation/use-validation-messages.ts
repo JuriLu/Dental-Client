@@ -13,6 +13,7 @@ export function useValidationMessages(): ValidationMessages {
     min: (min) => t('validation.min', { min }),
     max: (max) => t('validation.max', { max }),
     time: t('validation.time'),
+    date: (format) => t('validation.date', { format }),
     endAfterStart: t('validation.endAfterStart'),
     invoicePrefix: t('validation.invoicePrefix'),
   };
