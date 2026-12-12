@@ -166,7 +166,7 @@ function PatientDetail({ patient }: PatientDetailProps): JSX.Element {
             title={t('patients.schedule')}
             icon="event"
             variant="outline"
-            onPress={() => router.push({ pathname: '/appointments/new', params: { patientId: patient.id } })}
+            onPress={() => router.push({ pathname: '/appointments/new', params: { patientId: patient.id } }, { withAnchor: true })}
           />
           <Button title={t('patients.newProforma')} icon="receipt_long" variant="outline" disabled accessibilityHint={t('patients.laterPhaseHint')} />
           <Button
@@ -271,7 +271,7 @@ function DetailRow({ label, value }: DetailRowProps): JSX.Element {
 }
 
 function openAppointment(appointment: Appointment): void {
-  router.push({ pathname: '/appointments/[id]', params: { id: appointment.id } });
+  router.push({ pathname: '/appointments/[id]', params: { id: appointment.id } }, { withAnchor: true });
 }
 
 type PatientTabProps = { patientId: string };

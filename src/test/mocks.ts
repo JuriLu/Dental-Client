@@ -12,9 +12,10 @@ import type { Href } from 'expo-router';
 import { user } from './fixtures';
 
 type RouterMock = {
-  push: jest.Mock<(href: Href) => void>;
-  navigate: jest.Mock<(href: Href) => void>;
+  push: jest.Mock<(href: Href, options?: { withAnchor?: boolean }) => void>;
+  navigate: jest.Mock<(href: Href, options?: { withAnchor?: boolean }) => void>;
   replace: jest.Mock<(href: Href) => void>;
+  dismissTo: jest.Mock<(href: Href) => void>;
   back: jest.Mock<() => void>;
   canGoBack: jest.Mock<() => boolean>;
 };
@@ -23,6 +24,7 @@ export const routerMock: RouterMock = {
   push: jest.fn(),
   navigate: jest.fn(),
   replace: jest.fn(),
+  dismissTo: jest.fn(),
   back: jest.fn(),
   canGoBack: jest.fn(() => true),
 };

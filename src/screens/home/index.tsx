@@ -100,7 +100,7 @@ export function HomeScreen(): JSX.Element {
 }
 
 function openAppointment(a: AppointmentWithPatient): void {
-  router.push({ pathname: '/appointments/[id]', params: { id: a.id } });
+  router.push({ pathname: '/appointments/[id]', params: { id: a.id } }, { withAnchor: true });
 }
 
 type NextPatientProps = { appointment: AppointmentWithPatient };
@@ -144,7 +144,7 @@ function QuickAction({ icon, title, hint, href }: QuickActionProps): JSX.Element
       accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityHint={hint}
-      onPress={() => router.navigate(href)}
+      onPress={() => router.navigate(href, { withAnchor: true })}
       style={(state) => [styles.action, hoverTransition, hoverEffect(state)]}>
       <View style={styles.actionIcon}>
         <Icon name={icon} size={22} color={colors.primary} />

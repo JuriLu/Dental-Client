@@ -17,15 +17,23 @@ export function useQueryToasts(): void {
 
   useEffect(() => {
     let offline = false;
+    // Data is refreshed every few seconds: a failure is reported once, not on every attempt.
+    const failing = new Set<string>();
     return queryClient.getQueryCache().subscribe((event) => {
       if (event.type !== 'updated') return;
       const { action, query } = event;
       if (action.type === 'error') {
-        if (action.error instanceof NetworkError) offline = true;
-        if (query.state.data !== undefined) toast.error(t('common.refreshFailed'));
-      } else if (action.type === 'success' && offline) {
-        offline = false;
-        toast.success(t('common.backOnline'));
+        const lost = action.error instanceof NetworkError;
+        const known = failing.has(query.queryHash) || (lost && offline);
+        if (lost) offline = true;
+        failing.add(query.queryHash);
+        if (query.state.data !== undefined && !known) toast.error(t('common.refreshFailed'));
+      } else if (action.type === 'success') {
+        failing.delete(query.queryHash);
+        if (offline) {
+          offline = false;
+          toast.success(t('common.backOnline'));
+        }
       }
     });
   }, [queryClient, t]);

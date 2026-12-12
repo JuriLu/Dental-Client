@@ -3,6 +3,12 @@
 Versions follow [Semantic Versioning](https://semver.org); rules in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) §6.
 Newest first. Types: `feature`, `bugfix`, `hotfix`, `breaking`, `chore`.
 
+## 0.5.1 — 2026-12-12 — DMS-0004-2 — bugfix
+Fixes from the first test on an Android phone: the keyboard no longer covers the login form, the week view shows patient
+names, icon buttons are centred, and photo buttons report a refused camera permission. Phone and web now pick up each
+other's changes within 15 seconds, and the web no longer gets stuck on "New appointment".
+See [DMS-0004-2](docs/tickets/DMS-0004-2_Android_Testing_Fixes_Keyboard_Week_View_Sync_And_Navigation.md).
+
 ## 0.5.0 — 2026-12-12 — DMS-0004-1 — feature
 Buttons glow purple-to-gold on hover and press; selected choices, including Today in the calendar, are solid purple.
 Delete and sign-out confirmations are an in-app popover over a blurred background. The clinic's name and logo head the

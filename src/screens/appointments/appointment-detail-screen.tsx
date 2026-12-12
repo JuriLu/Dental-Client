@@ -127,7 +127,7 @@ function AppointmentDetail({ appointment: a }: AppointmentDetailProps): JSX.Elem
             title={t('appointments.openPatient')}
             icon="person"
             variant="outline"
-            onPress={() => router.push({ pathname: '/patients/[id]', params: { id: a.patientId } })}
+            onPress={() => router.push({ pathname: '/patients/[id]', params: { id: a.patientId } }, { withAnchor: true })}
           />
         </View>
       </Card>

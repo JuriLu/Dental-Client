@@ -6,6 +6,7 @@ export const en = {
     removeItem: "Remove {{name}}",
     refreshFailed: "Could not refresh. Showing the last data loaded.",
     backOnline: "Connected to the server again.",
+    cameraDenied: "Camera access is off. Allow it in the phone's settings.",
     openCalendar: "Open calendar",
     openClock: "Open clock",
     ok: "OK",

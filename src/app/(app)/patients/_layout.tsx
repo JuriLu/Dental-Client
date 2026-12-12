@@ -4,6 +4,9 @@ import type { JSX } from 'react';
 
 import { useStackScreenOptions } from '@/lib/navigation/stack-options';
 
+// Opening a page from another section still puts the list under it, so there is a way back.
+export const unstable_settings = { initialRouteName: 'index' };
+
 export default function PatientsLayout(): JSX.Element {
   const { t } = useTranslation();
   const screenOptions = useStackScreenOptions();
