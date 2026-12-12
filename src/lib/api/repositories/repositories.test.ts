@@ -3,10 +3,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { clinic } from '@/test/fixtures';
 import type { ServiceInput } from '@/types/api';
 
-import type { HttpClient, RequestOptions } from '../http-client';
+import type { HttpClient, Page, RequestOptions } from '../http-client';
 import { AuthRepository } from './auth-repository';
 import { ClinicRepository } from './clinic-repository';
 import { DashboardRepository } from './dashboard-repository';
+import { PatientRepository } from './patient-repository';
 import { ServiceRepository } from './service-repository';
 
 /** An HttpClient that records calls instead of sending them. */
@@ -17,6 +18,10 @@ function fakeHttp(): HttpClient & { calls: [string, RequestOptions | undefined][
     async request<T>(path: string, options?: RequestOptions): Promise<T> {
       calls.push([path, options]);
       return {} as T;
+    },
+    async requestPage<T>(path: string, options?: RequestOptions): Promise<Page<T>> {
+      calls.push([path, options]);
+      return { items: [], total: 0 };
     },
     setAuthToken: vi.fn(),
     setUnauthorizedHandler: vi.fn(),
@@ -46,6 +51,23 @@ describe('ServiceRepository (CrudRepository)', () => {
     ]);
     expect(http.calls[0]![1]?.query).toEqual({ _sort: 'name' });
     expect(http.calls[4]![1]?.body).toEqual({ active: false });
+  });
+});
+
+describe('PatientRepository', () => {
+  it('uses the paged request for list pages, and the documented sub-resources', async () => {
+    const http = fakeHttp();
+    const repo = new PatientRepository(http);
+    await repo.listPage({ q: 'ana', _page: 2 });
+    await repo.setStatus('p1', 'inactive');
+    await repo.appointments('p1');
+    await repo.invoices('p1');
+    expect(http.calls).toEqual([
+      ['/patients', { query: { q: 'ana', _page: 2 }, signal: undefined }],
+      ['/patients/p1', { method: 'PATCH', body: { status: 'inactive' } }],
+      ['/patients/p1/appointments', { query: { _sort: 'start', _order: 'desc' }, signal: undefined }],
+      ['/patients/p1/invoices', { query: { _sort: 'issueDate', _order: 'desc' }, signal: undefined }],
+    ]);
   });
 });
 

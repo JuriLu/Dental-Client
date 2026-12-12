@@ -7,6 +7,7 @@ import type { HttpClient } from './http-client';
 import { AuthRepository } from './repositories/auth-repository';
 import { ClinicRepository } from './repositories/clinic-repository';
 import { DashboardRepository } from './repositories/dashboard-repository';
+import { PatientRepository } from './repositories/patient-repository';
 import { ServiceRepository } from './repositories/service-repository';
 
 export const API_URL: string = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3001/api';
@@ -17,9 +18,11 @@ export const api = {
   auth: new AuthRepository(httpClient),
   clinic: new ClinicRepository(httpClient),
   dashboard: new DashboardRepository(httpClient),
+  patients: new PatientRepository(httpClient),
   services: new ServiceRepository(httpClient),
 } as const;
 
 export * from './errors';
-export type { HttpClient, QueryParams, RequestOptions } from './http-client';
+export type { HttpClient, Page, QueryParams, RequestOptions } from './http-client';
+export type { PatientQuery } from './repositories/patient-repository';
 export type { ServiceQuery } from './repositories/service-repository';

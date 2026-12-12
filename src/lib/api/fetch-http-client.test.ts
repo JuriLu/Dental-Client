@@ -29,6 +29,33 @@ describe('FetchHttpClient', () => {
     expect(init.headers).toEqual({ Accept: 'application/json' });
   });
 
+  describe('requestPage', () => {
+    it('returns the items and the total from X-Total-Count', async () => {
+      const response = new Response(JSON.stringify([{ id: 'p1' }]), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json', 'X-Total-Count': '42' },
+      });
+      const { client, fetchFn } = setup(response);
+      await expect(client.requestPage('/patients', { query: { _page: 1, _limit: 20 } })).resolves.toEqual({
+        items: [{ id: 'p1' }],
+        total: 42,
+      });
+      expect(fetchFn.mock.calls[0]![0]).toBe('http://api.test/api/patients?_page=1&_limit=20');
+    });
+
+    it('has a null total when the header is missing or not a number', async () => {
+      await expect(setup(jsonResponse(200, [])).client.requestPage('/patients')).resolves.toEqual({ items: [], total: null });
+      const odd = new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json', 'X-Total-Count': 'many' } });
+      await expect(setup(odd).client.requestPage('/patients')).resolves.toEqual({ items: [], total: null });
+    });
+
+    it('still turns HTTP errors into typed errors', async () => {
+      await expect(setup(jsonResponse(401, { code: 'Unauthorized' })).client.requestPage('/patients')).rejects.toBeInstanceOf(
+        UnauthorizedError,
+      );
+    });
+  });
+
   it('sends a JSON body and the bearer token', async () => {
     const { client, fetchFn } = setup(jsonResponse(201, { id: 's9' }));
     client.setAuthToken('mock.abc');

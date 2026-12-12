@@ -3,6 +3,12 @@
 Versions follow [Semantic Versioning](https://semver.org); rules in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) §6.
 Newest first. Types: `feature`, `bugfix`, `hotfix`, `breaking`, `chore`.
 
+## 0.3.0 — 2026-12-12 — DMS-0003 — feature
+Phase 3: patients. Searchable, filterable, paged list (table on web, cards on phones), detail page with allergy alert,
+call/SMS/WhatsApp and Info · Appointments · Invoices tabs, add/edit form (3-step wizard on phones) with camera/gallery/file
+photo, activate/deactivate, delete, and a reusable patient picker. Dates are typed in the user's chosen format.
+See [DMS-0003](docs/tickets/DMS-0003_Patients_Register_List_Detail_And_Picker.md).
+
 ## 0.2.2 — 2026-12-11 — DMS-0002 — chore
 Phase 2.2: UI tests with Jest (`jest-expo` + React Native Testing Library): 171 tests for the shared components,
 hooks, auth context, utilities and the login, home, more, preferences, clinic and services screens (`npm run test:ui`).

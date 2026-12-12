@@ -6,12 +6,14 @@ import { colors, layout, spacing } from '@/theme';
 
 import { AppText } from './app-text';
 import { Button } from './button';
-import { Icon } from './icon';
+import { Icon, type IconName } from './icon';
 
 export type SaveBarStatus = { tone: 'success' | 'danger' | 'muted'; message: string };
 
 type SaveBarProps = {
   saveLabel: string;
+  /** Icon on the main button; "check" by default, e.g. "arrow_forward" for a wizard's Next. */
+  saveIcon?: IconName;
   onSave: () => void;
   saving: boolean;
   disabled?: boolean;
@@ -28,6 +30,7 @@ const statusTone = { success: 'success', danger: 'danger', muted: 'muted' } as c
 /** Pinned footer for long forms (pass it to <Screen footer>), so Save is always one tap away. */
 export function SaveBar({
   saveLabel,
+  saveIcon = 'check',
   onSave,
   saving,
   disabled = false,
@@ -52,7 +55,7 @@ export function SaveBar({
             </>
           ) : null}
         </View>
-        <Button title={saveLabel} icon="check" loading={saving} disabled={disabled} onPress={onSave} />
+        <Button title={saveLabel} icon={saveIcon} loading={saving} disabled={disabled} onPress={onSave} />
       </View>
     </View>
   );

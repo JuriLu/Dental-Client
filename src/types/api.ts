@@ -77,12 +77,15 @@ export type Service = Timestamps & ServiceInput & { id: string };
 
 export type PatientStatus = 'active' | 'inactive';
 
+export const GENDERS = ['female', 'male', 'other'] as const;
+export type Gender = (typeof GENDERS)[number];
+
 export type Patient = Timestamps & {
   id: string;
   code: string;
   firstName: string;
   lastName: string;
-  gender: 'female' | 'male' | 'other' | null;
+  gender: Gender | null;
   birthDate: string | null;
   phone: string;
   email: string | null;
@@ -98,6 +101,9 @@ export type Patient = Timestamps & {
   emergencyContact: { name: string; phone: string } | null;
   status: PatientStatus;
 };
+
+/** Body of `POST /patients` and `PUT /patients/{id}` (`PatientInput` in openapi.yaml): `code` is server-assigned. */
+export type PatientInput = Omit<Patient, 'id' | 'code' | keyof Timestamps>;
 
 export type PatientSummary = Pick<
   Patient,
