@@ -120,6 +120,7 @@ overlap warning, edit, delete, dashboard row → appointment, no console errors.
 0.3.1 → **0.4.0** — new feature (Phase 4) and new user-visible behaviour (toasts, translations, history). `package.json`,
 `app.json`, lock file. Pre-1.0, so the `reason` → `reasons` contract change rides in this MINOR (SemVer §4).
 Mock server 0.1.0 → **0.2.0** (API change); pairs with app 0.4.0. Older app versions cannot save appointments against it.
+0.4.0 → **0.4.1** — the unit tests, committed separately from the feature (tests only, so PATCH).
 
 ## 7. Open points / follow-ups
 - **Restart the mock server** after pulling (`npm run dev` restarts by itself when `server.js` changes) so it upgrades

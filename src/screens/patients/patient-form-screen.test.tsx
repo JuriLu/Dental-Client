@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
-import { api, NotFoundError } from '@/lib/api';
+import { api, NetworkError, NotFoundError } from '@/lib/api';
 import { patient } from '@/test/fixtures';
 import { t } from '@/test/i18n';
 import { resetAuth, routerMock } from '@/test/mocks';
@@ -91,5 +91,16 @@ describe('EditPatientScreen', () => {
     jest.spyOn(api.patients, 'get').mockRejectedValue(new NotFoundError('nope'));
     await renderWithProviders(<EditPatientScreen id="zzz" />);
     expect(await screen.findByText(t('patients.notFound'))).toBeOnTheScreen();
+  });
+});
+
+describe('EditPatientScreen when loading fails', () => {
+  it('offers a retry after a network failure', async () => {
+    const get = jest.spyOn(api.patients, 'get').mockRejectedValue(new NetworkError());
+    await renderWithProviders(<EditPatientScreen id="p1" />);
+    const retry = await screen.findByRole('button', { name: t('common.retry') });
+    get.mockResolvedValue(patient());
+    await fireEvent.press(retry);
+    expect(await screen.findByDisplayValue('Berisha')).toBeOnTheScreen();
   });
 });

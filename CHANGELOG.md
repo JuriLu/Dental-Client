@@ -3,6 +3,10 @@
 Versions follow [Semantic Versioning](https://semver.org); rules in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) §6.
 Newest first. Types: `feature`, `bugfix`, `hotfix`, `breaking`, `chore`.
 
+## 0.4.1 — 2026-12-12 — DMS-0004 — chore
+Unit tests for the new appointment, toast and time picker code and for the older files that had none; a racy test in
+`use-services.test.tsx` fixed. No behaviour change.
+
 ## 0.4.0 — 2026-12-12 — DMS-0004 — feature
 Phase 4: appointments. Calendar with Day / Week / Month / List views, status colours, "now" line and tap-a-free-slot
 booking; book an existing or a brand-new patient, end time from the clinic's default length, double-booking warning;

@@ -7,19 +7,15 @@ import { resetAuth } from '@/test/mocks';
 import { t } from '@/test/i18n';
 
 import { DateField } from './date-field';
-import { PhoneField } from './phone-field';
 
 jest.mock('@/lib/auth/auth-context', () => jest.requireActual('@/test/auth-module'));
 
-type Values = { birthDate: string; phone: string };
+type Values = { birthDate: string };
 
 function Form({ birthDate = '' }: { birthDate?: string }): JSX.Element {
-  const { control } = useForm<Values>({ defaultValues: { birthDate, phone: '' } });
+  const { control } = useForm<Values>({ defaultValues: { birthDate } });
   return (
-    <>
-      <DateField control={control} name="birthDate" label="Born" min="1900-01-01" max="2026-12-12" initial="1990-01-01" />
-      <PhoneField control={control} name="phone" label="Phone" />
-    </>
+    <DateField control={control} name="birthDate" label="Born" min="1900-01-01" max="2026-12-12" initial="1990-01-01" />
   );
 }
 
@@ -42,15 +38,5 @@ describe('DateField', () => {
     await fireEvent.press(screen.getByRole('button', { name: openName() }));
     expect(screen.getByRole('button', { name: '13 December 2026' })).toBeDisabled();
     expect(screen.getByRole('button', { name: t('common.nextMonth') })).toBeDisabled();
-  });
-});
-
-describe('PhoneField', () => {
-  it('groups digits and shows the flag of the country', async () => {
-    resetAuth();
-    await render(<Form />);
-    await fireEvent.changeText(screen.getByLabelText('Phone'), '+355685354596');
-    expect(screen.getByDisplayValue('+355 68 535 4596')).toBeOnTheScreen();
-    expect(screen.getByLabelText('AL')).toBeOnTheScreen();
   });
 });

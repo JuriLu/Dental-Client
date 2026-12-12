@@ -32,7 +32,7 @@ describe('NewServiceScreen', () => {
     await renderWithProviders(<NewServiceScreen />);
     await fireEvent.press(screen.getByRole('button', { name: t('common.save') }));
     expect((await screen.findAllByText(t('common.required'))).length).toBe(3);
-    expect(screen.getByText(t('common.fixErrors'))).toBeOnTheScreen();
+    expect(screen.getAllByText(t('common.fixErrors'))).toHaveLength(2); // save bar + toast
     expect(create).not.toHaveBeenCalled();
   });
 
@@ -42,9 +42,10 @@ describe('NewServiceScreen', () => {
     await typeInto(t('services.name'), '  Whitening ');
     await typeInto(t('services.priceALL'), '8000');
     await typeInto(t('services.priceEUR'), '80,50');
+    await typeInto(t('languages.it'), ' Sbiancamento ');
     await fireEvent.press(screen.getByRole('button', { name: t('common.save') }));
     await waitFor(() =>
-      expect(create).toHaveBeenCalledWith({ name: 'Whitening', category: null, prices: { ALL: 8000, EUR: 80.5 }, active: true }),
+      expect(create).toHaveBeenCalledWith({ name: 'Whitening', translations: { en: null, it: 'Sbiancamento', sq: null }, category: null, prices: { ALL: 8000, EUR: 80.5 }, active: true }),
     );
     await waitFor(() => expect(routerMock.back).toHaveBeenCalled());
   });
@@ -82,7 +83,7 @@ describe('NewServiceScreen', () => {
     await typeInto(t('services.priceALL'), '1');
     await typeInto(t('services.priceEUR'), '1');
     await fireEvent.press(screen.getByRole('button', { name: t('common.save') }));
-    expect(await screen.findByText(new RegExp(t('services.saveFailed')))).toBeOnTheScreen();
+    expect(await screen.findAllByText(new RegExp(t('services.saveFailed')))).toHaveLength(2); // save bar + toast
     expect(routerMock.back).not.toHaveBeenCalled();
   });
 
@@ -123,7 +124,7 @@ describe('EditServiceScreen', () => {
     await typeInto(t('services.name'), 'Deep cleaning');
     await fireEvent.press(screen.getByRole('button', { name: t('common.save') }));
     await waitFor(() =>
-      expect(replace).toHaveBeenCalledWith('s1', { name: 'Deep cleaning', category: 'Prevention', prices: { ALL: 3000, EUR: 30 }, active: true }),
+      expect(replace).toHaveBeenCalledWith('s1', { name: 'Deep cleaning', translations: { en: null, it: null, sq: null }, category: 'Prevention', prices: { ALL: 3000, EUR: 30 }, active: true }),
     );
   });
 
@@ -153,7 +154,7 @@ describe('EditServiceScreen', () => {
     jest.spyOn(confirm, 'confirmAsync').mockResolvedValue(true);
     await renderWithProviders(<EditServiceScreen id="s1" />);
     await fireEvent.press(await screen.findByRole('button', { name: t('common.delete') }));
-    expect(await screen.findByText(new RegExp(t('services.deleteFailed')))).toBeOnTheScreen();
+    expect(await screen.findAllByText(new RegExp(t('services.deleteFailed')))).toHaveLength(2); // save bar + toast
   });
 
   it('says the service no longer exists on a 404', async () => {
