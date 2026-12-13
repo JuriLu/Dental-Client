@@ -3,6 +3,10 @@
 Versions follow [Semantic Versioning](https://semver.org); rules in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) §6.
 Newest first. Types: `feature`, `bugfix`, `hotfix`, `breaking`, `chore`.
 
+## 0.6.1 — 2026-12-13 — DMS-0005 — bugfix
+**Share PDF** on Android failed with "Could not create the PDF": the app no longer moves the printed file, it writes the
+PDF into its own folder. The reason of a PDF failure now shows in the Expo terminal.
+
 ## 0.6.0 — 2026-12-13 — DMS-0005 — feature
 Phase 5: pro-forma invoices. Builder with patient, currency (ALL or EUR), dates, lines from the price list or free text
 (teeth as named chips, quantity, price, discount) and live totals; changing the currency takes that currency's prices. A

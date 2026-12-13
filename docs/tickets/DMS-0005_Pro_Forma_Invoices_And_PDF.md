@@ -137,6 +137,13 @@ The mock server validates and stores `language`, `paymentMethod`, `showDueDate`;
   `duplicated-chip.tsx`), whose right arrow becomes a small blue down arrow inside the card. A duplicate whose original is filtered out, not loaded yet or
   deleted is listed on its own. Copies made before this change have no link and stay ordinary pro-formas.
 
+### Android: Share PDF (0.6.1)
+On the phone, Share PDF showed "Could not create the PDF". *Likely cause (read from the module sources, not from a
+device log):* `expo-print` writes into the host app's cache, outside the folder Expo Go lets the project write to, so
+moving the file to rename it was refused. The exporter now takes the PDF as base64 and writes `PF-….pdf` into
+`Paths.cache` itself (`native-pdf-exporter.ts`, `pdf-exporter.ts`). The error is also logged with `console.warn`.
+The owner confirmed on their Android phone that it works.
+
 ## 4. Architecture / design notes
 - `PdfExporter` follows the `TokenStorage` pattern: an interface, one class per platform, chosen by `.web.ts` file;
   callers (`useInvoicePdf`) do not know which. The classes import nothing native: their dependencies are injected.

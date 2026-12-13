@@ -5,12 +5,12 @@ export const A4 = { width: 595, height: 842 } as const;
 
 /** The native calls the exporter needs, injected so the class can be tested without a device. */
 export type NativePdfDependencies = {
-  /** Renders HTML to a PDF file in the cache; resolves with its URI (expo-print `printToFileAsync`). */
-  printToFile: (options: { html: string; width: number; height: number }) => Promise<{ uri: string }>;
+  /** Renders HTML to a PDF; resolves with its bytes as base64 (expo-print `printToFileAsync`). */
+  printToFile: (options: { html: string; width: number; height: number; base64: true }) => Promise<{ base64?: string }>;
   /** Opens the system print preview (expo-print `printAsync`). */
   print: (options: { html: string; width: number; height: number }) => Promise<void>;
-  /** Gives the file `fileName` (expo-file-system); resolves with the new URI. */
-  rename: (uri: string, fileName: string) => Promise<string>;
+  /** Writes the bytes to `fileName` in the app's own cache (expo-file-system); resolves with its URI. */
+  save: (base64: string, fileName: string) => Promise<string>;
   canShare: () => Promise<boolean>;
   /** expo-sharing `shareAsync`. */
   share: (uri: string, options: { mimeType: string; UTI: string; dialogTitle: string }) => Promise<void>;
@@ -28,9 +28,11 @@ export class NativePdfExporter implements PdfExporter {
 
   public async send({ html, fileName, dialogTitle }: PdfDocument): Promise<void> {
     if (!(await this.native.canShare())) throw new SharingUnavailableError('Sharing is not available on this device.');
-    const { uri } = await this.native.printToFile({ html: html(), ...A4 });
-    // The printed file has a random name; the receiver should see the invoice number instead.
-    const named = await this.native.rename(uri, fileName);
+    // The printed file has a random name and lies outside the folder the app may touch (in Expo Go), so it is not
+    // moved: its bytes are written again under the invoice number, which is what the receiver sees.
+    const { base64 } = await this.native.printToFile({ html: html(), base64: true, ...A4 });
+    if (!base64) throw new Error('The PDF could not be read.');
+    const named = await this.native.save(base64, fileName);
     await this.native.share(named, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle });
   }
 }

@@ -75,6 +75,8 @@ function InvoiceDetail({ invoice: inv }: InvoiceDetailProps): JSX.Element {
       if (kind === 'preview') await pdf.preview(inv);
       else await pdf.send(inv);
     } catch (error) {
+      // The toast stays short; the reason shows in the Expo terminal.
+      console.warn('PDF failed:', error);
       toast.error(error instanceof SharingUnavailableError ? t('invoices.shareUnavailable') : t('invoices.pdfFailed'));
     } finally {
       setBusy(null);

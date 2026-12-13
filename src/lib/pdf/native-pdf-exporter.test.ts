@@ -7,9 +7,9 @@ const doc = { html: () => '<p>hi</p>', definition: () => ({ content: [] }), file
 
 function fakes(canShare = true): NativePdfDependencies & { [K in keyof NativePdfDependencies]: ReturnType<typeof vi.fn> } {
   return {
-    printToFile: vi.fn(async () => ({ uri: 'file:///cache/Print/abc.pdf' })),
+    printToFile: vi.fn(async () => ({ base64: 'JVBERg==' })),
     print: vi.fn(async () => undefined),
-    rename: vi.fn(async (_uri: string, name: string) => `file:///cache/${name}`),
+    save: vi.fn(async (_base64: string, name: string) => `file:///cache/${name}`),
     canShare: vi.fn(async () => canShare),
     share: vi.fn(async () => undefined),
   };
@@ -27,13 +27,20 @@ describe('NativePdfExporter', () => {
     const exporter = new NativePdfExporter(native);
     expect(exporter.sendKind).toBe('share');
     await exporter.send(doc);
-    expect(native.printToFile).toHaveBeenCalledWith({ html: '<p>hi</p>', width: 595, height: 842 });
-    expect(native.rename).toHaveBeenCalledWith('file:///cache/Print/abc.pdf', 'PF-2026-0001.pdf');
+    expect(native.printToFile).toHaveBeenCalledWith({ html: '<p>hi</p>', base64: true, width: 595, height: 842 });
+    expect(native.save).toHaveBeenCalledWith('JVBERg==', 'PF-2026-0001.pdf');
     expect(native.share).toHaveBeenCalledWith('file:///cache/PF-2026-0001.pdf', {
       mimeType: 'application/pdf',
       UTI: 'com.adobe.pdf',
       dialogTitle: 'PF-2026-0001',
     });
+  });
+
+  it('fails when the print gives no bytes', async () => {
+    const native = fakes();
+    native.printToFile.mockResolvedValue({});
+    await expect(new NativePdfExporter(native).send(doc)).rejects.toThrow();
+    expect(native.share).not.toHaveBeenCalled();
   });
 
   it('says so when the phone cannot share, before printing anything', async () => {
