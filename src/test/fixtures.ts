@@ -1,6 +1,16 @@
 /** Shared test data. Mirrors ../Dental-Server/seed.js where it matters. */
 import type { ValidationMessages } from '@/lib/validation/messages';
-import type { Appointment, AppointmentWithPatient, Clinic, Dashboard, Patient, PatientSummary, Service, User } from '@/types/api';
+import type {
+  Appointment,
+  AppointmentWithPatient,
+  Clinic,
+  Dashboard,
+  Invoice,
+  Patient,
+  PatientSummary,
+  Service,
+  User,
+} from '@/types/api';
 
 /** Plain-text messages, so assertions read like the rule they check. */
 export const messages: ValidationMessages = {
@@ -16,6 +26,11 @@ export const messages: ValidationMessages = {
   date: (format) => `date ${format}`,
   endAfterStart: 'endAfterStart',
   invoicePrefix: 'invoicePrefix',
+  anyDate: (format) => `anyDate ${format}`,
+  positive: 'positive',
+  discountTooHigh: 'discountTooHigh',
+  validUntil: 'validUntil',
+  noLines: 'noLines',
 };
 
 export const clinic: Clinic = {
@@ -136,6 +151,58 @@ export function patient(overrides: Partial<Patient> = {}): Patient {
     status: 'active',
     createdAt: '2026-11-01T00:00:00.000Z',
     updatedAt: '2026-11-01T00:00:00.000Z',
+    ...overrides,
+  };
+}
+
+/** A saved pro-forma in lek, as the server returns it (seed invoice PF-2026-0001). */
+export function invoice(overrides: Partial<Invoice> = {}): Invoice {
+  return {
+    id: 'i1',
+    number: 'PF-2026-0001',
+    patientId: 'p1',
+    currency: 'ALL',
+    issueDate: '2026-12-08',
+    validUntil: '2027-01-07',
+    status: 'issued',
+    notes: 'Treatment in two sessions.',
+    language: null,
+    paymentMethod: 'bank',
+    showDueDate: true,
+    items: [
+      { serviceId: 's_rootc', description: 'Root canal treatment', tooth: '36', qty: 1, unitPrice: 15000, discount: 1500, lineTotal: 13500 },
+      { serviceId: 's_crown', description: 'Zirconia crown', tooth: '36', qty: 1, unitPrice: 30000, discount: 0, lineTotal: 30000 },
+    ],
+    subtotal: 45000,
+    discountTotal: 1500,
+    total: 43500,
+    patientSnapshot: {
+      code: 'P-0001',
+      firstName: 'Ana',
+      lastName: 'Berisha',
+      phone: '+355 69 111 1111',
+      email: 'ana@example.test',
+      address: null,
+      city: 'Tirana',
+      idNumber: null,
+    },
+    clinicSnapshot: {
+      name: 'ManaDent',
+      logoUrl: null,
+      phone: '+355 69 000 0000',
+      email: 'info@manadent.example',
+      address: 'Rruga e Kavajës 1',
+      city: 'Tirana',
+      country: 'Albania',
+      taxId: 'L00000000A',
+      dentistName: 'Dr. Juri',
+      dentistLicenseNo: null,
+      dentistSignatureUrl: null,
+      bankDetails: 'IBAN AL00',
+      footerNote: 'This is a pro-forma invoice and is not a fiscal document.',
+    },
+    createdAt: '2026-12-08T09:00:00.000Z',
+    updatedAt: '2026-12-08T09:00:00.000Z',
     ...overrides,
   };
 }

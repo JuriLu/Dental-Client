@@ -11,13 +11,16 @@ type ChipProps = {
   onPress: () => void;
   /** Stays highlighted: this is the value currently in the field. */
   selected?: boolean;
+  /** When the label alone does not say what pressing does. */
+  accessibilityLabel?: string;
 };
 
 /** A small suggestion that fills a field in one tap. */
-export function Chip({ label, onPress, selected = false }: ChipProps): JSX.Element {
+export function Chip({ label, onPress, selected = false, accessibilityLabel }: ChipProps): JSX.Element {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected }}
       onPress={onPress}
       style={(state) => [styles.chip, hoverTransition, selected && styles.selected, hoverEffect(state)]}>

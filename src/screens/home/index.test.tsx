@@ -61,7 +61,7 @@ describe('HomeScreen', () => {
     await fireEvent.press(screen.getByRole('button', { name: t('home.newAppointment') }));
     expect(routerMock.navigate).toHaveBeenCalledWith('/appointments/new', { withAnchor: true });
     await fireEvent.press(screen.getByRole('button', { name: t('home.newInvoice') }));
-    expect(routerMock.navigate).toHaveBeenCalledWith('/invoices', { withAnchor: true });
+    expect(routerMock.navigate).toHaveBeenCalledWith('/invoices/new', { withAnchor: true });
   });
 
   it('opens an appointment from the lists and from the next-patient card', async () => {

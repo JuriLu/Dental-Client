@@ -25,9 +25,11 @@ type ImageFieldProps = {
   icon?: IconName;
   /** Longest side of the stored image in pixels. */
   maxSize?: number;
+  /** Crop ratio offered on Android; `null` = free crop (e.g. a signature). Square by default. */
+  aspect?: [number, number] | null;
 };
 
-/** Preview + choose/change/remove for one image (clinic logo now, signature and photos later). */
+/** Preview + choose/change/remove for one image (clinic logo, dentist signature, patient photo). */
 export function ImageField({
   value,
   onChange,
@@ -39,6 +41,7 @@ export function ImageField({
   hint,
   icon = 'image',
   maxSize = 512,
+  aspect = [1, 1],
 }: ImageFieldProps): JSX.Element {
   const { t } = useTranslation();
   const [busy, setBusy] = useState<'library' | 'camera' | null>(null);
@@ -48,7 +51,7 @@ export function ImageField({
     setBusy(source);
     setFailed(false);
     try {
-      const picked = await pickImageAsDataUrl({ maxSize, aspect: [1, 1], source });
+      const picked = await pickImageAsDataUrl({ maxSize, aspect: aspect ?? undefined, source });
       if (picked) onChange(picked);
     } catch (error) {
       console.warn('Picking an image failed', error);

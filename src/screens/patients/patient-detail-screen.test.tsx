@@ -4,7 +4,7 @@ import { Linking } from 'react-native';
 
 import { api, ConflictError, NotFoundError } from '@/lib/api';
 import { confirmAsync } from '@/lib/confirm';
-import { patient, plainAppointment, service } from '@/test/fixtures';
+import { invoice, patient, plainAppointment, service } from '@/test/fixtures';
 import { t } from '@/test/i18n';
 import { resetAuth, routerMock } from '@/test/mocks';
 import { renderWithProviders, setWindowWidth } from '@/test/render';
@@ -68,11 +68,12 @@ describe('PatientDetailScreen', () => {
     expect(await screen.findByText(t('patients.contactFailed'))).toBeOnTheScreen();
   });
 
-  it('books an appointment for the patient, and keeps New pro-forma as a placeholder', async () => {
+  it('books an appointment, or starts a pro-forma, for the patient', async () => {
     await open();
     await fireEvent.press(screen.getByRole('button', { name: t('patients.schedule') }));
     expect(routerMock.push).toHaveBeenCalledWith({ pathname: '/appointments/new', params: { patientId: 'p1' } }, { withAnchor: true });
-    expect(screen.getByRole('button', { name: t('patients.newProforma') })).toBeDisabled();
+    await fireEvent.press(screen.getByRole('button', { name: t('patients.newProforma') }));
+    expect(routerMock.push).toHaveBeenCalledWith({ pathname: '/invoices/new', params: { patientId: 'p1' } }, { withAnchor: true });
   });
 
   it('opens the edit form', async () => {
@@ -87,6 +88,14 @@ describe('PatientDetailScreen', () => {
     expect(await screen.findByText(t('patients.noAppointments'))).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('radio', { name: t('patients.tabInvoices') }));
     expect(await screen.findByText(t('patients.noInvoices'))).toBeOnTheScreen();
+  });
+
+  it('lists the patient’s pro-formas and opens one', async () => {
+    jest.spyOn(api.patients, 'invoices').mockResolvedValue([invoice()]);
+    await open();
+    await fireEvent.press(screen.getByRole('radio', { name: t('patients.tabInvoices') }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^PF-2026-0001, / }));
+    expect(routerMock.push).toHaveBeenCalledWith({ pathname: '/invoices/[id]', params: { id: 'i1' } }, { withAnchor: true });
   });
 
   it('shows completed visits as cards in the history, newest first, opening the appointment', async () => {

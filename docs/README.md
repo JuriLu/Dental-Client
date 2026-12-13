@@ -11,7 +11,8 @@ Start here. Rules for how this folder is maintained are in [INSTRUCTIONS.md](./I
 6. [DMS-0004](./tickets/DMS-0004_Appointments_Calendar_And_Toasts.md) — calendar, appointment form/detail, toasts.
 7. [DMS-0004-1](./tickets/DMS-0004-1_Button_Effects_Confirm_Popover_Soft_Delete_And_Clinic_Branding.md) — button effects, confirm popover, soft delete, clinic branding.
 8. [DMS-0004-2](./tickets/DMS-0004-2_Android_Testing_Fixes_Keyboard_Week_View_Sync_And_Navigation.md) — fixes from the first Android device test.
-9. [`../../Dental-Server/README.md`](../../Dental-Server/README.md) and `openapi.yaml` — the API.
+9. [DMS-0005](./tickets/DMS-0005_Pro_Forma_Invoices_And_PDF.md) — pro-forma builder, invoice page, PDF per platform.
+10. [`../../Dental-Server/README.md`](../../Dental-Server/README.md) and `openapi.yaml` — the API.
 
 ## Tickets
 | Ticket | Title | Version | Date |
@@ -22,5 +23,6 @@ Start here. Rules for how this folder is maintained are in [INSTRUCTIONS.md](./I
 | [DMS-0004](./tickets/DMS-0004_Appointments_Calendar_And_Toasts.md) | Appointments Calendar And Toasts (phase 4) | 0.4.1 | 2026-12-12 |
 | [DMS-0004-1](./tickets/DMS-0004-1_Button_Effects_Confirm_Popover_Soft_Delete_And_Clinic_Branding.md) | Button Effects, Confirm Popover, Soft Delete And Clinic Branding | 0.5.0 | 2026-12-12 |
 | [DMS-0004-2](./tickets/DMS-0004-2_Android_Testing_Fixes_Keyboard_Week_View_Sync_And_Navigation.md) | Android Testing Fixes: Keyboard, Week View, Sync And Navigation | 0.5.1 | 2026-12-12 |
+| [DMS-0005](./tickets/DMS-0005_Pro_Forma_Invoices_And_PDF.md) | Pro-Forma Invoices And PDF (phase 5) | 0.6.0 | 2026-12-13 |
 
 > New ticket: create `tickets/DMS-<number>_<Description>.md`, add a row above, add a `CHANGELOG.md` entry.

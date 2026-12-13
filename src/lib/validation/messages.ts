@@ -19,4 +19,14 @@ export type ValidationMessages = {
   /** An appointment's end time is not after its start time. */
   appointmentEnd: string;
   invoicePrefix: string;
+  /** Not a real date in the chosen format (any date allowed, unlike `date`). */
+  anyDate: (format: string) => string;
+  /** Must be more than zero (a quantity). */
+  positive: string;
+  /** A line's discount is more than the line itself. */
+  discountTooHigh: string;
+  /** "Valid until" is before the issue date. */
+  validUntil: string;
+  /** An invoice without lines. */
+  noLines: string;
 };

@@ -18,5 +18,10 @@ export function useValidationMessages(): ValidationMessages {
     date: (format) => t('validation.date', { format }),
     endAfterStart: t('validation.endAfterStart'),
     invoicePrefix: t('validation.invoicePrefix'),
+    anyDate: (format) => t('validation.anyDate', { format }),
+    positive: t('validation.positive'),
+    discountTooHigh: t('validation.discountTooHigh'),
+    validUntil: t('validation.validUntil'),
+    noLines: t('validation.noLines'),
   };
 }

@@ -1,6 +1,7 @@
 import type { JSX } from 'react';
-import { ComingSoon } from '@/screens/coming-soon';
+
+import { InvoiceListScreen } from '@/screens/invoices';
 
 export default function InvoicesRoute(): JSX.Element {
-  return <ComingSoon icon="receipt_long" phase={5} />;
+  return <InvoiceListScreen />;
 }
