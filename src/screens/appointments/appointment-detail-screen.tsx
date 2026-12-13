@@ -155,6 +155,12 @@ function AppointmentDetail({ appointment: a }: AppointmentDetailProps): JSX.Elem
 
       <View style={styles.footer}>
         <Button
+          title={t('patients.newProforma')}
+          icon="receipt_long"
+          variant="secondary"
+          onPress={() => router.push({ pathname: '/invoices/new', params: { appointmentId: a.id } }, { withAnchor: true })}
+        />
+        <Button
           title={t('common.edit')}
           icon="edit"
           variant="outline"

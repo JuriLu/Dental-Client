@@ -3,6 +3,18 @@
 Versions follow [Semantic Versioning](https://semver.org); rules in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) §6.
 Newest first. Types: `feature`, `bugfix`, `hotfix`, `breaking`, `chore`.
 
+## 0.6.0 — 2026-12-13 — DMS-0005 — feature
+Phase 5: pro-forma invoices. Builder with patient, currency (ALL or EUR), dates, lines from the price list or free text
+(teeth as named chips, quantity, price, discount) and live totals; changing the currency takes that currency's prices. A
+pro-forma can start from a patient, from an appointment (its treatments become lines) or as an unsigned duplicate of another (grouped under its original; teeth set the quantity). Invoice
+page with status (draft / issued / accepted; "expired" follows from the date), duplicate, edit and delete; global list
+with search, status and currency filters; patient Invoices tab opens them. A4 PDF in a language chosen per pro-forma,
+printed from the invoice's frozen clinic and patient copies: shared through the phone's share sheet on Android, downloaded
+directly on the web (`pdfmake`). Options per pro-forma: paid in cash (default, hides bank details) and show the
+valid-until / payment deadline.
+The clinic profile takes the dentist's signature. Adds `expo-print`, `expo-sharing`, `expo-file-system` (all in Expo Go).
+Needs mock server 0.4.0. See [DMS-0005](docs/tickets/DMS-0005_Pro_Forma_Invoices_And_PDF.md).
+
 ## 0.5.1 — 2026-12-12 — DMS-0004-2 — bugfix
 Fixes from the first test on an Android phone: the keyboard no longer covers the login form, the week view shows patient
 names, icon buttons are centred, and photo buttons report a refused camera permission. Phone and web now pick up each

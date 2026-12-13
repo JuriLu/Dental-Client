@@ -31,3 +31,4 @@ export * from './picker-modal';
 export * from './picker-option';
 export * from './time-field';
 export * from './time-picker';
+export * from './checkbox';

@@ -155,44 +155,81 @@ export type Dashboard = {
 
 export type InvoiceStatus = 'draft' | 'issued' | 'accepted' | 'expired';
 
-export type InvoiceItem = {
+export const INVOICE_STATUSES = ['draft', 'issued', 'accepted', 'expired'] as const satisfies readonly InvoiceStatus[];
+
+/** How the patient pays. `cash` prints nothing about payment; `bank` prints the clinic's bank details. */
+export type PaymentMethod = 'cash' | 'bank';
+
+/** One line as sent (`InvoiceItemInput` in openapi.yaml). */
+export type InvoiceItemInput = {
+  /** The price-list service the line came from; null for free text. */
   serviceId: string | null;
   description: string;
+  /** FDI tooth number(s), e.g. "36". */
   tooth: string | null;
   qty: number;
   unitPrice: number;
+  /** An amount in the invoice currency (not a percentage), at most qty × unitPrice. */
   discount: number;
-  lineTotal: number;
+};
+
+/** A stored line: `lineTotal` = qty × unitPrice − discount, computed by the server. */
+export type InvoiceItem = InvoiceItemInput & { lineTotal: number };
+
+export type InvoicePatientSnapshot = Pick<
+  Patient,
+  'code' | 'firstName' | 'lastName' | 'phone' | 'email' | 'address' | 'city' | 'idNumber'
+>;
+
+/** The clinic as it was when the invoice was made: the PDF is printed from this, never from today's clinic. */
+export type InvoiceClinicSnapshot = {
+  name: string;
+  logoUrl: string | null;
+  phone: string;
+  email: string | null;
+  address: string | null;
+  city: string | null;
+  country: string;
+  taxId: string | null;
+  dentistName: string;
+  dentistLicenseNo: string | null;
+  dentistSignatureUrl: string | null;
+  bankDetails: string | null;
+  footerNote: string | null;
 };
 
 export type Invoice = Timestamps & {
   id: string;
+  /** `PF-2026-0001`, server-assigned. */
   number: string;
   patientId: string;
   currency: Currency;
+  /** `yyyy-MM-dd` */
   issueDate: string;
   validUntil: string;
   status: InvoiceStatus;
   notes: string | null;
+  /** The language of the PDF and of the treatment names; null = the app's language (older invoices). */
+  language: Language | null;
+  paymentMethod: PaymentMethod;
+  /** Print the "valid until" / payment deadline date. */
+  showDueDate: boolean;
+  /** The original's id when this is its unsigned duplicate. */
+  duplicateOf?: string | null;
   items: InvoiceItem[];
   subtotal: number;
   discountTotal: number;
   total: number;
-  patientSnapshot: Pick<
-    Patient,
-    'code' | 'firstName' | 'lastName' | 'phone' | 'email' | 'address' | 'city' | 'idNumber'
-  >;
-  clinicSnapshot: {
-    name: string;
-    logoUrl: string | null;
-    phone: string;
-    email: string | null;
-    address: string | null;
-    city: string | null;
-    country: string;
-    taxId: string | null;
-    dentistName: string;
-    bankDetails: string | null;
-    footerNote: string | null;
-  };
+  patientSnapshot: InvoicePatientSnapshot;
+  clinicSnapshot: InvoiceClinicSnapshot;
+};
+
+/**
+ * Body of `POST /invoices` and `PUT /invoices/{id}` (`InvoiceInput` in openapi.yaml). The server assigns the
+ * number, computes the totals and freezes the snapshots.
+ */
+export type InvoiceInput = Pick<Invoice, 'patientId' | 'currency' | 'issueDate' | 'validUntil' | 'status' | 'notes' | 'language' | 'paymentMethod' | 'showDueDate'> & {
+  items: InvoiceItemInput[];
+  /** Only when creating a duplicate; the server keeps it afterwards. */
+  duplicateOf?: string;
 };

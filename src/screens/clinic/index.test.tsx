@@ -54,6 +54,14 @@ describe('ClinicScreen form', () => {
     expect(screen.getByRole('button', { name: saveLabel() })).toBeDisabled();
   });
 
+  it('offers a signature for the pro-formas next to the dentist', async () => {
+    await renderWithProviders(<ClinicScreen />);
+    await loaded();
+    expect(screen.getByText(t('clinic.sectionSignature'))).toBeOnTheScreen();
+    expect(screen.getByText(t('clinic.noSignature'))).toBeOnTheScreen();
+    expect(screen.getByText(t('clinic.signatureHint'))).toBeOnTheScreen();
+  });
+
   it('previews the next invoice number from the prefix', async () => {
     await renderWithProviders(<ClinicScreen />);
     await loaded();

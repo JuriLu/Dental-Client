@@ -24,7 +24,7 @@ describe('MoreScreen', () => {
   it('shows the clinic and the developer credit on phones', async () => {
     await renderWithProviders(<MoreScreen />);
     expect(await screen.findByText(clinic.name)).toBeOnTheScreen();
-    expect(screen.getByText(i18n.t('common.developedBy', { name: 'Jurgen Lubonja', year: '2026' }))).toBeOnTheScreen();
+    expect(screen.getByText(i18n.t('common.developedBy', { name: 'JL', year: '2026' }))).toBeOnTheScreen();
   });
 
   it('shows who is signed in', async () => {
