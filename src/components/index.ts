@@ -12,6 +12,7 @@ export * from './empty-state';
 export * from './field';
 export * from './form-row';
 export * from './form-text-field';
+export * from './help-bubble';
 export * from './gradient-background';
 export * from './icon';
 export * from './icon-button';

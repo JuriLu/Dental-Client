@@ -452,6 +452,17 @@ export const sq: Translation = {
     b4: "Molari i parë",
     b5: "Molari i dytë",
   },
+  toothHelp: {
+    title: "Dhëmbët e qumështit",
+    intro: "Shkruhen në të njëjtën fushë <b>Dhëmbët</b> te rreshti i faturës, me numrat e tyre FDI (kuadrantet 5–8 në vend të 1–4).",
+    position: "Pozicioni (ana e pacientit)",
+    permanent: "Të përhershëm",
+    baby: "Qumështi",
+    digits: "Shifra e dytë numëron nga mesi i gojës drejt jashtë:",
+    digit: "Shifra",
+    babyTooth: "Dhëmbi i qumështit",
+    example: "Për shembull, shkruani <b>64</b> për molarin e parë të qumështit lart majtas.",
+  },
   pdf: {
     title: "Faturë pro-forma",
     number: "Nr.",
