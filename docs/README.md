@@ -26,5 +26,6 @@ Start here. Rules for how this folder is maintained are in [INSTRUCTIONS.md](./I
 | [DMS-0004-2](./tickets/DMS-0004-2_Android_Testing_Fixes_Keyboard_Week_View_Sync_And_Navigation.md) | Android Testing Fixes: Keyboard, Week View, Sync And Navigation | 0.5.1 | 2026-12-12 |
 | [DMS-0005](./tickets/DMS-0005_Pro_Forma_Invoices_And_PDF.md) | Pro-Forma Invoices And PDF (phase 5) | 0.6.0 | 2026-12-13 |
 | [DMS-0005-1](./tickets/DMS-0005-1_Baby_Teeth_Help_Bubble.md) | Baby Teeth Help Bubble | 0.7.0 | 2026-12-14 |
+| [DMS-0006](../../Dental-Server/docs/tickets/DMS-0006_Real_Backend_With_MongoDB.md) | Real Backend With MongoDB (phase 6), documented in the server repository: **in progress** | — | 2026-12-14 |
 
 > New ticket: create `tickets/DMS-<number>_<Description>.md`, add a row above, add a `CHANGELOG.md` entry.
