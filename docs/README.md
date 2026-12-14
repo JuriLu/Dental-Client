@@ -1,4 +1,4 @@
-# ManaDent — Documentation
+# Saranda Dental Center — Documentation
 
 Start here. Rules for how this folder is maintained are in [INSTRUCTIONS.md](./INSTRUCTIONS.md).
 

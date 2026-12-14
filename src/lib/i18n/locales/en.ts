@@ -15,7 +15,7 @@ export const en = {
     previousMonth: "Previous month",
     nextMonth: "Next month",
     chooseYear: "Choose year",
-    appName: 'ManaDent',
+    appName: 'Saranda Dental Center',
     developedBy: 'Developed by {{name}} · {{year}}',
     tagline: 'Dental clinic management',
     save: 'Save',

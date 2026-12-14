@@ -1,4 +1,4 @@
-# ManaDent — client
+# Saranda Dental Center — client
 
 Dental clinic administration app for **Android (APK)** and **web**, built from one codebase with Expo SDK 58 and Expo Router.
 See [PLAN.md](PLAN.md) for scope, decisions and phases. The API contract lives in `../Dental-Server/openapi.yaml`.

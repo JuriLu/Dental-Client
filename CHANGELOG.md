@@ -3,6 +3,10 @@
 Versions follow [Semantic Versioning](https://semver.org); rules in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) §6.
 Newest first. Types: `feature`, `bugfix`, `hotfix`, `breaking`, `chore`.
 
+## 0.8.0 — 2026-12-14 — no ticket (feature/Rebranding_and_new_favicon) — feature
+The app is now called **Saranda Dental Center** (login screen, browser tab, web and Android app name, all three
+languages), and the browser tab icon is the clinic's logo. Internal identifiers keep `manadent`.
+
 ## 0.7.1 — 2026-12-14 — DMS-0006 — chore
 Plan update: the real backend is now phase 6 and comes before polish and release (phase 7, `1.0.0`). Hosting, CI and
 update decisions recorded. The project is linked to EAS. No change to the app itself. The backend plan lives in the

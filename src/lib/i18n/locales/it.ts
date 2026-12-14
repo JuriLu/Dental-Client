@@ -16,7 +16,7 @@ export const it: Translation = {
     previousMonth: "Mese precedente",
     nextMonth: "Mese successivo",
     chooseYear: "Scegli anno",
-    appName: 'ManaDent',
+    appName: 'Saranda Dental Center',
     developedBy: 'Sviluppato da {{name}} · {{year}}',
     tagline: 'Gestione dello studio dentistico',
     save: 'Salva',

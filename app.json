@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "ManaDent",
+    "name": "Saranda Dental Center",
     "slug": "manadent",
-    "version": "0.7.1",
+    "version": "0.8.0",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "manadent",
@@ -23,8 +23,8 @@
     "web": {
       "output": "single",
       "favicon": "./assets/images/favicon.png",
-      "name": "ManaDent",
-      "shortName": "ManaDent",
+      "name": "Saranda Dental Center",
+      "shortName": "Saranda Dental Center",
       "themeColor": "#4318D1",
       "backgroundColor": "#F6F5FB"
     },

@@ -16,7 +16,7 @@ export const sq: Translation = {
     previousMonth: "Muaji i kaluar",
     nextMonth: "Muaji tjetër",
     chooseYear: "Zgjidhni vitin",
-    appName: 'ManaDent',
+    appName: 'Saranda Dental Center',
     developedBy: 'Zhvilluar nga {{name}} · {{year}}',
     tagline: 'Menaxhimi i klinikës dentare',
     save: 'Ruaj',

@@ -1,4 +1,4 @@
-# ManaDent — Front-end Plan
+# Saranda Dental Center — Front-end Plan
 
 Status: **approved decisions recorded** · 2026-12-11
 Scope of this folder: **front-end only** (web + Android from one codebase). The API lives in `../Dental-Server`.
@@ -7,7 +7,7 @@ Scope of this folder: **front-end only** (web + Android from one codebase). The 
 
 | Topic | Decision |
 |---|---|
-| App name | **ManaDent** (our own brand, not copied from the references) |
+| App name | **Saranda Dental Center** (renamed 2026-12-14; was ManaDent, still used in internal identifiers) |
 | Targets | **Web + Android APK.** iOS is ruled out (no Apple Developer account); an iPhone can still use the web app in Safari. |
 | Framework | **Expo (React Native) + Expo Router + TypeScript** |
 | Look | **Purple gradient** from the mobile references |
