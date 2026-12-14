@@ -6,6 +6,8 @@ import { Chip, TextField } from '@/components';
 import { inRows, joinTeeth, parseTeeth, toothInfo } from '@/lib/teeth/tooth';
 import { spacing } from '@/theme';
 
+import { ToothHelp } from './tooth-help';
+
 /** "First molar, upper right" in the UI language; null for something that is not a tooth number. */
 function useToothName(): (code: string) => string | null {
   const { t } = useTranslation();
@@ -50,6 +52,7 @@ export function ToothField({ value, onChange }: ToothFieldProps): JSX.Element {
     <View style={styles.field}>
       <TextField
         label={t('invoices.addTooth')}
+        labelAccessory={<ToothHelp />}
         hint={t('invoices.toothHint')}
         error={invalid ? t('invoices.toothInvalid', { number: invalid }) : undefined}
         value={draft}

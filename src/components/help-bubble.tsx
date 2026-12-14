@@ -1,0 +1,137 @@
+import { useRef, useState, type JSX, type ReactNode } from 'react';
+import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type ViewInstance } from 'react-native';
+import { useTranslation } from 'react-i18next';
+
+import { colors, motion, radius, shadows, spacing } from '@/theme';
+
+import { AppText } from './app-text';
+import { HelpLayer } from './help-layer';
+
+const MAX_WIDTH = 380;
+const MARGIN = spacing.md;
+const GAP = spacing.sm;
+
+type Anchor = { x: number; y: number; width: number; height: number };
+
+type HelpBubbleProps = {
+  /** What the "?" is about, for screen readers. */
+  label: string;
+  children: ReactNode;
+};
+
+/**
+ * A round "?" whose explanation inflates out of it: on hover or keyboard focus on web, on tap on touch screens
+ * (which have no hover).
+ */
+export function HelpBubble({ label, children }: HelpBubbleProps): JSX.Element {
+  const { t } = useTranslation();
+  const window = useWindowDimensions();
+  const button = useRef<ViewInstance>(null);
+  const [open, setOpen] = useState(false);
+  const [anchor, setAnchor] = useState<Anchor>({ x: 0, y: 0, width: 0, height: 0 });
+  const [height, setHeight] = useState(0);
+  const [grown] = useState(() => new Animated.Value(0));
+  const [settled, setSettled] = useState(false);
+
+  function animate(toValue: 0 | 1, done?: () => void): void {
+    Animated.timing(grown, {
+      toValue,
+      duration: toValue ? motion.slow : motion.fast,
+      // `back` overshoots a little and settles, like a bubble filling with air.
+      easing: toValue ? Easing.out(Easing.back(1.7)) : Easing.in(Easing.quad),
+      useNativeDriver: Platform.OS !== 'web',
+    }).start(({ finished }) => {
+      if (finished) done?.();
+    });
+  }
+
+  function show(): void {
+    button.current?.measureInWindow((x, y, width, measured) => setAnchor({ x, y, width, height: measured }));
+    setOpen(true);
+    animate(1, () => setSettled(true));
+  }
+
+  function hide(): void {
+    setSettled(false);
+    animate(0, () => setOpen(false));
+  }
+
+  const width = Math.min(MAX_WIDTH, window.width - 2 * MARGIN);
+  const left = Math.max(MARGIN, Math.min(anchor.x - spacing.lg, window.width - width - MARGIN));
+  // Below the "?" when it fits, else above it, else as high as needed to stay on screen.
+  const under = anchor.y + anchor.height + GAP;
+  const over = anchor.y - GAP - height;
+  const fitsUnder = under + height <= window.height - MARGIN;
+  const top = fitsUnder ? under : over >= MARGIN ? over : Math.max(MARGIN, window.height - height - MARGIN);
+  const origin = `${anchor.x + anchor.width / 2 - left}px ${fitsUnder ? 'top' : 'bottom'}`;
+
+  return (
+    <>
+      <Pressable
+        ref={button}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityState={{ expanded: open }}
+        hitSlop={spacing.ms}
+        onPress={show}
+        onHoverIn={show}
+        onHoverOut={hide}
+        onFocus={Platform.OS === 'web' ? show : undefined}
+        onBlur={Platform.OS === 'web' ? hide : undefined}
+        style={[styles.button, open && styles.buttonOpen]}>
+        <AppText variant="label" tone={open ? 'onPrimary' : 'primary'}>
+          ?
+        </AppText>
+      </Pressable>
+      {open ? (
+        <HelpLayer onDismiss={hide} closeLabel={t('common.close')}>
+          <Animated.View
+            style={[
+              styles.bubble,
+              {
+                top,
+                left,
+                width,
+                maxHeight: window.height - 2 * MARGIN,
+              },
+              // Dropped once open: the browser then redraws the bubble, clearing pixels left over from the small frames.
+              !settled && {
+                transformOrigin: origin,
+                opacity: grown.interpolate({ inputRange: [0, 0.4], outputRange: [0, 1], extrapolate: 'clamp' }),
+                transform: [{ scale: grown.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] }) }],
+              },
+            ]}>
+            <ScrollView onContentSizeChange={(_, content) => setHeight(Math.min(content, window.height - 2 * MARGIN))}>
+              <View style={styles.content}>{children}</View>
+            </ScrollView>
+          </Animated.View>
+        </HelpLayer>
+      ) : null}
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  button: {
+    width: 20,
+    height: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: colors.primarySoftBorder,
+    backgroundColor: colors.primarySoft,
+  },
+  buttonOpen: { backgroundColor: colors.primary, borderColor: colors.primary },
+  bubble: {
+    position: 'absolute',
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.primarySoftBorder,
+    borderRadius: radius.lg,
+    borderCurve: 'continuous',
+    boxShadow: shadows.overlay,
+    overflow: 'hidden',
+  },
+  content: { padding: spacing.md, gap: spacing.ms },
+});

@@ -452,6 +452,17 @@ export const it: Translation = {
     b4: "Primo molare",
     b5: "Secondo molare",
   },
+  toothHelp: {
+    title: "Denti da latte",
+    intro: "Si scrivono nello stesso campo <b>Denti</b> della riga della fattura, con i loro numeri FDI (quadranti 5–8 invece di 1–4).",
+    position: "Posizione (lato del paziente)",
+    permanent: "Permanenti",
+    baby: "Da latte",
+    digits: "La seconda cifra conta dal centro della bocca verso l’esterno:",
+    digit: "Cifra",
+    babyTooth: "Dente da latte",
+    example: "Per esempio, scrivi <b>64</b> per il primo molare da latte superiore sinistro.",
+  },
   pdf: {
     title: "Fattura proforma",
     number: "N.",

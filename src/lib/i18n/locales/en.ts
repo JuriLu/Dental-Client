@@ -451,6 +451,17 @@ export const en = {
     b4: "first molar",
     b5: "second molar",
   },
+  toothHelp: {
+    title: "Baby teeth",
+    intro: "You type them in the same <b>Teeth</b> field on the invoice line, using their own FDI numbers (quadrants 5–8 instead of 1–4).",
+    position: "Position (patient’s side)",
+    permanent: "Permanent",
+    baby: "Baby",
+    digits: "The second digit counts outward from the middle of the mouth:",
+    digit: "Digit",
+    babyTooth: "Baby tooth",
+    example: "For example, type <b>64</b> for the upper left baby first molar.",
+  },
   pdf: {
     title: "Pro-forma invoice",
     number: "No.",

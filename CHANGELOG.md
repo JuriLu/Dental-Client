@@ -3,6 +3,11 @@
 Versions follow [Semantic Versioning](https://semver.org); rules in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) §6.
 Newest first. Types: `feature`, `bugfix`, `hotfix`, `breaking`, `chore`.
 
+## 0.7.0 — 2026-12-14 — DMS-0005-1 — feature
+A **?** beside the Teeth field of a pro-forma line explains how to enter baby teeth: two tables in the app's language, in
+a bubble that inflates out of the button (hover on the web, tap on Android).
+See [DMS-0005-1](docs/tickets/DMS-0005-1_Baby_Teeth_Help_Bubble.md).
+
 ## 0.6.1 — 2026-12-13 — DMS-0005 — bugfix
 **Share PDF** on Android failed with "Could not create the PDF": the app no longer moves the printed file, it writes the
 PDF into its own folder. The reason of a PDF failure now shows in the Expo terminal.
