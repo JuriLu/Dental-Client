@@ -3,6 +3,11 @@
 Versions follow [Semantic Versioning](https://semver.org); rules in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) §6.
 Newest first. Types: `feature`, `bugfix`, `hotfix`, `breaking`, `chore`.
 
+## 0.7.1 — 2026-12-14 — DMS-0006 — chore
+Plan update: the real backend is now phase 6 and comes before polish and release (phase 7, `1.0.0`). Hosting, CI and
+update decisions recorded. The project is linked to EAS. No change to the app itself. The backend plan lives in the
+server repository (`docs/tickets/DMS-0006_Real_Backend_With_MongoDB.md`).
+
 ## 0.7.0 — 2026-12-14 — DMS-0005-1 — feature
 A **?** beside the Teeth field of a pro-forma line explains how to enter baby teeth: two tables in the app's language, in
 a bubble that inflates out of the button (hover on the web, tap on Android).
