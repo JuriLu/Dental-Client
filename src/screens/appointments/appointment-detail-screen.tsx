@@ -127,7 +127,7 @@ function AppointmentDetail({ appointment: a }: AppointmentDetailProps): JSX.Elem
             title={t('appointments.openPatient')}
             icon="person"
             variant="outline"
-            onPress={() => router.push({ pathname: '/patients/[id]', params: { id: a.patientId } })}
+            onPress={() => router.push({ pathname: '/patients/[id]', params: { id: a.patientId } }, { withAnchor: true })}
           />
         </View>
       </Card>
@@ -154,6 +154,12 @@ function AppointmentDetail({ appointment: a }: AppointmentDetailProps): JSX.Elem
       </SectionCard>
 
       <View style={styles.footer}>
+        <Button
+          title={t('patients.newProforma')}
+          icon="receipt_long"
+          variant="secondary"
+          onPress={() => router.push({ pathname: '/invoices/new', params: { appointmentId: a.id } }, { withAnchor: true })}
+        />
         <Button
           title={t('common.edit')}
           icon="edit"

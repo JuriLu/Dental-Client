@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { colors, layout, radius, shadows, spacing } from '@/theme';
 
 import { AppText } from './app-text';
+import { hoverEffect, hoverTransition } from './interaction';
 
 export type SegmentOption<T extends string | number> = { value: T; label: string };
 
@@ -37,8 +38,13 @@ export function SegmentedControl<T extends string | number>({
             onPress={() => {
               if (!selected) onChange(option.value);
             }}
-            style={({ pressed }) => [styles.segment, selected && styles.selected, pressed && !selected && styles.pressed]}>
-            <AppText variant="label" tone={selected ? 'primary' : 'secondary'} numberOfLines={1}>
+            style={(state) => [
+              styles.segment,
+              hoverTransition,
+              selected && styles.selected,
+              !disabled && !selected && hoverEffect(state),
+            ]}>
+            <AppText variant="label" tone={selected ? 'onPrimary' : 'secondary'} numberOfLines={1}>
               {option.label}
             </AppText>
           </Pressable>
@@ -69,6 +75,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     borderCurve: 'continuous',
   },
-  selected: { backgroundColor: colors.surface, boxShadow: shadows.card },
-  pressed: { backgroundColor: colors.primarySoft },
+  selected: { backgroundColor: colors.primary, boxShadow: shadows.card },
 });

@@ -36,6 +36,12 @@ describe('AppointmentDetailScreen', () => {
     expect(screen.getByRole('radio', { name: t('status.scheduled') })).toBeChecked();
   });
 
+  it('starts a pro-forma from the visit', async () => {
+    await open();
+    await fireEvent.press(screen.getByRole('button', { name: t('patients.newProforma') }));
+    expect(routerMock.push).toHaveBeenCalledWith({ pathname: '/invoices/new', params: { appointmentId: 'a1' } }, { withAnchor: true });
+  });
+
   it('changes the status in one tap and confirms it', async () => {
     const setStatus = jest.spyOn(api.appointments, 'setStatus').mockResolvedValue(plainAppointment({ status: 'completed' }));
     await open();
@@ -54,7 +60,7 @@ describe('AppointmentDetailScreen', () => {
   it('opens the patient and the edit form', async () => {
     await open();
     await fireEvent.press(screen.getByRole('button', { name: t('appointments.openPatient') }));
-    expect(routerMock.push).toHaveBeenCalledWith({ pathname: '/patients/[id]', params: { id: 'p1' } });
+    expect(routerMock.push).toHaveBeenCalledWith({ pathname: '/patients/[id]', params: { id: 'p1' } }, { withAnchor: true });
     await fireEvent.press(screen.getByRole('button', { name: t('common.edit') }));
     expect(routerMock.push).toHaveBeenCalledWith({ pathname: '/appointments/[id]/edit', params: { id: 'a1' } });
   });

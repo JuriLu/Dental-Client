@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { AppText, Icon } from '@/components';
+import { hoverEffect, hoverTransition } from '@/components/interaction';
 import { appointmentStatusTone, radius, spacing, tones } from '@/theme';
 import { APPOINTMENT_STATUSES, type AppointmentStatus } from '@/types/api';
 
@@ -31,11 +32,12 @@ export function StatusChips({ value, onChange, pending = null, label }: StatusCh
             onPress={() => {
               if (!selected) onChange(status);
             }}
-            style={({ pressed }) => [
+            style={(state) => [
               styles.chip,
+              hoverTransition,
               { borderColor: selected ? tone.fg : tone.bg, backgroundColor: tone.bg },
               selected && styles.selected,
-              pressed && styles.pressed,
+              hoverEffect(state),
             ]}>
             {pending === status ? (
               <ActivityIndicator size="small" color={tone.fg} />
@@ -66,6 +68,5 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   selected: { borderWidth: 2 },
-  pressed: { opacity: 0.7 },
   dot: { width: 8, height: 8, borderRadius: 4 },
 });

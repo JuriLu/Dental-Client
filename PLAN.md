@@ -150,7 +150,7 @@ Invoice       { id, number /* PF-2026-0001, server-assigned */, patientId, curre
 
 **On MongoDB vs relational:** MongoDB is fine here. An invoice is a natural *document*: it embeds its lines and **snapshots** of patient and clinic data. That is exactly what you want for a PDF that must not change later. Nothing here needs joins or transactions that Mongo can't handle. One constraint: the apps **can't talk to MongoDB directly** (credentials would ship inside the APK, and Atlas's old Data API has been retired). So `Dental-Server` must be a small API (e.g. Node + Express/Fastify + Mongoose) on top of the free Atlas M0 cluster.
 
-**PDF location:** v1 generates the PDF **on the device/browser** from an HTML template (`expo-print`; on web it's the browser's "Save as PDF"). This works before the backend exists, and the template is plain HTML, so moving generation to the server later is a copy-paste. Server-side PDFs are only needed if you want invoices archived/emailed automatically.
+**PDF location:** v1 generates the PDF **on the device/browser** from an HTML template (`expo-print` on Android; `pdfmake` on web, which downloads the file directly). This works before the backend exists, and the template is plain HTML, so moving generation to the server later is a copy-paste. Server-side PDFs are only needed if you want invoices archived/emailed automatically.
 
 ---
 
@@ -209,7 +209,7 @@ Dental-Client/
 │  ├─ lib/auth/                  # auth context, token storage (SecureStore | localStorage)
 │  ├─ lib/i18n/                  # i18next setup, locales/en.ts · it.ts · sq.ts, formatters
 │  ├─ lib/navigation/            # tab definitions, shared header options
-│  ├─ lib/pdf/                   # invoice HTML template + generate/share helpers (phase 5)
+│  ├─ lib/pdf/                   # invoice HTML template + PdfExporter per platform (phase 5)
 │  ├─ theme/                     # colours, gradients, tokens
 │  └─ types/api.ts               # domain models mirroring openapi.yaml (§5)
 ├─ assets/                       # icon, splash
@@ -267,7 +267,9 @@ per language; several reasons per appointment; a History tab of completed visits
 - Dashboard wired to real data: today's counts, next patient, upcoming
 - **Done when:** you can run a full day's schedule from the phone and from the browser.
 
-### Phase 5 — Pro-forma invoices + PDF (3–4 days)
+### Phase 5 — Pro-forma invoices + PDF — 🟡 code done 2026-12-13 (DMS-0005), awaiting your review on device
+_Also in DMS-0005: dentist signature in the clinic profile; a pro-forma can start from an appointment (its price-list
+treatments become lines). "Expired" is shown from the date, not stored. Needs mock server 0.4.0._
 - Builder: patient → **currency ALL / EUR** → add lines from the price list (prefilled in that currency) or free text, qty, unit price (editable), per-line discount, optional tooth/note → live totals formatted in the chosen currency
 - Server assigns the number `PF-YYYY-####`; issue date, valid-until (from settings), notes
 - PDF template (in the current UI language): clinic logo/header, patient block, lines table, totals with currency, validity, bank details, footer, signature
@@ -300,3 +302,24 @@ All blocking decisions are made (see the table at the top). Defaults I've assume
 - **No VAT line** on the pro-forma in v1.
 - **Web vs mobile split** as in §4 (waiting-room board on web only; call/WhatsApp/camera on Android).
 - Seed/demo dentist name is "Dr. Juri". Change it in Clinic settings.
+
+---
+
+## 10. Future ideas (noted 2026-12-12, not planned)
+
+Not approved work: no phase starts from this list without the owner's approval.
+
+**ManaDent for more than one clinic.** Offer the app to other users, each with their own instance.
+- **Super admin view** to oversee all instances.
+- **Per instance:** its own repository, with its own design, app name, logo and some different functionality.
+- **Insight and incident reports:** for each instance, see what happened.
+- Changing name and logo from inside one installed app is of limited use (the launcher icon and name are fixed at
+  build time); per-instance branding would be set when the instance is built.
+
+**To decide when this is taken up**
+- A repository per client, or one codebase with per-instance configuration and feature flags. The second is much cheaper
+  to maintain (one fix reaches everyone); separate repositories only pay off if clients diverge a lot.
+- Data isolation: a database per instance, or one database with a tenant id on every record.
+- Roles beyond the single admin, and what a super admin may see of patient data (health data: privacy law applies).
+
+**Cheap to keep in mind until then:** keep the app name, logo and colours in one place, and the API address configurable.

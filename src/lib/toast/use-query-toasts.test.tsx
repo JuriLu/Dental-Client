@@ -43,6 +43,14 @@ describe('useQueryToasts', () => {
     expect(messages()).toEqual([t('common.refreshFailed')]);
   });
 
+  it('reports a failure once, however often the refresh is retried', async () => {
+    const load = await setup();
+    await load('a', 'data');
+    await load('a', new NetworkError());
+    await load('a', new NetworkError());
+    expect(messages()).toEqual([t('common.refreshFailed')]);
+  });
+
   it('says once that the connection is back', async () => {
     const load = await setup();
     await load('a', new NetworkError());

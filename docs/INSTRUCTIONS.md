@@ -2,7 +2,7 @@
 
 > The standing rules for this project. Claude reads this file at the start of every session (via `CLAUDE.md`)
 > and bases its suggestions and code on it. When the owner gives a new standing rule, add it here.
-> Keep rules short and testable. Last updated: DMS-0004.
+> Keep rules short and testable. Last updated: DMS-0004-1.
 
 ## 1. Project in one paragraph
 
@@ -16,7 +16,8 @@ Plan and phases: [`../PLAN.md`](../PLAN.md). Work history: [`docs/`](./README.md
 
 1. **Phases need approval.** Never start the next phase in `PLAN.md` until the owner approves the previous one.
 2. **Tickets.** Work is tracked with ticket codes `DMS-<4-digit number>` (e.g. `DMS-0001`). The owner gives the
-   code; the ticket's description becomes the file name (see §3).
+   code; the ticket's description becomes the file name (see §3). A follow-up of a ticket is `DMS-<number>-<n>`
+   (e.g. `DMS-0004-1`).
 3. **"Document the work".** When the owner asks to document the work done in a chat, create/update the ticket
    file in `docs/` as described in §3. The owner supplies the ticket code; if missing, ask for it.
 4. **Credentials are never used or stored.** If the owner shares a login or password in chat, do not use it,
@@ -103,6 +104,8 @@ Plan and phases: [`../PLAN.md`](../PLAN.md). Work history: [`docs/`](./README.md
 - **Tell the user what happened, as it happens** (owner rule, DMS-0004). Every create, update, delete and status change
   shows a toast: success, or failure with the reason (`toast` from `src/lib/toast/toast-center.ts`). Anything that takes
   time shows a spinner (button `loading`, `ActivityIndicator`). Field-level problems also stay visible next to the field.
+- Yes/no questions use `confirmAsync` (never `Alert` or `window.confirm`). New pressables in the app's content use
+  `hoverEffect` from `src/components/interaction.ts`. Deleting on the server is a soft delete (DMS-0004-1).
 - All user-visible strings go through i18n keys in **all three** locales (`en`, `it`, `sq`) — the type system
   enforces it.
 - Prefer small pure functions; no `console.log` left in committed code.

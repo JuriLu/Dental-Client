@@ -2,7 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { ImageManipulator } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 
-import { pickImageAsDataUrl } from './pick-image';
+import { CameraPermissionError, pickImageAsDataUrl } from './pick-image';
 
 type Asset = { uri: string; width: number; height: number };
 
@@ -58,10 +58,10 @@ describe('pickImageAsDataUrl', () => {
     expect(library).not.toHaveBeenCalled();
   });
 
-  it('returns null, without opening the camera, when permission is denied', async () => {
+  it('fails, without opening the camera, when permission is denied', async () => {
     jest.spyOn(ImagePicker, 'requestCameraPermissionsAsync').mockResolvedValue({ granted: false } as never);
     const camera = jest.spyOn(ImagePicker, 'launchCameraAsync');
-    await expect(pickImageAsDataUrl({ maxSize: 512, source: 'camera' })).resolves.toBeNull();
+    await expect(pickImageAsDataUrl({ maxSize: 512, source: 'camera' })).rejects.toBeInstanceOf(CameraPermissionError);
     expect(camera).not.toHaveBeenCalled();
   });
 

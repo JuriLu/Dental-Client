@@ -20,6 +20,8 @@ export type TextFieldProps = Omit<TextInputProps, 'style'> & {
   /** Adds a show/hide toggle and hides the value. */
   password?: boolean;
   ref?: Ref<TextInputInstance>;
+  /** Shown right after the label, e.g. a help button. */
+  labelAccessory?: ReactNode;
 };
 
 export function TextField({
@@ -32,6 +34,7 @@ export function TextField({
   trailing,
   password,
   ref,
+  labelAccessory,
   onFocus,
   onBlur,
   ...props
@@ -41,7 +44,7 @@ export function TextField({
   const [revealed, setRevealed] = useState(false);
 
   return (
-    <Field label={label} required={required} hint={hint} error={error}>
+    <Field label={label} required={required} hint={hint} error={error} labelAccessory={labelAccessory}>
       <View
         style={[
           styles.field,

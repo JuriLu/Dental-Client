@@ -30,22 +30,17 @@ import { completedHistory } from '@/lib/appointments/reasons';
 import { confirmAsync } from '@/lib/confirm';
 import { formatDateInput } from '@/lib/i18n/date-input';
 import { useFormatters } from '@/lib/i18n/use-formatters';
+import { groupDuplicates } from '@/lib/invoices/group-duplicates';
 import { ageOn, fullName, phoneUrl, smsUrl, whatsappUrl } from '@/lib/patients/patient-utils';
 import { toast } from '@/lib/toast/toast-center';
-import { appointmentStatusTone, colors, layout, radius, spacing, type Tone } from '@/theme';
-import type { Appointment, InvoiceStatus, Patient } from '@/types/api';
+import { appointmentStatusTone, colors, layout, radius, spacing } from '@/theme';
+import type { Appointment, Patient } from '@/types/api';
 
+import { InvoiceGroup } from '../invoices/invoice-group';
 import { ErrorScreen, LoadingScreen } from '../loading-screen';
 import { PatientStatusBadge } from './patient-row';
 
 type Tab = 'info' | 'history' | 'appointments' | 'invoices';
-
-const invoiceStatusTone: Record<InvoiceStatus, Tone> = {
-  draft: 'neutral',
-  issued: 'info',
-  accepted: 'success',
-  expired: 'danger',
-};
 
 type PatientDetailScreenProps = { id: string };
 
@@ -161,14 +156,18 @@ function PatientDetail({ patient }: PatientDetailProps): JSX.Element {
           <Button title={t('patients.call')} icon="call" onPress={() => void open(phoneUrl(patient.phone))} />
           <Button title={t('patients.sms')} icon="sms" variant="secondary" onPress={() => void open(smsUrl(patient.phone))} />
           <Button title={t('patients.whatsapp')} icon="chat" variant="secondary" onPress={() => void open(whatsappUrl(patient.phone))} />
-          {/* New pro-forma is a placeholder until Phase 5 (pro-forma invoices). */}
           <Button
             title={t('patients.schedule')}
             icon="event"
             variant="outline"
-            onPress={() => router.push({ pathname: '/appointments/new', params: { patientId: patient.id } })}
+            onPress={() => router.push({ pathname: '/appointments/new', params: { patientId: patient.id } }, { withAnchor: true })}
           />
-          <Button title={t('patients.newProforma')} icon="receipt_long" variant="outline" disabled accessibilityHint={t('patients.laterPhaseHint')} />
+          <Button
+            title={t('patients.newProforma')}
+            icon="receipt_long"
+            variant="outline"
+            onPress={() => router.push({ pathname: '/invoices/new', params: { patientId: patient.id } }, { withAnchor: true })}
+          />
           <Button
             title={t('common.edit')}
             icon="edit"
@@ -201,7 +200,7 @@ function PatientDetail({ patient }: PatientDetailProps): JSX.Element {
         <Button
           title={active ? t('patients.deactivate') : t('patients.activate')}
           icon={active ? 'person_off' : 'person'}
-          variant="outline"
+          variant="accent"
           loading={setStatus.isPending}
           onPress={() => void toggleStatus()}
         />
@@ -271,7 +270,7 @@ function DetailRow({ label, value }: DetailRowProps): JSX.Element {
 }
 
 function openAppointment(appointment: Appointment): void {
-  router.push({ pathname: '/appointments/[id]', params: { id: appointment.id } });
+  router.push({ pathname: '/appointments/[id]', params: { id: appointment.id } }, { withAnchor: true });
 }
 
 type PatientTabProps = { patientId: string };
@@ -387,7 +386,6 @@ function AppointmentsTab({ patientId }: PatientTabProps): JSX.Element {
 
 function InvoicesTab({ patientId }: PatientTabProps): JSX.Element {
   const { t } = useTranslation();
-  const fmt = useFormatters();
   const invoices = usePatientInvoices(patientId);
 
   if (invoices.isPending) return <ActivityIndicator color={colors.primary} style={styles.loader} />;
@@ -402,19 +400,17 @@ function InvoicesTab({ patientId }: PatientTabProps): JSX.Element {
     );
   }
   return (
-    <Card padded={false}>
-      {invoices.data.map((invoice, index) => (
-        <View key={invoice.id} style={[styles.historyRow, index > 0 && styles.historySeparator]}>
-          <View style={styles.historyMain}>
-            <AppText variant="bodyStrong">{invoice.number}</AppText>
-            <AppText variant="caption" tone="secondary">
-              {fmt.shortDate(invoice.issueDate)} · {fmt.money(invoice.total, invoice.currency)}
-            </AppText>
-          </View>
-          <Badge label={t(`invoiceStatus.${invoice.status}`)} tone={invoiceStatusTone[invoice.status]} />
-        </View>
+    <View style={styles.visits}>
+      {groupDuplicates(invoices.data).map((group) => (
+        <InvoiceGroup
+          key={group.invoice.id}
+          group={group}
+          wide={false}
+          hidePatient
+          onOpen={(invoice) => router.push({ pathname: '/invoices/[id]', params: { id: invoice.id } }, { withAnchor: true })}
+        />
       ))}
-    </Card>
+    </View>
   );
 }
 

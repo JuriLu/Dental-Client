@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { JSX } from 'react';
 
 import { AppText, Avatar, Badge, Button, Card, Icon, InfoBanner, Screen, SectionCard, type IconName } from '@/components';
+import { hoverEffect, hoverTransition } from '@/components/interaction';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useServiceNames } from '@/hooks/use-service-names';
 import { api, errorMessageKey } from '@/lib/api';
@@ -82,7 +83,7 @@ export function HomeScreen(): JSX.Element {
             <View style={styles.actions}>
               <QuickAction icon="person_add" title={t('home.newPatient')} hint={t('home.newPatientHint')} href="/patients/new" />
               <QuickAction icon="event" title={t('home.newAppointment')} hint={t('home.newAppointmentHint')} href="/appointments/new" />
-              <QuickAction icon="receipt_long" title={t('home.newInvoice')} hint={t('home.newInvoiceHint')} href="/invoices" />
+              <QuickAction icon="receipt_long" title={t('home.newInvoice')} hint={t('home.newInvoiceHint')} href="/invoices/new" />
             </View>
           </SectionCard>
 
@@ -99,7 +100,7 @@ export function HomeScreen(): JSX.Element {
 }
 
 function openAppointment(a: AppointmentWithPatient): void {
-  router.push({ pathname: '/appointments/[id]', params: { id: a.id } });
+  router.push({ pathname: '/appointments/[id]', params: { id: a.id } }, { withAnchor: true });
 }
 
 type NextPatientProps = { appointment: AppointmentWithPatient };
@@ -143,8 +144,8 @@ function QuickAction({ icon, title, hint, href }: QuickActionProps): JSX.Element
       accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityHint={hint}
-      onPress={() => router.navigate(href)}
-      style={({ pressed }) => [styles.action, pressed && styles.actionPressed]}>
+      onPress={() => router.navigate(href, { withAnchor: true })}
+      style={(state) => [styles.action, hoverTransition, hoverEffect(state)]}>
       <View style={styles.actionIcon}>
         <Icon name={icon} size={22} color={colors.primary} />
       </View>
@@ -194,7 +195,6 @@ const styles = StyleSheet.create({
     borderCurve: 'continuous',
     backgroundColor: colors.surfaceMuted,
   },
-  actionPressed: { backgroundColor: colors.primarySoft },
   actionIcon: {
     width: 40,
     height: 40,

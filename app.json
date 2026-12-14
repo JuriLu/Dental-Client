@@ -2,7 +2,7 @@
   "expo": {
     "name": "ManaDent",
     "slug": "manadent",
-    "version": "0.4.1",
+    "version": "0.7.0",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "manadent",
@@ -59,7 +59,8 @@
             "usesCleartextTraffic": true
           }
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,

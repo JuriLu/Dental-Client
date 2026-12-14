@@ -1,6 +1,9 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 
+/** The user (or the phone's settings) refused access to the camera. */
+export class CameraPermissionError extends Error {}
+
 export type PickImageOptions = {
   /** Longest side of the saved image, in pixels. Keeps base64 payloads small. */
   maxSize: number;
@@ -20,7 +23,7 @@ export async function pickImageAsDataUrl({ maxSize, aspect, source = 'library' }
   const options: ImagePicker.ImagePickerOptions = { mediaTypes: 'images', allowsEditing: true, aspect };
   if (source === 'camera') {
     const permission = await ImagePicker.requestCameraPermissionsAsync();
-    if (!permission.granted) return null; // refusing the permission is the same as cancelling
+    if (!permission.granted) throw new CameraPermissionError('Camera permission refused.');
   }
   const result =
     source === 'camera'

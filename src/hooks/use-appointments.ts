@@ -26,10 +26,12 @@ export function useAppointments(range: Range | null): UseQueryResult<Appointment
   });
 }
 
+/** One appointment with its patient; an empty `id` fetches nothing. */
 export function useAppointment(id: string): UseQueryResult<AppointmentWithPatient, Error> {
   return useQuery({
     queryKey: queryKeys.appointments.detail(id),
     queryFn: ({ signal }) => api.appointments.getWithPatient(id, signal),
+    enabled: id !== '',
   });
 }
 

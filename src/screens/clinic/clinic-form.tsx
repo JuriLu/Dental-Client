@@ -8,6 +8,7 @@ import {
   FormRow,
   FormTextField,
   ImageField,
+  PhoneField,
   SaveBar,
   Screen,
   SectionCard,
@@ -101,7 +102,7 @@ export function ClinicForm({ clinic }: ClinicFormProps): JSX.Element {
       <SectionCard title={t('clinic.sectionDetails')} icon="apartment">
         <FormTextField control={control} name="name" label={t('clinic.name')} required autoCapitalize="words" />
         <FormRow>
-          <FormTextField control={control} name="phone" label={t('clinic.phone')} required icon="call" keyboardType="phone-pad" autoComplete="tel" />
+          <PhoneField control={control} name="phone" label={t('clinic.phone')} required />
           <FormTextField
             control={control}
             name="email"
@@ -155,6 +156,26 @@ export function ClinicForm({ clinic }: ClinicFormProps): JSX.Element {
           <FormTextField control={control} name="dentist.degree" label={t('clinic.degree')} />
           <FormTextField control={control} name="dentist.licenseNo" label={t('clinic.licenseNo')} autoCapitalize="characters" />
         </FormRow>
+        <Controller
+          control={control}
+          name="dentist.signatureUrl"
+          render={({ field }) => (
+            <Field label={t('clinic.sectionSignature')}>
+            <ImageField
+              value={field.value}
+              onChange={field.onChange}
+              hint={t('clinic.signatureHint')}
+              emptyLabel={t('clinic.noSignature')}
+              chooseLabel={t('clinic.chooseSignature')}
+              changeLabel={t('clinic.changeSignature')}
+              errorLabel={t('clinic.signatureFailed')}
+              icon="signature"
+              aspect={null}
+              maxSize={600}
+            />
+            </Field>
+          )}
+        />
       </SectionCard>
 
       <SectionCard title={t('clinic.sectionSchedule')} icon="schedule">

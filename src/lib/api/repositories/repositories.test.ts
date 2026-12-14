@@ -8,6 +8,7 @@ import { AppointmentRepository } from './appointment-repository';
 import { AuthRepository } from './auth-repository';
 import { ClinicRepository } from './clinic-repository';
 import { DashboardRepository } from './dashboard-repository';
+import { InvoiceRepository } from './invoice-repository';
 import { PatientRepository } from './patient-repository';
 import { ServiceRepository } from './service-repository';
 
@@ -132,5 +133,22 @@ describe('the remaining calls', () => {
       ['/me', { signal: undefined }],
       ['/dashboard', { query: { date: undefined }, signal: undefined }],
     ]);
+  });
+});
+
+describe('InvoiceRepository', () => {
+  it('pages the list and changes the status with a PATCH', async () => {
+    const http = fakeHttp();
+    const repo = new InvoiceRepository(http);
+    await repo.listPage({ status: 'issued', _page: 2 });
+    await repo.setStatus('i1', 'accepted');
+    await repo.remove('i1');
+    expect(http.calls.map(([path, options]) => [options?.method ?? 'GET', path])).toEqual([
+      ['GET', '/invoices'],
+      ['PATCH', '/invoices/i1'],
+      ['DELETE', '/invoices/i1'],
+    ]);
+    expect(http.calls[0]![1]?.query).toEqual({ status: 'issued', _page: 2 });
+    expect(http.calls[1]![1]?.body).toEqual({ status: 'accepted' });
   });
 });

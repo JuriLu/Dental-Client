@@ -3,6 +3,40 @@
 Versions follow [Semantic Versioning](https://semver.org); rules in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) §6.
 Newest first. Types: `feature`, `bugfix`, `hotfix`, `breaking`, `chore`.
 
+## 0.7.0 — 2026-12-14 — DMS-0005-1 — feature
+A **?** beside the Teeth field of a pro-forma line explains how to enter baby teeth: two tables in the app's language, in
+a bubble that inflates out of the button (hover on the web, tap on Android).
+See [DMS-0005-1](docs/tickets/DMS-0005-1_Baby_Teeth_Help_Bubble.md).
+
+## 0.6.1 — 2026-12-13 — DMS-0005 — bugfix
+**Share PDF** on Android failed with "Could not create the PDF": the app no longer moves the printed file, it writes the
+PDF into its own folder. The reason of a PDF failure now shows in the Expo terminal.
+
+## 0.6.0 — 2026-12-13 — DMS-0005 — feature
+Phase 5: pro-forma invoices. Builder with patient, currency (ALL or EUR), dates, lines from the price list or free text
+(teeth as named chips, quantity, price, discount) and live totals; changing the currency takes that currency's prices. A
+pro-forma can start from a patient, from an appointment (its treatments become lines) or as an unsigned duplicate of another (grouped under its original; teeth set the quantity). Invoice
+page with status (draft / issued / accepted; "expired" follows from the date), duplicate, edit and delete; global list
+with search, status and currency filters; patient Invoices tab opens them. A4 PDF in a language chosen per pro-forma,
+printed from the invoice's frozen clinic and patient copies: shared through the phone's share sheet on Android, downloaded
+directly on the web (`pdfmake`). Options per pro-forma: paid in cash (default, hides bank details) and show the
+valid-until / payment deadline.
+The clinic profile takes the dentist's signature. Adds `expo-print`, `expo-sharing`, `expo-file-system` (all in Expo Go).
+Needs mock server 0.4.0. See [DMS-0005](docs/tickets/DMS-0005_Pro_Forma_Invoices_And_PDF.md).
+
+## 0.5.1 — 2026-12-12 — DMS-0004-2 — bugfix
+Fixes from the first test on an Android phone: the keyboard no longer covers the login form, the week view shows patient
+names, icon buttons are centred, and photo buttons report a refused camera permission. Phone and web now pick up each
+other's changes within 15 seconds, and the web no longer gets stuck on "New appointment".
+See [DMS-0004-2](docs/tickets/DMS-0004-2_Android_Testing_Fixes_Keyboard_Week_View_Sync_And_Navigation.md).
+
+## 0.5.0 — 2026-12-12 — DMS-0004-1 — feature
+Buttons glow purple-to-gold on hover and press; selected choices, including Today in the calendar, are solid purple.
+Delete and sign-out confirmations are an in-app popover over a blurred background. The clinic's name and logo head the
+side menu, the clinic phone field is validated like the patient's, and a developer credit was added. Mock server 0.3.0
+moves deleted records to a trash list. Adds `expo-blur`, so Android builds must be rebuilt.
+See [DMS-0004-1](docs/tickets/DMS-0004-1_Button_Effects_Confirm_Popover_Soft_Delete_And_Clinic_Branding.md).
+
 ## 0.4.1 — 2026-12-12 — DMS-0004 — chore
 Unit tests for the new appointment, toast and time picker code and for the older files that had none; a racy test in
 `use-services.test.tsx` fixed. No behaviour change.

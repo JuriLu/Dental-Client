@@ -11,6 +11,7 @@ import { AppointmentRepository } from './repositories/appointment-repository';
 import { AuthRepository } from './repositories/auth-repository';
 import { ClinicRepository } from './repositories/clinic-repository';
 import { DashboardRepository } from './repositories/dashboard-repository';
+import { InvoiceRepository } from './repositories/invoice-repository';
 import { PatientRepository } from './repositories/patient-repository';
 import { ServiceRepository } from './repositories/service-repository';
 import { resolveApiUrl } from './resolve-api-url';
@@ -28,6 +29,7 @@ export const api = {
   auth: new AuthRepository(httpClient),
   clinic: new ClinicRepository(httpClient),
   dashboard: new DashboardRepository(httpClient),
+  invoices: new InvoiceRepository(httpClient),
   patients: new PatientRepository(httpClient),
   services: new ServiceRepository(httpClient),
 } as const;
@@ -35,5 +37,6 @@ export const api = {
 export * from './errors';
 export type { HttpClient, Page, QueryParams, RequestOptions } from './http-client';
 export type { AppointmentQuery } from './repositories/appointment-repository';
+export type { InvoiceQuery } from './repositories/invoice-repository';
 export type { PatientQuery } from './repositories/patient-repository';
 export type { ServiceQuery } from './repositories/service-repository';

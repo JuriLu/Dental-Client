@@ -3,7 +3,8 @@ import { useState, type JSX } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { pickImageAsDataUrl } from '@/lib/media/pick-image';
+import { CameraPermissionError, pickImageAsDataUrl } from '@/lib/media/pick-image';
+import { toast } from '@/lib/toast/toast-center';
 import { colors, radius, spacing } from '@/theme';
 
 import { AppText } from './app-text';
@@ -24,9 +25,11 @@ type ImageFieldProps = {
   icon?: IconName;
   /** Longest side of the stored image in pixels. */
   maxSize?: number;
+  /** Crop ratio offered on Android; `null` = free crop (e.g. a signature). Square by default. */
+  aspect?: [number, number] | null;
 };
 
-/** Preview + choose/change/remove for one image (clinic logo now, signature and photos later). */
+/** Preview + choose/change/remove for one image (clinic logo, dentist signature, patient photo). */
 export function ImageField({
   value,
   onChange,
@@ -38,21 +41,24 @@ export function ImageField({
   hint,
   icon = 'image',
   maxSize = 512,
+  aspect = [1, 1],
 }: ImageFieldProps): JSX.Element {
   const { t } = useTranslation();
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'library' | 'camera' | null>(null);
   const [failed, setFailed] = useState(false);
 
   async function choose(source: 'library' | 'camera'): Promise<void> {
-    setBusy(true);
+    setBusy(source);
     setFailed(false);
     try {
-      const picked = await pickImageAsDataUrl({ maxSize, aspect: [1, 1], source });
+      const picked = await pickImageAsDataUrl({ maxSize, aspect: aspect ?? undefined, source });
       if (picked) onChange(picked);
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      console.warn('Picking an image failed', error);
+      if (error instanceof CameraPermissionError) toast.error(t('common.cameraDenied'));
+      else setFailed(true);
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
 
@@ -82,11 +88,20 @@ export function ImageField({
             icon="upload"
             variant="secondary"
             size="sm"
-            loading={busy}
+            loading={busy === 'library'}
+            disabled={busy === 'camera'}
             onPress={() => void choose('library')}
           />
           {cameraLabel && Platform.OS !== 'web' ? (
-            <Button title={cameraLabel} icon="photo_camera" variant="secondary" size="sm" onPress={() => void choose('camera')} />
+            <Button
+              title={cameraLabel}
+              icon="photo_camera"
+              variant="secondary"
+              size="sm"
+              loading={busy === 'camera'}
+              disabled={busy === 'library'}
+              onPress={() => void choose('camera')}
+            />
           ) : null}
           {value ? (
             <Button title={t('common.remove')} icon="delete" variant="ghost" size="sm" onPress={() => onChange(null)} />

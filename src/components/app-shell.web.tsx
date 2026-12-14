@@ -1,4 +1,4 @@
-import { Link, usePathname } from 'expo-router';
+import { Link, router, usePathname, type Href } from 'expo-router';
 import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
 import { Pressable, StyleSheet, View, type PressableStateCallbackType } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,6 +13,8 @@ import { colors, layout, radius, spacing } from '@/theme';
 
 import { AppText } from './app-text';
 import { Avatar } from './avatar';
+import { ClinicBrand } from './clinic-brand';
+import { DeveloperCredit } from './developer-credit';
 import { GradientBackground } from './gradient-background';
 import { Icon, type IconName } from './icon';
 
@@ -49,17 +51,12 @@ function Sidebar(): JSX.Element {
   return (
     <GradientBackground variant="sidebar" style={styles.sidebar}>
       <View style={styles.brand}>
-        <View style={styles.brandTile}>
-          <Icon name="dentistry" size={24} color={colors.onPrimary} />
-        </View>
-        <AppText variant="title" tone="onPrimary">
-          {t('common.appName')}
-        </AppText>
+        <ClinicBrand />
       </View>
 
       <View style={styles.navGroup} accessibilityRole="menu">
         {mainTabs.map((tab) => (
-          <TabTrigger key={tab.name} name={tab.name} asChild>
+          <TabTrigger key={tab.name} name={tab.name} asChild resetOnFocus onPress={() => backToRoot(tab.href, pathname)}>
             <SidebarItem icon={tab.icon} label={t(`nav.${tab.wideLabel}`)} />
           </TabTrigger>
         ))}
@@ -92,11 +89,14 @@ function Sidebar(): JSX.Element {
           accessibilityRole="button"
           accessibilityLabel={t('common.signOut')}
           onPress={async () => {
-            if (await confirmAsync(t('more.signOutConfirm'))) await signOut();
+            if (await confirmAsync(t('more.signOutConfirm'), t('common.signOut'))) await signOut();
           }}
           style={(state) => [styles.iconButton, isActive(state) && styles.itemHover]}>
           <Icon name="logout" size={20} color={colors.onPrimary} />
         </Pressable>
+      </View>
+      <View style={styles.credit}>
+        <DeveloperCredit tone="onPrimaryMuted" />
       </View>
     </GradientBackground>
   );
@@ -128,14 +128,20 @@ function SidebarItem({ icon, label, isFocused, href: _href, ...props }: NavItemP
   );
 }
 
+/** The tab of the section already shown: leave the sub-page (say, a half-open form) for the section's first page. */
+function backToRoot(href: Href & string, pathname: string): void {
+  if (href !== '/' && pathname.startsWith(`${href}/`)) router.dismissTo(href);
+}
+
 function BottomBar(): JSX.Element {
   const { t } = useTranslation();
+  const pathname = usePathname();
   const insets = useSafeAreaInsets();
-  const tabs = [...mainTabs.map((tab) => ({ name: tab.name, icon: tab.icon, label: tab.label })), moreTab];
+  const tabs = [...mainTabs, moreTab];
   return (
     <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, spacing.xs) }]} accessibilityRole="tablist">
       {tabs.map((tab) => (
-        <TabTrigger key={tab.name} name={tab.name} asChild>
+        <TabTrigger key={tab.name} name={tab.name} asChild resetOnFocus onPress={() => backToRoot(tab.href, pathname)}>
           <BottomBarItem icon={tab.icon} label={t(`nav.${tab.label}`)} />
         </TabTrigger>
       ))}
@@ -162,16 +168,7 @@ const styles = StyleSheet.create({
   hidden: { display: 'none' },
   slot: { flex: 1 },
   sidebar: { width: layout.sidebarWidth, padding: spacing.md, gap: spacing.lg },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.ms, paddingHorizontal: spacing.xs, paddingTop: spacing.sm },
-  brandTile: {
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.md,
-    borderCurve: 'continuous',
-    backgroundColor: colors.onPrimarySubtle,
-  },
+  brand: { paddingHorizontal: spacing.xs, paddingTop: spacing.sm },
   navGroup: { gap: spacing.xs },
   groupLabel: { paddingHorizontal: spacing.ms, paddingBottom: spacing.xs },
   item: {
@@ -195,6 +192,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.onPrimarySubtle,
   },
   userText: { flex: 1 },
+  credit: { marginTop: -spacing.md },
   iconButton: { padding: spacing.sm, borderRadius: radius.md },
   bottomBar: {
     flexDirection: 'row',

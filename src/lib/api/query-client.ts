@@ -6,6 +6,9 @@ export const queryClient: QueryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 30_000,
+      // Another device may change the data: look again on return, and regularly while the app is in front.
+      refetchOnWindowFocus: 'always',
+      refetchInterval: 15_000,
       // Retry network hiccups, never 4xx (validation/auth/not found won't fix themselves).
       retry: (failureCount, error) => failureCount < 2 && !(error instanceof ApiError && error.isClientError),
     },
@@ -27,6 +30,11 @@ export const queryKeys = {
     detail: (id: string) => ['patients', 'detail', id] as const,
     appointments: (id: string) => ['patients', 'detail', id, 'appointments'] as const,
     invoices: (id: string) => ['patients', 'detail', id, 'invoices'] as const,
+  },
+  invoices: {
+    all: ['invoices'] as const,
+    list: (filters: { q: string; status: string; currency: string }) => ['invoices', 'list', filters] as const,
+    detail: (id: string) => ['invoices', 'detail', id] as const,
   },
   services: {
     all: ['services'] as const,

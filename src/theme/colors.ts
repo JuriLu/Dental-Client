@@ -9,6 +9,7 @@ export const colors = {
   primaryDark: '#2A0E8F',
   primaryDeep: '#1C0866',
   accent: '#A3449A', // magenta end of the gradient
+  gold: '#A97C10', // end of the hover glow / gradient; dark enough for white text
   primarySoft: '#EEEAFD', // lavender tint: selected rows, icon tiles, soft buttons
   primarySoftBorder: '#D8CFF8',
 
@@ -39,6 +40,9 @@ export const colors = {
   infoSoft: '#E8F0FE',
   neutral: '#5E5873',
   neutralSoft: '#EFEEF4',
+
+  // Duplicated pro-formas
+  duplicate: '#2E9BE6', // light blue of the DUPLICATED chip
 } as const;
 
 /** Brand gradient (deep indigo → violet → magenta), used for headers, sidebar and primary buttons. */
@@ -54,6 +58,20 @@ export const gradients = {
     locations: [0, 0.7, 1] as const,
     start: { x: 0, y: 0.5 },
     end: { x: 1, y: 0.5 },
+  },
+  /** Hover fill of the activate / deactivate button. */
+  accent: {
+    colors: [colors.primary, colors.gold] as const,
+    locations: [0, 1] as const,
+    start: { x: 0, y: 0.5 },
+    end: { x: 1, y: 0.5 },
+  },
+  /** Behind the duplicates folded under a pro-forma: soft purple to pink. */
+  duplicates: {
+    colors: ['#ECE5FD', '#FBE4F3'] as const,
+    locations: [0, 1] as const,
+    start: { x: 0, y: 0 },
+    end: { x: 1, y: 1 },
   },
   sidebar: {
     colors: [colors.primaryDeep, colors.primaryDark, colors.primary] as const,
