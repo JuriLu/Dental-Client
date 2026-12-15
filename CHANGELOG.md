@@ -3,6 +3,13 @@
 Versions follow [Semantic Versioning](https://semver.org); rules in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) §6.
 Newest first. Types: `feature`, `bugfix`, `hotfix`, `breaking`, `chore`.
 
+## 0.10.0 — 2026-12-15 — DMS-0011-1 — feature
+A visit now links to its pro-forma: once one is made from it, the button reads **Open pro-forma** and goes straight there
+(pro-formas made before this have no link). Patients and pro-formas can be **selected and deleted together**: an
+icon button beside the total turns selecting on (or press and hold a row), picked rows show a tick, and a trash button
+deletes them after a confirmation. Patients that have appointments or pro-formas are kept and reported. Needs server
+0.5.0-alpha.7 (pro-formas store their visit); deploy them together.
+
 ## 0.9.0 — 2026-12-15 — DMS-0011 — feature
 Pro-forma discounts are **per unit** (2 × 4,000 with a 2,000 discount is 4,000, not 6,000) and can be typed as an amount
 or a percentage: filling one locks the other, which shows what it comes to. Services & prices, and "Add from price list",

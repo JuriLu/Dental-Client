@@ -77,6 +77,7 @@ export function NewInvoiceScreen({ patientId, appointmentId, fromInvoiceId }: Ne
         })}
         validityDays={validityDays}
         notice={t('invoices.fromAppointment', { date: fmt.shortDate(a.start) })}
+        appointmentId={a.id}
         onSaved={openSaved}
       />
     );

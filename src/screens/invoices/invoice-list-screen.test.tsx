@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { api } from '@/lib/api';
+import { confirmAsync } from '@/lib/confirm';
 import { invoice } from '@/test/fixtures';
 import { t } from '@/test/i18n';
 import { resetAuth, routerMock } from '@/test/mocks';
@@ -10,6 +11,7 @@ import { renderWithProviders, setWindowWidth } from '@/test/render';
 import { InvoiceListScreen } from './invoice-list-screen';
 
 jest.mock('expo-router', () => jest.requireActual('@/test/router-module'));
+jest.mock('@/lib/confirm', () => ({ confirmAsync: jest.fn() }));
 jest.mock('@/lib/auth/auth-context', () => jest.requireActual('@/test/auth-module'));
 
 const second = invoice({
@@ -22,6 +24,7 @@ const second = invoice({
 });
 
 beforeEach(() => {
+  jest.mocked(confirmAsync).mockResolvedValue(true);
   resetAuth();
 });
 
@@ -85,5 +88,28 @@ describe('InvoiceListScreen', () => {
     await renderWithProviders(<InvoiceListScreen />);
     await fireEvent.press(await screen.findByRole('button', { name: t('common.retry') }));
     expect(await screen.findByText('Ana Berisha')).toBeOnTheScreen();
+  });
+
+  it('selects pro-formas and deletes them together', async () => {
+    setWindowWidth(390);
+    jest.spyOn(api.invoices, 'listPage').mockResolvedValue({ items: [invoice(), second], total: 2 });
+    const remove = jest.spyOn(api.invoices, 'remove').mockResolvedValue(undefined);
+    await renderWithProviders(<InvoiceListScreen />);
+    await screen.findByText('Laura Bianchi');
+    await fireEvent.press(screen.getByRole('button', { name: t('common.select') }));
+    await fireEvent.press(screen.getByRole('checkbox', { name: /^PF-2026-0002/ }));
+    expect(routerMock.push).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: t('common.deleteSelected', { count: 1 }) }));
+    await waitFor(() => expect(remove).toHaveBeenCalledWith('i2'));
+    expect(remove).toHaveBeenCalledTimes(1);
+  });
+
+  it('starts selecting when a pro-forma is pressed and held', async () => {
+    setWindowWidth(390);
+    jest.spyOn(api.invoices, 'listPage').mockResolvedValue({ items: [invoice(), second], total: 2 });
+    await renderWithProviders(<InvoiceListScreen />);
+    await fireEvent(await screen.findByRole('button', { name: /^PF-2026-0002/ }), 'longPress');
+    expect(screen.getByRole('checkbox', { name: /^PF-2026-0002/ })).toBeChecked();
+    expect(screen.getByRole('button', { name: t('common.deleteSelected', { count: 1 }) })).toBeOnTheScreen();
   });
 });

@@ -65,11 +65,13 @@ type InvoiceFormProps = {
   notice?: string;
   /** The original's id, when creating its duplicate. */
   duplicateOf?: string;
+  /** The visit it is made from, remembered so the visit can open it later. */
+  appointmentId?: string;
   onSaved: (invoice: Invoice) => void;
 };
 
 /** Build or edit a pro-forma: patient, currency, dates, lines (from the price list or free), live totals. */
-export function InvoiceForm({ editing, defaultValues, validityDays, notice, duplicateOf, onSaved }: InvoiceFormProps): JSX.Element {
+export function InvoiceForm({ editing, defaultValues, validityDays, notice, duplicateOf, appointmentId, onSaved }: InvoiceFormProps): JSX.Element {
   const { t } = useTranslation();
   const fmt = useFormatters();
   const messages = useValidationMessages();
@@ -129,7 +131,7 @@ export function InvoiceForm({ editing, defaultValues, validityDays, notice, dupl
       try {
         const saved = await save.mutateAsync({
           id: editing?.id,
-          input: duplicateOf ? { ...input, duplicateOf } : input,
+          input: { ...input, ...(duplicateOf ? { duplicateOf } : {}), ...(appointmentId ? { appointmentId } : {}) },
           previousPatientId: editing?.patientId,
         });
         toast.success(editing ? t('invoices.updated') : t('invoices.created', { number: saved.number }));

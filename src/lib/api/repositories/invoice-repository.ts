@@ -8,6 +8,7 @@ export type InvoiceQuery = {
   /** Full-text search over number, patient name, lines, … */
   q?: string;
   patientId?: string;
+  appointmentId?: string;
   status?: InvoiceStatus;
   currency?: Currency;
   /** `yyyy-MM-dd`, inclusive. Used to tell expired from still-valid issued invoices. */

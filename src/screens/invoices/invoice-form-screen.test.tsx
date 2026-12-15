@@ -201,6 +201,15 @@ describe('NewInvoiceScreen', () => {
     expect(screen.getByText(new RegExp(t('invoices.fromAppointment', { date: '11/11/2026' }).slice(0, 20)))).toBeOnTheScreen();
   });
 
+  it("remembers the visit it was made from, so the visit can open the pro-forma", async () => {
+    jest.spyOn(api.appointments, "getWithPatient").mockResolvedValue(appointment({ reasons: [{ serviceId: "s2", label: "Cleaning" }] }));
+    const create = jest.spyOn(api.invoices, "create").mockResolvedValue(invoice({ id: "i3" }));
+    await renderWithProviders(<NewInvoiceScreen appointmentId="a1" />);
+    await screen.findByDisplayValue("Cleaning");
+    await fireEvent.press(screen.getByRole("button", { name: t("common.save") }));
+    await waitFor(() => expect(create).toHaveBeenCalledWith(expect.objectContaining({ appointmentId: "a1" })));
+  });
+
   it('duplicates an invoice with its lines and currency', async () => {
     jest.spyOn(api.invoices, 'get').mockResolvedValue(invoice({ currency: 'EUR' }));
     await renderWithProviders(<NewInvoiceScreen fromInvoiceId="i1" />);

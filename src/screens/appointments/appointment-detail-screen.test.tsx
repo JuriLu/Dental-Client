@@ -4,7 +4,7 @@ import { Linking } from 'react-native';
 
 import { api, NetworkError, NotFoundError } from '@/lib/api';
 import { confirmAsync } from '@/lib/confirm';
-import { appointment, plainAppointment } from '@/test/fixtures';
+import { appointment, invoice, plainAppointment } from '@/test/fixtures';
 import { t } from '@/test/i18n';
 import { resetAuth, routerMock } from '@/test/mocks';
 import { renderWithProviders } from '@/test/render';
@@ -19,6 +19,7 @@ const confirm = jest.mocked(confirmAsync);
 
 beforeEach(() => {
   resetAuth();
+  jest.spyOn(api.invoices, 'list').mockResolvedValue([]);
   confirm.mockResolvedValue(true);
 });
 
@@ -41,10 +42,32 @@ describe('AppointmentDetailScreen', () => {
     expect(screen.queryByRole('button', { name: t('patients.newProforma') })).toBeNull();
   });
 
-  it('starts a pro-forma from a completed visit', async () => {
+  it('starts a pro-forma from a completed visit that has none', async () => {
     await open({ status: 'completed' });
-    await fireEvent.press(screen.getByRole('button', { name: t('patients.newProforma') }));
+    await fireEvent.press(await screen.findByRole('button', { name: t('patients.newProforma') }));
     expect(routerMock.push).toHaveBeenCalledWith({ pathname: '/invoices/new', params: { appointmentId: 'a1' } }, { withAnchor: true });
+    expect(screen.queryByRole('button', { name: t('invoices.openProforma') })).toBeNull();
+  });
+
+  it('opens the pro-forma already made from the visit instead', async () => {
+    const list = jest.spyOn(api.invoices, 'list').mockResolvedValue([invoice({ id: 'i7', appointmentId: 'a1' })]);
+    await open({ status: 'completed' });
+    await fireEvent.press(await screen.findByRole('button', { name: t('invoices.openProforma') }));
+    expect(list).toHaveBeenCalledWith({ appointmentId: 'a1', _limit: 1 }, expect.anything());
+    expect(routerMock.push).toHaveBeenCalledWith({ pathname: '/invoices/[id]', params: { id: 'i7' } }, { withAnchor: true });
+    expect(screen.queryByRole('button', { name: t('patients.newProforma') })).toBeNull();
+  });
+
+  it('ignores a pro-forma that belongs to another visit', async () => {
+    jest.spyOn(api.invoices, 'list').mockResolvedValue([invoice({ id: 'i8', appointmentId: 'other' })]);
+    await open({ status: 'completed' });
+    expect(await screen.findByRole('button', { name: t('patients.newProforma') })).toBeOnTheScreen();
+  });
+
+  it('does not offer "New pro-forma" before it is known whether there is one', async () => {
+    jest.spyOn(api.invoices, 'list').mockReturnValue(new Promise(() => undefined));
+    await open({ status: 'completed' });
+    expect(screen.queryByRole('button', { name: t('patients.newProforma') })).toBeNull();
   });
 
   it('changes the status in one tap and confirms it', async () => {

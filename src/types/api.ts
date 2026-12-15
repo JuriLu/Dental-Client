@@ -216,6 +216,8 @@ export type Invoice = Timestamps & {
   showDueDate: boolean;
   /** The original's id when this is its unsigned duplicate. */
   duplicateOf?: string | null;
+  /** The visit it was made from (set when created from one); absent on older pro-formas. */
+  appointmentId?: string | null;
   items: InvoiceItem[];
   subtotal: number;
   discountTotal: number;
@@ -232,4 +234,6 @@ export type InvoiceInput = Pick<Invoice, 'patientId' | 'currency' | 'issueDate' 
   items: InvoiceItemInput[];
   /** Only when creating a duplicate; the server keeps it afterwards. */
   duplicateOf?: string;
+  /** Only when creating from a visit; the server keeps it afterwards. */
+  appointmentId?: string;
 };

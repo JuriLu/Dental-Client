@@ -2,7 +2,7 @@ import { useState, type JSX } from 'react';
 import { Pressable, StyleSheet, View, type PressableStateCallbackType } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { AppText, Badge, Icon } from '@/components';
+import { AppText, Badge, Icon, SelectMark } from '@/components';
 import { hoverEffect, hoverTransition, isHovered } from '@/components/interaction';
 import { dayKey } from '@/lib/appointments/schedule';
 import { useFormatters } from '@/lib/i18n/use-formatters';
@@ -28,7 +28,11 @@ type InvoiceRowProps = {
   wide: boolean;
   /** Leave out the patient (the list is already one patient's). */
   hidePatient?: boolean;
+  /** Given while selecting: the row shows a tick box and is a checkbox. */
+  selection?: { selected: boolean };
   onPress: () => void;
+  /** Press and hold: starts selecting with this row picked. */
+  onLongPress?: () => void;
   /** A shorter, see-through row: a duplicate listed under its original. */
   compact?: boolean;
   /** The button that shows or hides this pro-forma's duplicates, in place of the arrow. */
@@ -42,6 +46,8 @@ export function InvoiceRow({
   wide,
   hidePatient = false,
   onPress,
+  onLongPress,
+  selection,
   compact = false,
   expander,
 }: InvoiceRowProps): JSX.Element {
@@ -61,9 +67,11 @@ export function InvoiceRow({
 
   const main = (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={selection ? 'checkbox' : 'button'}
+      accessibilityState={selection ? { checked: selection.selected } : undefined}
       accessibilityLabel={[invoice.number, hidePatient ? null : name, date, total].filter(Boolean).join(', ')}
       onPress={onPress}
+      onLongPress={onLongPress}
       onHoverIn={() => setOverRow(true)}
       onHoverOut={() => setOverRow(false)}
       style={(state) => [
@@ -71,9 +79,12 @@ export function InvoiceRow({
         !wide && !expander && styles.card,
         compact && styles.compact,
         // A duplicate sits on a see-through strip: lifting it would slide it over the row above, so it is washed instead.
+        selection?.selected && styles.picked,
         compact ? (state.pressed || isHovered(state)) && styles.washed : expander ? styles.bare : [hoverTransition, hoverEffect(state)],
       ]}>
-      {compact ? (
+      {selection ? (
+        <SelectMark selected={selection.selected} size={compact ? 28 : 36} />
+      ) : compact ? (
         // Keeps the table columns aligned; a phone card has none to align.
         wide ? <View style={styles.iconSpace} /> : null
       ) : (
@@ -210,6 +221,7 @@ const styles = StyleSheet.create({
   iconSpace: { width: 36 },
   chevronSpace: { width: EXPAND_SIZE, alignItems: 'center' },
   compact: { minHeight: layout.hitTarget, paddingVertical: spacing.xs, backgroundColor: 'transparent', borderWidth: 0 },
+  picked: { backgroundColor: colors.primarySoft },
   washed: { backgroundColor: colors.highlight },
   bare: { backgroundColor: 'transparent' },
   expandable: { backgroundColor: colors.surface },

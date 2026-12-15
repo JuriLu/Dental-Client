@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { AppText, Avatar, Button, Card, ChipList, EmptyState, InfoBanner, Screen, SectionCard } from '@/components';
 import { useAppointment, useDeleteAppointment, useSetAppointmentStatus } from '@/hooks/use-appointments';
+import { useAppointmentInvoice } from '@/hooks/use-invoices';
 import { useServiceNames } from '@/hooks/use-service-names';
 import { errorMessageKey, NotFoundError } from '@/lib/api';
 import { confirmAsync } from '@/lib/confirm';
@@ -62,6 +63,8 @@ function AppointmentDetail({ appointment: a }: AppointmentDetailProps): JSX.Elem
   const setStatus = useSetAppointmentStatus();
   const remove = useDeleteAppointment();
   const names = useServiceNames();
+  const proforma = useAppointmentInvoice(a.id);
+  const proformaId = proforma.data?.id;
   const name = fullName(a.patient);
   const minutes = Math.round((Date.parse(a.end) - Date.parse(a.start)) / 60_000);
 
@@ -129,7 +132,16 @@ function AppointmentDetail({ appointment: a }: AppointmentDetailProps): JSX.Elem
             variant="outline"
             onPress={() => router.push({ pathname: '/patients/[id]', params: { id: a.patientId } }, { withAnchor: true })}
           />
-          {a.status === 'completed' ? (
+          {proformaId ? (
+            <Button
+              title={t('invoices.openProforma')}
+              icon="receipt_long"
+              size="sm"
+              glow
+              onPress={() => router.push({ pathname: '/invoices/[id]', params: { id: proformaId } }, { withAnchor: true })}
+            />
+          ) : a.status === 'completed' && !proforma.isPending ? (
+            // Not before we know there is none: it would flash up and then turn into "Open".
             <Button
               title={t('patients.newProforma')}
               icon="receipt_long"
