@@ -3,6 +3,12 @@
 Versions follow [Semantic Versioning](https://semver.org); rules in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) §6.
 Newest first. Types: `feature`, `bugfix`, `hotfix`, `breaking`, `chore`.
 
+## 1.0.3 — 2026-12-15 — DMS-0015 — bugfix
+The app icon, splash screen, Android themed icon and web/home-screen icons are now the clinic's dental-tools logo (they
+were still the Expo template icon). On phones the "New patient" and "New pro-forma" buttons are icon-only so they sit
+on the same row as the filter instead of wrapping below it. A new APK is needed to see the icons; the buttons arrive
+as an over-the-air update.
+
 ## 1.0.2 — 2026-12-15 — DMS-0014 — chore
 Android builds can now receive over-the-air updates (`expo-updates`): JavaScript and asset changes reach an installed
 app without a new APK. `preview` and `production` builds listen to the channel of the same name. Runtime version `1`
