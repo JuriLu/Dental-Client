@@ -36,6 +36,7 @@ export const it: Translation = {
     errorTitle: 'Qualcosa è andato storto',
     errorGeneric: 'Si è verificato un errore imprevisto. Riprova.',
     networkError: "Impossibile contattare il server. Controlla la connessione e l'indirizzo dell'API.",
+    serverStarting: "Avvio del server… la prima richiesta può richiedere fino a un minuto.",
     comingSoonTitle: 'In arrivo',
     comingSoon: 'Questa sezione viene realizzata nella fase {{phase}} del piano.',
     saveChanges: 'Salva modifiche',

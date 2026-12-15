@@ -135,6 +135,7 @@ export function ClinicForm({ clinic }: ClinicFormProps): JSX.Element {
               changeLabel={t('clinic.changeLogo')}
               errorLabel={t('clinic.logoFailed')}
               icon="dentistry"
+              format="png"
             />
           )}
         />
@@ -172,6 +173,7 @@ export function ClinicForm({ clinic }: ClinicFormProps): JSX.Element {
               icon="signature"
               aspect={null}
               maxSize={600}
+              format="png"
             />
             </Field>
           )}

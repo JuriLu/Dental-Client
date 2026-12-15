@@ -3,6 +3,12 @@
 Versions follow [Semantic Versioning](https://semver.org); rules in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) §6.
 Newest first. Types: `feature`, `bugfix`, `hotfix`, `breaking`, `chore`.
 
+## 1.0.0 — 2026-12-15 — DMS-0012 — feature
+First release version. The app uses the hosted API (`https://manadent-api.onrender.com/api`) in preview and production
+builds. While the free server wakes up (about a minute) a "Starting the server…" notice shows, and requests wait up to
+75 s. Outside development the API address must be HTTPS and Android cleartext traffic is off in preview/production
+builds. Patient photos are saved as JPEG (logo and signature stay PNG). Expo SDK 58 patch updates (expo 58.1.3).
+
 ## 0.10.0 — 2026-12-15 — DMS-0011-1 — feature
 A visit now links to its pro-forma: once one is made from it, the button reads **Open pro-forma** and goes straight there
 (pro-formas made before this have no link). Patients and pro-formas can be **selected and deleted together**: an
