@@ -14,13 +14,16 @@
       "channel": "preview",
       "android": { "buildType": "apk" },
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://192.168.1.100:3002/api"
+        "EXPO_PUBLIC_API_URL": "https://manadent-api.onrender.com/api"
       }
     },
     "production": {
       "autoIncrement": true,
       "channel": "production",
-      "android": { "buildType": "apk" }
+      "android": { "buildType": "apk" },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://manadent-api.onrender.com/api"
+      }
     }
   },
   "submit": {}

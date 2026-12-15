@@ -2,7 +2,7 @@
   "expo": {
     "name": "Saranda Dental Center",
     "slug": "manadent",
-    "version": "0.10.0",
+    "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "manadent",
@@ -49,14 +49,6 @@
             "cropToolbarIconColor": "#FFFFFF",
             "cropToolbarActionTextColor": "#FFFFFF",
             "cropBackButtonIconColor": "#FFFFFF"
-          }
-        }
-      ],
-      [
-        "expo-build-properties",
-        {
-          "android": {
-            "usesCleartextTraffic": true
           }
         }
       ],

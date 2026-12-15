@@ -1,0 +1,11 @@
+{
+  // Cloudflare deploy settings (read by `npx wrangler deploy`). The project name must match the one in the dashboard.
+  "name": "sdc-management",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    // Output of `npx expo export --platform web`.
+    "directory": "./dist",
+    // The app is a single-page app: unknown paths (e.g. a refreshed /patients/12) must serve index.html.
+    "not_found_handling": "single-page-application"
+  }
+}
