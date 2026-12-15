@@ -41,6 +41,9 @@ export const colors = {
   neutral: '#5E5873',
   neutralSoft: '#EFEEF4',
 
+  // Light wash over a coloured background, for a row under the pointer
+  highlight: 'rgba(255, 255, 255, 0.55)',
+
   // Duplicated pro-formas
   duplicate: '#2E9BE6', // light blue of the DUPLICATED chip
 } as const;

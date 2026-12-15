@@ -3,6 +3,14 @@
 Versions follow [Semantic Versioning](https://semver.org); rules in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) §6.
 Newest first. Types: `feature`, `bugfix`, `hotfix`, `breaking`, `chore`.
 
+## 0.9.0 — 2026-12-15 — DMS-0011 — feature
+Pro-forma discounts are **per unit** (2 × 4,000 with a 2,000 discount is 4,000, not 6,000) and can be typed as an amount
+or a percentage: filling one locks the other, which shows what it comes to. Services & prices, and "Add from price list",
+are card grids. "New pro-forma" shows on a visit only once it is Completed (glowing), and on the patient page without the
+glow. Smaller duplicate rows without the white line on hover; no stray dots in the baby-teeth help bubble. The app now
+talks to the API on port 3002. Needs server 0.5.0-alpha.6: a discount is read per unit by both, so deploy them together;
+pro-formas saved before keep their totals.
+
 ## 0.8.0 — 2026-12-14 — no ticket (feature/Rebranding_and_new_favicon) — feature
 The app is now called **Saranda Dental Center** (login screen, browser tab, web and Android app name, all three
 languages), and the browser tab icon is the clinic's logo. Internal identifiers keep `manadent`.

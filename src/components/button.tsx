@@ -47,6 +47,8 @@ export type ButtonProps = {
   disabled?: boolean;
   /** Stays highlighted because its choice is the current one. */
   selected?: boolean;
+  /** Glows all the time, not only on hover: for the next step to take. */
+  glow?: boolean;
   /** Stretch to the container width. */
   block?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -62,6 +64,7 @@ export function Button({
   loading = false,
   disabled = false,
   selected,
+  glow = false,
   block = false,
   style,
   accessibilityHint,
@@ -85,6 +88,7 @@ export function Button({
         s.container,
         block && styles.block,
         selected && styles.selected,
+        glow && !inactive && styles.glow,
         !inactive && hoverEffect(state, variant === 'danger' ? 'danger' : 'brand'),
         !inactive && variant === 'danger' && (state.pressed || isHovered(state)) && styles.dangerHot,
         disabled && styles.disabled,
@@ -136,6 +140,7 @@ const styles = StyleSheet.create({
   block: { alignSelf: 'stretch' },
   content: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   selected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  glow: { boxShadow: shadows.glowStrong },
   dangerHot: { backgroundColor: colors.danger },
   gradient: { borderRadius: radius.md },
   disabled: { opacity: 0.45 },

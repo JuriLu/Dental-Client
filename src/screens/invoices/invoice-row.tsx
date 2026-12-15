@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View, type PressableStateCallbackType } from 're
 import { useTranslation } from 'react-i18next';
 
 import { AppText, Badge, Icon } from '@/components';
-import { hoverEffect, hoverTransition } from '@/components/interaction';
+import { hoverEffect, hoverTransition, isHovered } from '@/components/interaction';
 import { dayKey } from '@/lib/appointments/schedule';
 import { useFormatters } from '@/lib/i18n/use-formatters';
 import { invoiceStatusTone, shownStatus } from '@/lib/invoices/invoice-status';
@@ -54,6 +54,9 @@ export function InvoiceRow({
   const date = fmt.shortDate(`${invoice.issueDate}T00:00:00`);
   const total = fmt.money(invoice.total, invoice.currency);
 
+  // A duplicate's row is a smaller copy of the original's.
+  const body = compact ? 'caption' : 'body';
+  const strong = compact ? 'label' : 'bodyStrong';
   const duplicated = invoice.duplicateOf ? <DuplicatedChip /> : null;
 
   const main = (
@@ -67,7 +70,8 @@ export function InvoiceRow({
         styles.row,
         !wide && !expander && styles.card,
         compact && styles.compact,
-        expander ? styles.bare : [hoverTransition, hoverEffect(state)],
+        // A duplicate sits on a see-through strip: lifting it would slide it over the row above, so it is washed instead.
+        compact ? (state.pressed || isHovered(state)) && styles.washed : expander ? styles.bare : [hoverTransition, hoverEffect(state)],
       ]}>
       {compact ? (
         // Keeps the table columns aligned; a phone card has none to align.
@@ -80,20 +84,20 @@ export function InvoiceRow({
       {wide ? (
         <>
           <View style={styles.number}>
-            <AppText variant="bodyStrong" numberOfLines={1}>
+            <AppText variant={strong} numberOfLines={1}>
               {invoice.number}
             </AppText>
             {duplicated}
           </View>
           {hidePatient ? null : (
-            <AppText numberOfLines={1} style={styles.patient}>
+            <AppText variant={body} numberOfLines={1} style={styles.patient}>
               {name}
             </AppText>
           )}
-          <AppText tone="secondary" style={styles.date}>
+          <AppText variant={body} tone="secondary" style={styles.date}>
             {date}
           </AppText>
-          <AppText variant="bodyStrong" align="right" style={styles.total}>
+          <AppText variant={strong} align="right" style={styles.total}>
             {total}
           </AppText>
           <View style={styles.status}>
@@ -107,7 +111,7 @@ export function InvoiceRow({
         <>
           <View style={styles.main}>
             {/* A duplicate has its original's patient, so its short row leads with the number. */}
-            <AppText variant="bodyStrong" numberOfLines={1}>
+            <AppText variant={strong} numberOfLines={1}>
               {hidePatient || compact ? invoice.number : name}
             </AppText>
             {compact ? null : (
@@ -118,7 +122,7 @@ export function InvoiceRow({
             {duplicated}
           </View>
           <View style={styles.end}>
-            <AppText variant="bodyStrong">{total}</AppText>
+            <AppText variant={strong}>{total}</AppText>
             <InvoiceStatusBadge invoice={invoice} />
           </View>
           {expander ? <View style={styles.chevronSpace} /> : null}
@@ -206,6 +210,7 @@ const styles = StyleSheet.create({
   iconSpace: { width: 36 },
   chevronSpace: { width: EXPAND_SIZE, alignItems: 'center' },
   compact: { minHeight: layout.hitTarget, paddingVertical: spacing.xs, backgroundColor: 'transparent', borderWidth: 0 },
+  washed: { backgroundColor: colors.highlight },
   bare: { backgroundColor: 'transparent' },
   expandable: { backgroundColor: colors.surface },
   expand: {

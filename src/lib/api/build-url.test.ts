@@ -4,7 +4,7 @@ import { buildUrl } from './build-url';
 
 describe('buildUrl', () => {
   it('joins base and path', () => {
-    expect(buildUrl('http://localhost:3001/api', '/services')).toBe('http://localhost:3001/api/services');
+    expect(buildUrl('http://localhost:3002/api', '/services')).toBe('http://localhost:3002/api/services');
   });
 
   it('ignores trailing slashes on the base URL', () => {

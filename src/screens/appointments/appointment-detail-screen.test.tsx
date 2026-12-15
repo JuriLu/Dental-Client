@@ -22,8 +22,8 @@ beforeEach(() => {
   confirm.mockResolvedValue(true);
 });
 
-async function open(): Promise<void> {
-  jest.spyOn(api.appointments, 'getWithPatient').mockResolvedValue(appointment({ status: 'scheduled' }));
+async function open(overrides: Parameters<typeof appointment>[0] = {}): Promise<void> {
+  jest.spyOn(api.appointments, 'getWithPatient').mockResolvedValue(appointment({ status: 'scheduled', ...overrides }));
   await renderWithProviders(<AppointmentDetailScreen id="a1" />);
   await screen.findByText('Ana Berisha');
 }
@@ -36,8 +36,13 @@ describe('AppointmentDetailScreen', () => {
     expect(screen.getByRole('radio', { name: t('status.scheduled') })).toBeChecked();
   });
 
-  it('starts a pro-forma from the visit', async () => {
+  it('offers a pro-forma only once the visit is completed', async () => {
     await open();
+    expect(screen.queryByRole('button', { name: t('patients.newProforma') })).toBeNull();
+  });
+
+  it('starts a pro-forma from a completed visit', async () => {
+    await open({ status: 'completed' });
     await fireEvent.press(screen.getByRole('button', { name: t('patients.newProforma') }));
     expect(routerMock.push).toHaveBeenCalledWith({ pathname: '/invoices/new', params: { appointmentId: 'a1' } }, { withAnchor: true });
   });

@@ -31,12 +31,15 @@ export type InvoiceLineValues = {
   tooth: string;
   qty: string;
   unitPrice: string;
+  /** Off one unit, in the invoice currency. Ignored while `discountPercent` is filled in. */
   discount: string;
+  /** Off one unit, as a percentage. Not sent: the amount it comes to is. */
+  discountPercent: string;
   /** What the line cost in a currency it was switched away from, so switching back restores it. */
   priced?: Partial<Record<Currency, LinePrice>>;
 };
 
-export type LinePrice = { unitPrice: string; discount: string };
+export type LinePrice = Pick<InvoiceLineValues, 'unitPrice' | 'discount' | 'discountPercent'>;
 
 export type InvoiceFormValues = {
   patient: PatientSummary | null;
@@ -54,6 +57,7 @@ export type InvoiceFormValues = {
 };
 
 const QTY_DECIMALS = 2;
+const PERCENT_DECIMALS = 2;
 const TOOTH_MAX = 250; // room for every tooth
 
 let nextKey = 0;
@@ -64,7 +68,7 @@ function lineKey(): string {
 
 /** An empty free-text line (quantity 1). */
 export function freeLine(): InvoiceLineValues {
-  return { key: lineKey(), serviceId: null, description: '', tooth: '', qty: '1', unitPrice: '', discount: '0' };
+  return { key: lineKey(), serviceId: null, description: '', tooth: '', qty: '1', unitPrice: '', discount: '0', discountPercent: '' };
 }
 
 /** A line for `service`, named in `language` and priced in `currency`. */
@@ -92,8 +96,9 @@ export function repriceLines(
   const byId = new Map(services.map((s) => [s.id, s]));
   return lines.map((line) => {
     const service = line.serviceId ? byId.get(line.serviceId) : undefined;
-    const price = line.priced?.[to] ?? { unitPrice: service ? numberToText(service.prices[to]) : '', discount: '0' };
-    return { ...line, ...price, priced: { ...line.priced, [from]: { unitPrice: line.unitPrice, discount: line.discount } } };
+    const price = line.priced?.[to] ?? { unitPrice: service ? numberToText(service.prices[to]) : '', discount: '0', discountPercent: '' };
+    const { unitPrice, discount, discountPercent } = line;
+    return { ...line, ...price, priced: { ...line.priced, [from]: { unitPrice, discount, discountPercent } } };
   });
 }
 
@@ -120,12 +125,40 @@ export function linesFromReasons(
   });
 }
 
+/** The discount field the owner filled in; the other one only shows what it comes to. `null` while there is no discount. */
+export type DiscountSource = 'amount' | 'percent' | null;
+
+type DiscountFields = Pick<InvoiceLineValues, 'discount' | 'discountPercent'>;
+
+/** Text that is not a number counts as filled in, so its field stays open for correcting. */
+export function discountSource({ discount, discountPercent }: DiscountFields): DiscountSource {
+  const filledIn = (text: string): boolean => text.trim() !== '' && parseDecimal(text, PERCENT_DECIMALS) !== 0;
+  if (filledIn(discountPercent)) return 'percent';
+  return filledIn(discount) ? 'amount' : null;
+}
+
+/** What one unit is discounted by, in the currency; anything not (yet) a valid number counts as 0. */
+export function unitDiscount(line: LinePrice, currency: Currency): number {
+  const decimals = PRICE_DECIMALS[currency];
+  if (discountSource(line) !== 'percent') return parseDecimal(line.discount || '0', decimals) ?? 0;
+  const percent = parseDecimal(line.discountPercent, PERCENT_DECIMALS) ?? 0;
+  const price = parseDecimal(line.unitPrice, decimals) ?? 0;
+  const scale = 10 ** decimals;
+  return Math.round((price * percent * scale) / 100) / scale;
+}
+
+/** The line's discount as a whole percentage of its unit price. */
+export function wholePercent(line: LinePrice, currency: Currency): number {
+  const price = parseDecimal(line.unitPrice, PRICE_DECIMALS[currency]) ?? 0;
+  return price > 0 ? Math.round((unitDiscount(line, currency) / price) * 100) : 0;
+}
+
 /** A line's numbers, with anything not (yet) a valid number counted as 0. For the live totals. */
-export function lineAmounts(line: Pick<InvoiceLineValues, 'qty' | 'unitPrice' | 'discount'>, currency: Currency): LineAmounts {
+export function lineAmounts(line: LinePrice & Pick<InvoiceLineValues, 'qty'>, currency: Currency): LineAmounts {
   return {
     qty: parseDecimal(line.qty, QTY_DECIMALS) ?? 0,
     unitPrice: parseDecimal(line.unitPrice, PRICE_DECIMALS[currency]) ?? 0,
-    discount: parseDecimal(line.discount || '0', PRICE_DECIMALS[currency]) ?? 0,
+    discount: unitDiscount(line, currency),
   };
 }
 
@@ -155,6 +188,7 @@ function savedLines(invoice: Invoice): InvoiceLineValues[] {
     qty: numberToText(item.qty),
     unitPrice: numberToText(item.unitPrice),
     discount: numberToText(item.discount),
+    discountPercent: '',
   }));
 }
 
@@ -226,6 +260,7 @@ export function createInvoiceSchema(m: ValidationMessages, dateFormat: string): 
     qty: text,
     unitPrice: text,
     discount: text,
+    discountPercent: text,
     priced: z.custom<InvoiceLineValues['priced']>().optional(),
   });
   return z
@@ -266,9 +301,15 @@ export function createInvoiceSchema(m: ValidationMessages, dateFormat: string): 
         const price = parseDecimal(l.unitPrice, decimals);
         if (!l.unitPrice) issue(['lines', i, 'unitPrice'], m.required);
         else if (price === null) issue(['lines', i, 'unitPrice'], decimals === 0 ? m.wholeNumber : m.number);
+        if (discountSource(l) === 'percent') {
+          const percent = parseDecimal(l.discountPercent, PERCENT_DECIMALS);
+          if (percent === null) issue(['lines', i, 'discountPercent'], m.number);
+          else if (percent > 100) issue(['lines', i, 'discountPercent'], m.discountTooHigh);
+          return;
+        }
         const discount = parseDecimal(l.discount || '0', decimals);
         if (discount === null) issue(['lines', i, 'discount'], decimals === 0 ? m.wholeNumber : m.number);
-        else if (qty !== null && price !== null && discount > qty * price) issue(['lines', i, 'discount'], m.discountTooHigh);
+        else if (price !== null && discount > price) issue(['lines', i, 'discount'], m.discountTooHigh);
       });
     })
     .transform((v): InvoiceInput => {

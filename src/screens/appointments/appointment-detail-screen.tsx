@@ -129,6 +129,15 @@ function AppointmentDetail({ appointment: a }: AppointmentDetailProps): JSX.Elem
             variant="outline"
             onPress={() => router.push({ pathname: '/patients/[id]', params: { id: a.patientId } }, { withAnchor: true })}
           />
+          {a.status === 'completed' ? (
+            <Button
+              title={t('patients.newProforma')}
+              icon="receipt_long"
+              size="sm"
+              glow
+              onPress={() => router.push({ pathname: '/invoices/new', params: { appointmentId: a.id } }, { withAnchor: true })}
+            />
+          ) : null}
         </View>
       </Card>
 
@@ -155,12 +164,6 @@ function AppointmentDetail({ appointment: a }: AppointmentDetailProps): JSX.Elem
 
       <View style={styles.footer}>
         <Button
-          title={t('patients.newProforma')}
-          icon="receipt_long"
-          variant="secondary"
-          onPress={() => router.push({ pathname: '/invoices/new', params: { appointmentId: a.id } }, { withAnchor: true })}
-        />
-        <Button
           title={t('common.edit')}
           icon="edit"
           variant="outline"
@@ -176,6 +179,6 @@ const styles = StyleSheet.create({
   header: { gap: spacing.md },
   patient: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   patientText: { flex: 1, gap: spacing.xxs },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
   footer: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

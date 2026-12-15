@@ -5,6 +5,7 @@ import { invoice, messages, patientSummary, service } from '@/test/fixtures';
 import {
   addDaysToApiDate,
   createInvoiceSchema,
+  discountSource,
   duplicateFormValues,
   formTotals,
   freeLine,
@@ -14,6 +15,8 @@ import {
   renameLines,
   repriceLines,
   serviceLine,
+  unitDiscount,
+  wholePercent,
   type InvoiceFormValues,
   type InvoiceLineValues,
 } from './invoice-form';
@@ -103,7 +106,19 @@ describe('invoice lines', () => {
 
   it('totals the lines live, counting what is not a number yet as 0', () => {
     const lines = [line({ qty: '2', unitPrice: '12,50', discount: '5' }), line({ unitPrice: 'abc' })];
-    expect(formTotals(lines, 'EUR')).toEqual({ subtotal: 25, discountTotal: 5, total: 20 });
+    expect(formTotals(lines, 'EUR')).toEqual({ subtotal: 25, discountTotal: 10, total: 15 });
+  });
+
+  it('works out the discount field the owner did not fill in', () => {
+    const none = line({ unitPrice: '4000' });
+    expect(discountSource(none)).toBeNull();
+    const amount = line({ unitPrice: '4000', discount: '1333' });
+    expect([discountSource(amount), wholePercent(amount, 'ALL')]).toEqual(['amount', 33]);
+    const percent = line({ unitPrice: '1533', discountPercent: '15' });
+    expect([discountSource(percent), unitDiscount(percent, 'ALL')]).toEqual(['percent', 230]);
+    expect(unitDiscount(line({ unitPrice: '12,50', discountPercent: '12,5' }), 'EUR')).toBe(1.56);
+    expect(discountSource(line({ discountPercent: 'x' }))).toBe('percent');
+    expect(wholePercent(line({ unitPrice: '', discount: '5' }), 'ALL')).toBe(0);
   });
 });
 
@@ -170,6 +185,12 @@ describe('createInvoiceSchema', () => {
     });
   });
 
+  it('sends a percentage as the amount it comes to', () => {
+    const item = schema.parse(values({ currency: 'ALL', lines: [line({ qty: '2', unitPrice: '4000', discountPercent: '50' })] })).items[0];
+    expect(item).toEqual(expect.objectContaining({ qty: 2, unitPrice: 4000, discount: 2000 }));
+    expect(item).not.toHaveProperty('discountPercent');
+  });
+
   it('treats an empty discount as none', () => {
     expect(schema.parse(values({ lines: [line({ discount: '' })] })).items[0]?.discount).toBe(0);
   });
@@ -197,11 +218,15 @@ describe('createInvoiceSchema', () => {
     expect(errorsOf(values({ lines: [line({ qty: 'two' })] }))).toEqual({ 'lines.0.qty': 'number' });
   });
 
-  it('refuses a discount larger than the line', () => {
-    expect(errorsOf(values({ lines: [line({ qty: '2', unitPrice: '100', discount: '201' })] }))).toEqual({
+  it('refuses a discount larger than the unit price', () => {
+    expect(errorsOf(values({ lines: [line({ qty: '2', unitPrice: '100', discount: '101' })] }))).toEqual({
       'lines.0.discount': 'discountTooHigh',
     });
-    expect(errorsOf(values({ lines: [line({ qty: '2', unitPrice: '100', discount: '200' })] }))).toEqual({});
+    expect(errorsOf(values({ lines: [line({ qty: '2', unitPrice: '100', discount: '100' })] }))).toEqual({});
+    expect(errorsOf(values({ lines: [line({ unitPrice: '100', discountPercent: '101' })] }))).toEqual({
+      'lines.0.discountPercent': 'discountTooHigh',
+    });
+    expect(errorsOf(values({ lines: [line({ unitPrice: '100', discountPercent: 'x' })] }))).toHaveProperty(['lines.0.discountPercent']);
   });
 
   it('checks the dates, in the user’s format, valid-until not before the issue date', () => {

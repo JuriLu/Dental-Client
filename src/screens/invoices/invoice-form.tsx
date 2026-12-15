@@ -17,6 +17,7 @@ import {
   Screen,
   SectionCard,
   SegmentedControl,
+  TextField,
   type SaveBarStatus,
 } from '@/components';
 import { useSaveInvoice } from '@/hooks/use-invoices';
@@ -28,18 +29,22 @@ import { useFormatters } from '@/lib/i18n/use-formatters';
 import {
   addDaysToApiDate,
   createInvoiceSchema,
+  discountSource,
   formTotals,
   freeLine,
   lineAmounts,
   renameLines,
   repriceLines,
   serviceLine,
+  unitDiscount,
+  wholePercent,
   type InvoiceFormValues,
 } from '@/lib/invoices/invoice-form';
 import { lineTotal } from '@/lib/invoices/invoice-totals';
 import { SETTABLE_INVOICE_STATUSES } from '@/lib/invoices/invoice-status';
 import { parseTeeth } from '@/lib/teeth/tooth';
 import { toast } from '@/lib/toast/toast-center';
+import { numberToText } from '@/lib/validation/fields';
 import { useValidationMessages } from '@/lib/validation/use-validation-messages';
 import { colors, layout, radius, spacing } from '@/theme';
 import { CURRENCIES, type Currency, type Invoice, type InvoiceInput, type Language } from '@/types/api';
@@ -339,6 +344,7 @@ function LineEditor({ control, index, currency, onRemove, onTeethChange }: LineE
   const line = useWatch({ control, name: `lines.${index}` });
   const number = index + 1;
   const amount = line ? lineTotal(lineAmounts(line, currency)) : 0;
+  const source = line ? discountSource(line) : null;
   const decimal = currency === 'EUR' ? 'decimal-pad' : 'number-pad';
 
   return (
@@ -373,21 +379,74 @@ function LineEditor({ control, index, currency, onRemove, onTeethChange }: LineE
           required
           keyboardType={decimal}
         />
-        <FormTextField
-          control={control}
-          name={`lines.${index}.discount`}
-          label={`${t('invoices.discount')} (${currency})`}
-          hint={t('invoices.discountHint')}
-          keyboardType={decimal}
-        />
+        {/* The amount and the percentage share the width of one field. */}
+        <View style={styles.discount}>
+          <View style={styles.discountFields}>
+            <View style={styles.flex}>
+              <DiscountField
+                control={control}
+                name={`lines.${index}.discount`}
+                label={`${t('invoices.discountField')} (${currency})`}
+                keyboardType={decimal}
+                derived={source === 'percent' ? unitDiscount(line, currency) : null}
+              />
+            </View>
+            <View style={styles.flex}>
+              <DiscountField
+                control={control}
+                name={`lines.${index}.discountPercent`}
+                label={`${t('invoices.discountField')} (%)`}
+                keyboardType="decimal-pad"
+                derived={source === 'amount' ? wholePercent(line, currency) : null}
+              />
+            </View>
+          </View>
+          <AppText variant="caption" tone="muted">
+            {t('invoices.discountHint')}
+          </AppText>
+        </View>
       </FormRow>
     </View>
+  );
+}
+
+type DiscountFieldProps = {
+  control: Control<InvoiceFormValues, unknown, InvoiceInput>;
+  name: `lines.${number}.discount` | `lines.${number}.discountPercent`;
+  label: string;
+  keyboardType: 'decimal-pad' | 'number-pad';
+  /** What the other discount field comes to; this one then only shows it. */
+  derived: number | null;
+};
+
+/** One of the two ways to enter a discount. Filling in one turns the other off; emptying it turns it back on. */
+function DiscountField({ control, name, derived, ...props }: DiscountFieldProps): JSX.Element {
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field, fieldState }) => (
+        <TextField
+          {...props}
+          ref={field.ref}
+          value={derived === null ? field.value : numberToText(derived)}
+          onChangeText={field.onChange}
+          onBlur={field.onBlur}
+          editable={derived === null}
+          accessibilityState={{ disabled: derived !== null }}
+          placeholder="0"
+          error={derived === null ? fieldState.error?.message : undefined}
+        />
+      )}
+    />
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   group: { gap: spacing.sm },
+  discount: { gap: spacing.xs },
+  discountFields: { flexDirection: 'row', gap: spacing.md },
   empty: { paddingVertical: spacing.md },
   line: {
     gap: spacing.ms,

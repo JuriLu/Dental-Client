@@ -23,7 +23,7 @@ export type ValidationMessages = {
   anyDate: (format: string) => string;
   /** Must be more than zero (a quantity). */
   positive: string;
-  /** A line's discount is more than the line itself. */
+  /** A line's discount is more than its unit price. */
   discountTooHigh: string;
   /** "Valid until" is before the issue date. */
   validUntil: string;

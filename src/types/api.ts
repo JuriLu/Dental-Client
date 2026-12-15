@@ -169,11 +169,11 @@ export type InvoiceItemInput = {
   tooth: string | null;
   qty: number;
   unitPrice: number;
-  /** An amount in the invoice currency (not a percentage), at most qty × unitPrice. */
+  /** Off the price of one unit: an amount in the invoice currency (not a percentage), at most unitPrice. */
   discount: number;
 };
 
-/** A stored line: `lineTotal` = qty × unitPrice − discount, computed by the server. */
+/** A stored line: `lineTotal` = qty × (unitPrice − discount), computed by the server. */
 export type InvoiceItem = InvoiceItemInput & { lineTotal: number };
 
 export type InvoicePatientSnapshot = Pick<

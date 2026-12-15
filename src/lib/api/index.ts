@@ -17,7 +17,7 @@ import { ServiceRepository } from './repositories/service-repository';
 import { resolveApiUrl } from './resolve-api-url';
 
 export const API_URL: string = resolveApiUrl(
-  process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3001/api',
+  process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3002/api',
   // Only set while developing, and only meaningful on a device.
   Platform.OS === 'web' ? undefined : Constants.expoConfig?.hostUri,
 );
