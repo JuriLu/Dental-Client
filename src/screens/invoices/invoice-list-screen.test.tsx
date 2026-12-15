@@ -78,7 +78,7 @@ describe('InvoiceListScreen', () => {
     jest.spyOn(api.invoices, 'listPage').mockResolvedValue({ items: [], total: 0 });
     await renderWithProviders(<InvoiceListScreen />);
     expect(await screen.findByText(t('invoices.emptyTitle'))).toBeOnTheScreen();
-    await fireEvent.press(screen.getAllByRole('button', { name: t('invoices.newInvoice') })[0]!);
+    await fireEvent.press(screen.getAllByRole('button', { name: t('common.new') })[0]!);
     expect(routerMock.push).toHaveBeenCalledWith('/invoices/new');
   });
 

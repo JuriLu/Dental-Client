@@ -35,6 +35,8 @@ export const en = {
     errorTitle: 'Something went wrong',
     errorGeneric: 'An unexpected error occurred. Please try again.',
     networkError: 'Cannot reach the server. Check your connection and the API address.',
+    updatedTo: "Updated to version {{version}}",
+    new: "New",
     serverStarting: "Starting the server… the first request can take up to a minute.",
     comingSoonTitle: 'Coming soon',
     comingSoon: 'This section is built in phase {{phase}} of the plan.',
