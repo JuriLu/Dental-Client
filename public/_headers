@@ -1,0 +1,19 @@
+# Security headers for the web app (Cloudflare static assets read this file; it is copied into dist/ by `expo export`).
+# CSP notes: scripts are all external files (no inline script, no eval); react-native-web writes <style> tags, hence
+# style-src 'unsafe-inline'; photos/logos are data: URLs, the invoice PDF is a blob: URL; icon font and flags are
+# bundled (self). Only the hosted API may be called.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://manadent-api.onrender.com; object-src 'self' blob:; frame-src 'self' blob:; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  X-Robots-Tag: noindex, nofollow
+
+# Hashed file names: safe to cache for a year.
+/_expo/static/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

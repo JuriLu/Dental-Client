@@ -3,6 +3,11 @@
 Versions follow [Semantic Versioning](https://semver.org); rules in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) §6.
 Newest first. Types: `feature`, `bugfix`, `hotfix`, `breaking`, `chore`.
 
+## 1.0.1 — 2026-12-15 — DMS-0013 — chore
+Web hardening for the live site (`https://sdc-management.saranda-dental-center.workers.dev`): security headers
+(CSP, HSTS, nosniff, frame blocking, referrer and permissions policies), `noindex` + `robots.txt`, web manifest and
+iPhone home-screen icon, long caching for hashed files. No change to app behaviour.
+
 ## 1.0.0 — 2026-12-15 — DMS-0012 — feature
 First release version. The app uses the hosted API (`https://manadent-api.onrender.com/api`) in preview and production
 builds. While the free server wakes up (about a minute) a "Starting the server…" notice shows, and requests wait up to
