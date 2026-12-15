@@ -21,6 +21,8 @@ This ticket hardens it: security headers, no search-engine indexing, a web manif
 - `public/index.html` (new) — Expo HTML template plus robots, apple-touch-icon, manifest, iOS web-app meta tags.
 - `public/manifest.webmanifest`, `public/icon-192.png`, `public/icon-512.png`, `public/apple-touch-icon.png` (new)
   — made from `assets/images/icon.png`.
+- `wrangler.jsonc` — added an empty `previews` block: Cloudflare's branch preview build runs `npx wrangler preview`, which failed
+  without it on the first push of this ticket (production deploys were not affected).
 - `package.json`, `app.json` — 1.0.1. `CHANGELOG.md`, `docs/README.md` updated.
 
 ## 4. How to run / verify

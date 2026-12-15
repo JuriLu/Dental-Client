@@ -7,5 +7,7 @@
     "directory": "./dist",
     // The app is a single-page app: unknown paths (e.g. a refreshed /patients/12) must serve index.html.
     "not_found_handling": "single-page-application"
-  }
+  },
+  // Needed by `npx wrangler preview` (the branch preview builds); empty = same settings as production.
+  "previews": {}
 }
