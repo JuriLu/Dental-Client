@@ -36,6 +36,7 @@ export const sq: Translation = {
     errorTitle: 'Diçka shkoi keq',
     errorGeneric: 'Ndodhi një gabim i papritur. Provo përsëri.',
     networkError: 'Serveri nuk mund të kontaktohet. Kontrollo lidhjen dhe adresën e API-së.',
+    version: "Versioni {{version}}",
     updatedTo: "U përditësua në versionin {{version}}",
     new: "I ri",
     serverStarting: "Serveri po niset… kërkesa e parë mund të zgjasë deri në një minutë.",

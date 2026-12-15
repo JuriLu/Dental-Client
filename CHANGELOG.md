@@ -3,6 +3,10 @@
 Versions follow [Semantic Versioning](https://semver.org); rules in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) §6.
 Newest first. Types: `feature`, `bugfix`, `hotfix`, `breaking`, `chore`.
 
+## 1.1.1 — 2026-12-15 — hotfix
+The app version is shown under "Developed by JL · 2026" (More screen on phones, sidebar on web). Also the first real test
+of the over-the-air update and of the "Updated to version …" toast. No ticket key (owner decision).
+
 ## 1.1.0 — 2026-12-15 — DMS-0016 — feature
 The app shows "Updated to version x.y.z" the first time it opens after an update (Android and web). On phones the
 "New" buttons read "New" + an icon (person / receipt) instead of an icon alone. On web the "?" help popup stays open
