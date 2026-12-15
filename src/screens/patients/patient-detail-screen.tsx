@@ -86,7 +86,6 @@ type PatientDetailProps = { patient: Patient };
 function PatientDetail({ patient }: PatientDetailProps): JSX.Element {
   const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>('info');
-  const [notice, setNotice] = useState<string | null>(null);
   const setStatus = useSetPatientStatus();
   const remove = useDeletePatient();
 
@@ -95,7 +94,6 @@ function PatientDetail({ patient }: PatientDetailProps): JSX.Element {
   const active = patient.status === 'active';
 
   async function open(url: string): Promise<void> {
-    setNotice(null);
     try {
       await Linking.openURL(url);
     } catch {
@@ -104,7 +102,6 @@ function PatientDetail({ patient }: PatientDetailProps): JSX.Element {
   }
 
   async function toggleStatus(): Promise<void> {
-    setNotice(null);
     try {
       await setStatus.mutateAsync({ id: patient.id, status: active ? 'inactive' : 'active' });
       toast.success(active ? t('patients.deactivated') : t('patients.activated'));
@@ -115,14 +112,13 @@ function PatientDetail({ patient }: PatientDetailProps): JSX.Element {
 
   async function onDelete(): Promise<void> {
     if (!(await confirmAsync(t('patients.deleteConfirm', { name }), t('common.delete')))) return;
-    setNotice(null);
     try {
       await remove.mutateAsync(patient.id);
       toast.success(t('patients.deleted'));
       // Not router.back(): the page behind may be another patient (or this deleted one).
       router.replace('/patients');
     } catch (error) {
-      if (error instanceof ConflictError) setNotice(t('patients.deleteBlocked'));
+      if (error instanceof ConflictError) toast.error(t('patients.deleteBlocked'));
       else toast.error(`${t('patients.deleteFailed')} ${t(errorMessageKey(error))}`);
     }
   }
@@ -176,7 +172,6 @@ function PatientDetail({ patient }: PatientDetailProps): JSX.Element {
         </View>
       </Card>
 
-      {notice ? <InfoBanner tone="danger" message={notice} /> : null}
 
       <SegmentedControl
         accessibilityLabel={t('patients.patientDetails')}

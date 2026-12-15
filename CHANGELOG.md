@@ -3,6 +3,12 @@
 Versions follow [Semantic Versioning](https://semver.org); rules in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) §6.
 Newest first. Types: `feature`, `bugfix`, `hotfix`, `breaking`, `chore`.
 
+## 1.1.0 — 2026-12-15 — DMS-0016 — feature
+The app shows "Updated to version x.y.z" the first time it opens after an update (Android and web). On phones the
+"New" buttons read "New" + an icon (person / receipt) instead of an icon alone. On web the "?" help popup stays open
+1 s after the pointer leaves, and hovering the red allergy triangle in the patient list shows "Allergies: …". A patient
+that cannot be deleted now reports it with a toast instead of a banner in the page. JavaScript only: arrives over the air.
+
 ## 1.0.3 — 2026-12-15 — DMS-0015 — bugfix
 The app icon, splash screen, Android themed icon and web/home-screen icons are now the clinic's dental-tools logo (they
 were still the Expo template icon). On phones the "New patient" and "New pro-forma" buttons are icon-only so they sit

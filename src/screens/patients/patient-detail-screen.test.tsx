@@ -4,6 +4,7 @@ import { Linking } from 'react-native';
 
 import { api, ConflictError, NotFoundError } from '@/lib/api';
 import { confirmAsync } from '@/lib/confirm';
+import { toast } from '@/lib/toast/toast-center';
 import { invoice, patient, plainAppointment, service } from '@/test/fixtures';
 import { t } from '@/test/i18n';
 import { resetAuth, routerMock } from '@/test/mocks';
@@ -154,11 +155,12 @@ describe('PatientDetailScreen', () => {
     expect(remove).not.toHaveBeenCalled();
   });
 
-  it('explains why a patient with history cannot be deleted', async () => {
+  it('tells with a toast why a patient with history cannot be deleted', async () => {
+    const error = jest.spyOn(toast, 'error');
     jest.spyOn(api.patients, 'remove').mockRejectedValue(new ConflictError('has history'));
     await open();
     await fireEvent.press(screen.getByRole('button', { name: t('common.delete') }));
-    expect(await screen.findByText(t('patients.deleteBlocked'))).toBeOnTheScreen();
+    await waitFor(() => expect(error).toHaveBeenCalledWith(t('patients.deleteBlocked')));
     expect(routerMock.replace).not.toHaveBeenCalled();
   });
 

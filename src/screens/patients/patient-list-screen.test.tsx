@@ -37,7 +37,7 @@ describe('PatientListScreen', () => {
     await renderWithProviders(<PatientListScreen />);
     await fireEvent.press(await screen.findByRole('button', { name: /Ana Berisha/ }));
     expect(routerMock.push).toHaveBeenCalledWith({ pathname: '/patients/[id]', params: { id: 'p1' } });
-    await fireEvent.press(screen.getByRole('button', { name: t('patients.newPatient') }));
+    await fireEvent.press(screen.getByRole('button', { name: t('common.new') }));
     expect(routerMock.push).toHaveBeenCalledWith('/patients/new');
   });
 

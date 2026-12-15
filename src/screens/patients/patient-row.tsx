@@ -2,7 +2,7 @@ import type { JSX } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { AppText, Avatar, Badge, Icon, SelectMark } from '@/components';
+import { AppText, Avatar, Badge, HoverTip, Icon, SelectMark } from '@/components';
 import { ageOn, fullName } from '@/lib/patients/patient-utils';
 import { colors, layout, spacing } from '@/theme';
 import type { Patient } from '@/types/api';
@@ -43,7 +43,17 @@ export function PatientRow({ patient, wide, selection, onPress, onLongPress }: P
           <AppText variant="bodyStrong" numberOfLines={1} style={styles.shrink}>
             {name}
           </AppText>
-          {patient.allergies.has ? <Icon name="warning" size={16} color={colors.danger} /> : null}
+          {patient.allergies.has ? (
+            <HoverTip
+              tone="danger"
+              text={
+                patient.allergies.details
+                  ? t('patients.allergyAlert', { details: patient.allergies.details })
+                  : t('patients.allergyAlertNoDetails')
+              }>
+              <Icon name="warning" size={16} color={colors.danger} />
+            </HoverTip>
+          ) : null}
         </View>
         <AppText variant="caption" tone="muted" numberOfLines={1}>
           {wide ? patient.code : [patient.code, ageText, patient.phone].filter(Boolean).join(' · ')}
