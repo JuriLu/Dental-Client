@@ -3,6 +3,11 @@
 Versions follow [Semantic Versioning](https://semver.org); rules in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) §6.
 Newest first. Types: `feature`, `bugfix`, `hotfix`, `breaking`, `chore`.
 
+## 1.0.2 — 2026-12-15 — DMS-0014 — chore
+Android builds can now receive over-the-air updates (`expo-updates`): JavaScript and asset changes reach an installed
+app without a new APK. `preview` and `production` builds listen to the channel of the same name. Runtime version `1`
+(raised by hand only when native code changes). No change to app behaviour.
+
 ## 1.0.1 — 2026-12-15 — DMS-0013 — chore
 Web hardening for the live site (`https://sdc-management.saranda-dental-center.workers.dev`): security headers
 (CSP, HSTS, nosniff, frame blocking, referrer and permissions policies), `noindex` + `robots.txt`, web manifest and
