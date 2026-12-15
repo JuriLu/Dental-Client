@@ -6,7 +6,9 @@ import { useTranslation } from 'react-i18next';
 import {
   AppText,
   Button,
+  AppSwitch,
   Card,
+  CardGrid,
   EmptyState,
   InfoBanner,
   Screen,
@@ -22,13 +24,15 @@ import { serviceName } from '@/lib/services/service-name';
 import { filterServices, groupByCategory, type ServiceStatusFilter } from '@/lib/services/service-list';
 import { toast } from '@/lib/toast/toast-center';
 import { colors, spacing } from '@/theme';
+import type { Service } from '@/types/api';
 
-import { ServiceRow, ServiceTableHeader } from './service-row';
+import { ServiceCard } from './service-card';
 
-/** Price list (`/more/services`): search, active filter, grouped by category, inline on/off. */
+/** Price list (`/more/services`): search, active filter, cards in category order, on/off on each card. */
 export function ServiceListScreen(): JSX.Element {
   const { t } = useTranslation();
-  const { language } = useFormatters();
+  const fmt = useFormatters();
+  const { language } = fmt;
   const { medium } = useBreakpoint();
   const services = useServices();
   const toggle = useToggleService();
@@ -37,7 +41,19 @@ export function ServiceListScreen(): JSX.Element {
 
   const all = services.data ?? [];
   const groups = groupByCategory(filterServices(all, { search, status }), intlLocales[language], (s) => serviceName(s, language));
+  // One grid in category order: a heading per category would leave most rows with a single card.
+  const shown = groups.flatMap(({ category, services: items }) => items.map((service) => ({ service, category })));
   const openNew = (): void => router.push('/more/services/new');
+
+  function setActive(service: Service, active: boolean): void {
+    toggle.mutate(
+      { id: service.id, active },
+      {
+        onSuccess: () => toast.success(t(active ? 'services.enabled' : 'services.disabled', { name: serviceName(service, language) })),
+        onError: (error) => toast.error(`${t('services.toggleFailed')} ${t(errorMessageKey(error))}`),
+      },
+    );
+  }
 
   return (
     <Screen refreshing={services.isRefetching} onRefresh={() => void services.refetch()}>
@@ -90,40 +106,35 @@ export function ServiceListScreen(): JSX.Element {
             action={<Button title={t('services.newService')} icon="add" onPress={openNew} />}
           />
         </Card>
-      ) : groups.length === 0 ? (
+      ) : shown.length === 0 ? (
         <AppText tone="muted" align="center" style={styles.noMatches}>
           {t('services.noMatches')}
         </AppText>
       ) : (
-        groups.map((group, groupIndex) => (
-          <View key={group.category ?? '—'} style={styles.group}>
-            <AppText variant="overline" tone="muted" style={styles.groupTitle}>
-              {group.category ?? t('services.uncategorized')}
-            </AppText>
-            <Card padded={false} style={styles.groupCard}>
-              {/* Column titles once, at the top of the table. */}
-              {medium && groupIndex === 0 ? <ServiceTableHeader /> : null}
-              {group.services.map((service, index) => (
-                <ServiceRow
-                  key={service.id}
-                  service={service}
-                  wide={medium}
-                  separator={index > 0 || (medium && groupIndex === 0)}
-                  onPress={() => router.push({ pathname: '/more/services/[id]', params: { id: service.id } })}
-                  onToggle={(active) =>
-                    toggle.mutate(
-                      { id: service.id, active },
-                      {
-                        onSuccess: () => toast.success(t(active ? 'services.enabled' : 'services.disabled', { name: serviceName(service, language) })),
-                        onError: (error) => toast.error(`${t('services.toggleFailed')} ${t(errorMessageKey(error))}`),
-                      },
-                    )
-                  }
-                />
-              ))}
-            </Card>
-          </View>
-        ))
+        <CardGrid>
+          {shown.map(({ service, category }) => {
+            const name = serviceName(service, language);
+            return (
+              <ServiceCard
+                key={service.id}
+                name={name}
+                category={category ?? t('services.uncategorized')}
+                price={fmt.money(service.prices.ALL, 'ALL')}
+                secondPrice={fmt.money(service.prices.EUR, 'EUR')}
+                active={service.active}
+                accessibilityHint={t('services.editService')}
+                onPress={() => router.push({ pathname: '/more/services/[id]', params: { id: service.id } })}
+                corner={
+                  <AppSwitch
+                    value={service.active}
+                    onValueChange={(active) => setActive(service, active)}
+                    accessibilityLabel={t('services.activeToggle', { name })}
+                  />
+                }
+              />
+            );
+          })}
+        </CardGrid>
       )}
     </Screen>
   );
@@ -136,7 +147,4 @@ const styles = StyleSheet.create({
   toolbarActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.ms },
   loader: { paddingVertical: spacing.xl },
   noMatches: { paddingVertical: spacing.xl },
-  group: { gap: spacing.sm },
-  groupTitle: { paddingHorizontal: spacing.xs },
-  groupCard: { overflow: 'hidden' },
 });

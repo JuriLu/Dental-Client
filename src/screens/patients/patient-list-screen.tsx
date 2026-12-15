@@ -10,12 +10,16 @@ import {
   EmptyState,
   InfoBanner,
   SegmentedControl,
+  SelectionToolbar,
   TextField,
 } from '@/components';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import { usePatients, type PatientFilters } from '@/hooks/use-patients';
-import { errorMessageKey } from '@/lib/api';
+import { useSelection } from '@/hooks/use-selection';
+import { useDeletePatients, usePatients, type PatientFilters } from '@/hooks/use-patients';
+import { ConflictError, errorMessageKey } from '@/lib/api';
+import { confirmAsync } from '@/lib/confirm';
+import { toast } from '@/lib/toast/toast-center';
 import { colors, layout, radius, spacing } from '@/theme';
 import type { Patient } from '@/types/api';
 
@@ -31,15 +35,33 @@ export function PatientListScreen(): JSX.Element {
   const [status, setStatus] = useState<PatientFilters['status']>('all');
   const q = useDebouncedValue(search, SEARCH_DELAY_MS);
   const list = usePatients({ q, status });
+  const removeMany = useDeletePatients();
 
   const patients = list.data?.patients ?? [];
   const total = list.data?.total ?? null;
   const filtered = q.trim() !== '' || status !== 'all';
   const padding = medium ? spacing.lg : spacing.md;
+  const selection = useSelection(patients.map((p) => p.id));
 
   const openNew = (): void => router.push('/patients/new');
   const openPatient = (patient: Patient): void =>
     router.push({ pathname: '/patients/[id]', params: { id: patient.id } });
+
+  async function deleteSelected(): Promise<void> {
+    const ids = selection.selected;
+    if (!(await confirmAsync(t('patients.bulkDeleteConfirm', { count: ids.length }), t('common.delete')))) return;
+    const { deleted, failed } = await removeMany.mutateAsync(ids);
+    if (deleted.length > 0) toast.success(t('patients.bulkDeleted', { count: deleted.length }));
+    if (failed.length === 0) {
+      selection.exit();
+      return;
+    }
+    // Patients with appointments or pro-formas are kept; anything else is a real error worth its reason.
+    const kept = failed.filter(({ error }) => error instanceof ConflictError).length;
+    const other = failed.find(({ error }) => !(error instanceof ConflictError));
+    if (kept > 0) toast.error(t('patients.bulkBlocked', { count: kept }));
+    if (other) toast.error(`${t('patients.bulkFailed', { count: failed.length - kept })} ${t(errorMessageKey(other.error))}`);
+  }
 
   const header = (
     <View style={styles.header}>
@@ -70,11 +92,16 @@ export function PatientListScreen(): JSX.Element {
           <Button title={t('patients.newPatient')} icon="person_add" onPress={openNew} />
         </View>
       </View>
-      {total !== null && !list.isPending ? (
-        <AppText variant="caption" tone="muted">
-          {t('patients.total', { count: total })}
-        </AppText>
-      ) : null}
+      <View style={styles.meta}>
+        {total !== null && !list.isPending ? (
+          <AppText variant="caption" tone="muted">
+            {t('patients.total', { count: total })}
+          </AppText>
+        ) : null}
+        {patients.length > 0 ? (
+          <SelectionToolbar selection={selection} deleting={removeMany.isPending} onDelete={() => void deleteSelected()} />
+        ) : null}
+      </View>
       {list.isError && patients.length > 0 ? (
         <InfoBanner tone="danger" message={t(errorMessageKey(list.error))} />
       ) : null}
@@ -122,6 +149,7 @@ export function PatientListScreen(): JSX.Element {
       keyExtractor={(patient) => patient.id}
       contentContainerStyle={[styles.content, { padding, maxWidth: layout.maxContentWidth }]}
       keyboardShouldPersistTaps="handled"
+      extraData={selection.active ? selection.selected.join() : null}
       refreshing={list.isRefetching && !list.isFetchingNextPage}
       onRefresh={() => void list.refetch()}
       onEndReachedThreshold={0.4}
@@ -146,7 +174,13 @@ export function PatientListScreen(): JSX.Element {
             medium ? styles.tableRow : styles.card,
             medium && index === patients.length - 1 && !footer && styles.rowCardLast,
           ]}>
-          <PatientRow patient={item} wide={medium} onPress={() => openPatient(item)} />
+          <PatientRow
+            patient={item}
+            wide={medium}
+            selection={selection.active ? { selected: selection.has(item.id) } : undefined}
+            onPress={() => (selection.active ? selection.toggle(item.id) : openPatient(item))}
+            onLongPress={() => (selection.active ? selection.toggle(item.id) : selection.begin(item.id))}
+          />
         </View>
       )}
       ItemSeparatorComponent={medium ? TableSeparator : CardSeparator}
@@ -169,6 +203,7 @@ const styles = StyleSheet.create({
   toolbar: { gap: spacing.ms },
   toolbarWide: { flexDirection: 'row', alignItems: 'flex-end' },
   search: { flex: 1 },
+  meta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.ms },
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.ms },
   loader: { paddingVertical: spacing.xl },
   noMatches: { paddingVertical: spacing.xl },

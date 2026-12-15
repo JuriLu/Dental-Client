@@ -2,8 +2,8 @@ import { useState, type JSX } from 'react';
 import { Pressable, StyleSheet, View, type PressableStateCallbackType } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { AppText, Badge, Icon } from '@/components';
-import { hoverEffect, hoverTransition } from '@/components/interaction';
+import { AppText, Badge, Icon, SelectMark } from '@/components';
+import { hoverEffect, hoverTransition, isHovered } from '@/components/interaction';
 import { dayKey } from '@/lib/appointments/schedule';
 import { useFormatters } from '@/lib/i18n/use-formatters';
 import { invoiceStatusTone, shownStatus } from '@/lib/invoices/invoice-status';
@@ -28,7 +28,11 @@ type InvoiceRowProps = {
   wide: boolean;
   /** Leave out the patient (the list is already one patient's). */
   hidePatient?: boolean;
+  /** Given while selecting: the row shows a tick box and is a checkbox. */
+  selection?: { selected: boolean };
   onPress: () => void;
+  /** Press and hold: starts selecting with this row picked. */
+  onLongPress?: () => void;
   /** A shorter, see-through row: a duplicate listed under its original. */
   compact?: boolean;
   /** The button that shows or hides this pro-forma's duplicates, in place of the arrow. */
@@ -42,6 +46,8 @@ export function InvoiceRow({
   wide,
   hidePatient = false,
   onPress,
+  onLongPress,
+  selection,
   compact = false,
   expander,
 }: InvoiceRowProps): JSX.Element {
@@ -54,22 +60,31 @@ export function InvoiceRow({
   const date = fmt.shortDate(`${invoice.issueDate}T00:00:00`);
   const total = fmt.money(invoice.total, invoice.currency);
 
+  // A duplicate's row is a smaller copy of the original's.
+  const body = compact ? 'caption' : 'body';
+  const strong = compact ? 'label' : 'bodyStrong';
   const duplicated = invoice.duplicateOf ? <DuplicatedChip /> : null;
 
   const main = (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={selection ? 'checkbox' : 'button'}
+      accessibilityState={selection ? { checked: selection.selected } : undefined}
       accessibilityLabel={[invoice.number, hidePatient ? null : name, date, total].filter(Boolean).join(', ')}
       onPress={onPress}
+      onLongPress={onLongPress}
       onHoverIn={() => setOverRow(true)}
       onHoverOut={() => setOverRow(false)}
       style={(state) => [
         styles.row,
         !wide && !expander && styles.card,
         compact && styles.compact,
-        expander ? styles.bare : [hoverTransition, hoverEffect(state)],
+        // A duplicate sits on a see-through strip: lifting it would slide it over the row above, so it is washed instead.
+        selection?.selected && styles.picked,
+        compact ? (state.pressed || isHovered(state)) && styles.washed : expander ? styles.bare : [hoverTransition, hoverEffect(state)],
       ]}>
-      {compact ? (
+      {selection ? (
+        <SelectMark selected={selection.selected} size={compact ? 28 : 36} />
+      ) : compact ? (
         // Keeps the table columns aligned; a phone card has none to align.
         wide ? <View style={styles.iconSpace} /> : null
       ) : (
@@ -80,20 +95,20 @@ export function InvoiceRow({
       {wide ? (
         <>
           <View style={styles.number}>
-            <AppText variant="bodyStrong" numberOfLines={1}>
+            <AppText variant={strong} numberOfLines={1}>
               {invoice.number}
             </AppText>
             {duplicated}
           </View>
           {hidePatient ? null : (
-            <AppText numberOfLines={1} style={styles.patient}>
+            <AppText variant={body} numberOfLines={1} style={styles.patient}>
               {name}
             </AppText>
           )}
-          <AppText tone="secondary" style={styles.date}>
+          <AppText variant={body} tone="secondary" style={styles.date}>
             {date}
           </AppText>
-          <AppText variant="bodyStrong" align="right" style={styles.total}>
+          <AppText variant={strong} align="right" style={styles.total}>
             {total}
           </AppText>
           <View style={styles.status}>
@@ -107,7 +122,7 @@ export function InvoiceRow({
         <>
           <View style={styles.main}>
             {/* A duplicate has its original's patient, so its short row leads with the number. */}
-            <AppText variant="bodyStrong" numberOfLines={1}>
+            <AppText variant={strong} numberOfLines={1}>
               {hidePatient || compact ? invoice.number : name}
             </AppText>
             {compact ? null : (
@@ -118,7 +133,7 @@ export function InvoiceRow({
             {duplicated}
           </View>
           <View style={styles.end}>
-            <AppText variant="bodyStrong">{total}</AppText>
+            <AppText variant={strong}>{total}</AppText>
             <InvoiceStatusBadge invoice={invoice} />
           </View>
           {expander ? <View style={styles.chevronSpace} /> : null}
@@ -206,6 +221,8 @@ const styles = StyleSheet.create({
   iconSpace: { width: 36 },
   chevronSpace: { width: EXPAND_SIZE, alignItems: 'center' },
   compact: { minHeight: layout.hitTarget, paddingVertical: spacing.xs, backgroundColor: 'transparent', borderWidth: 0 },
+  picked: { backgroundColor: colors.primarySoft },
+  washed: { backgroundColor: colors.highlight },
   bare: { backgroundColor: 'transparent' },
   expandable: { backgroundColor: colors.surface },
   expand: {

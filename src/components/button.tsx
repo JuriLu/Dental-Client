@@ -47,6 +47,10 @@ export type ButtonProps = {
   disabled?: boolean;
   /** Stays highlighted because its choice is the current one. */
   selected?: boolean;
+  /** Glows all the time, not only on hover: for the next step to take. */
+  glow?: boolean;
+  /** Shows only the icon; the title stays as the accessible name. */
+  iconOnly?: boolean;
   /** Stretch to the container width. */
   block?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -62,6 +66,8 @@ export function Button({
   loading = false,
   disabled = false,
   selected,
+  glow = false,
+  iconOnly = false,
   block = false,
   style,
   accessibilityHint,
@@ -84,7 +90,10 @@ export function Button({
         v.container,
         s.container,
         block && styles.block,
+        iconOnly && styles.iconOnly,
+        iconOnly && { width: s.container.minHeight },
         selected && styles.selected,
+        glow && !inactive && styles.glow,
         !inactive && hoverEffect(state, variant === 'danger' ? 'danger' : 'brand'),
         !inactive && variant === 'danger' && (state.pressed || isHovered(state)) && styles.dangerHot,
         disabled && styles.disabled,
@@ -113,9 +122,11 @@ export function Button({
               ) : icon ? (
                 <Icon name={icon} size={s.icon} color={iconColor} />
               ) : null}
-              <AppText variant={size === 'sm' ? 'label' : 'bodyStrong'} tone={filled ? 'onPrimary' : v.text} numberOfLines={1}>
-                {title}
-              </AppText>
+              {iconOnly ? null : (
+                <AppText variant={size === 'sm' ? 'label' : 'bodyStrong'} tone={filled ? 'onPrimary' : v.text} numberOfLines={1}>
+                  {title}
+                </AppText>
+              )}
             </View>
           </>
         );
@@ -134,8 +145,10 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   block: { alignSelf: 'stretch' },
+  iconOnly: { paddingHorizontal: 0 },
   content: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   selected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  glow: { boxShadow: shadows.glowStrong },
   dangerHot: { backgroundColor: colors.danger },
   gradient: { borderRadius: radius.md },
   disabled: { opacity: 0.45 },

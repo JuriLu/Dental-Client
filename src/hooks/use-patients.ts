@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-query';
 
 import { api, type PatientQuery } from '@/lib/api';
+import { deleteAll, type BulkResult } from '@/lib/selection/delete-all';
 import { queryKeys } from '@/lib/api/query-client';
 import type { Appointment, Invoice, Patient, PatientInput, PatientStatus } from '@/types/api';
 
@@ -92,6 +93,19 @@ export function useSetPatientStatus(): UseMutationResult<Patient, Error, StatusV
     mutationFn: ({ id, status }: StatusVariables) => api.patients.setStatus(id, status),
     onSuccess: (patient) => {
       queryClient.setQueryData(queryKeys.patients.detail(patient.id), patient);
+      return queryClient.invalidateQueries({ queryKey: queryKeys.patients.all });
+    },
+  });
+}
+
+/** Fails with a ConflictError (409) when the patient has appointments or invoices. */
+/** Deletes several patients at once; the ones the server refuses (they have history) are reported, not thrown. */
+export function useDeletePatients(): UseMutationResult<BulkResult<string>, Error, string[]> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (ids: string[]) => deleteAll(ids, (id) => api.patients.remove(id)),
+    onSuccess: ({ deleted }) => {
+      for (const id of deleted) queryClient.removeQueries({ queryKey: queryKeys.patients.detail(id) });
       return queryClient.invalidateQueries({ queryKey: queryKeys.patients.all });
     },
   });

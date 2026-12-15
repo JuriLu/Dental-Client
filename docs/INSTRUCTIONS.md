@@ -1,4 +1,4 @@
-# ManaDent — Project Instructions
+# Saranda Dental Center — Project Instructions
 
 > The standing rules for this project. Claude reads this file at the start of every session (via `CLAUDE.md`)
 > and bases its suggestions and code on it. When the owner gives a new standing rule, add it here.
@@ -6,11 +6,13 @@
 
 ## 1. Project in one paragraph
 
-ManaDent is a dental-clinic admin app for a single user (the owner). Android APK + web, one codebase
+Saranda Dental Center (formerly ManaDent) is a dental-clinic admin app for a single user (the owner). Android APK + web, one codebase
 (Expo / React Native / TypeScript). Features: patients, appointments, clinic setup, services, pro-forma
 invoice PDF. Languages: English, Italian, Albanian. Invoices in ALL or EUR (chosen per invoice).
 Not published to any store. The backend is a json-server mock for now (`../Dental-Server`), MongoDB later.
 Plan and phases: [`../PLAN.md`](../PLAN.md). Work history: [`docs/`](./README.md).
+The app's visible name is **Saranda Dental Center**; `manadent` stays in internal identifiers (slug, Android package,
+URL scheme, storage keys, demo login) so the EAS project, installs and sessions keep working.
 
 ## 2. Working agreements (how we work together)
 

@@ -12,11 +12,15 @@ type InvoiceGroupProps = {
   group: InvoiceGroupData;
   wide: boolean;
   hidePatient?: boolean;
+  /** Given while selecting: tells whether a pro-forma is picked. */
+  isSelected?: (invoice: Invoice) => boolean;
   onOpen: (invoice: Invoice) => void;
+  /** Press and hold on a row. */
+  onLongPress?: (invoice: Invoice) => void;
 };
 
 /** A pro-forma with its duplicates folded away under it. */
-export function InvoiceGroup({ group, wide, hidePatient = false, onOpen }: InvoiceGroupProps): JSX.Element {
+export function InvoiceGroup({ group, wide, hidePatient = false, isSelected, onOpen, onLongPress }: InvoiceGroupProps): JSX.Element {
   const [open, setOpen] = useState(false);
   const { invoice, duplicates } = group;
   const count = duplicates.length;
@@ -27,7 +31,9 @@ export function InvoiceGroup({ group, wide, hidePatient = false, onOpen }: Invoi
         invoice={invoice}
         wide={wide}
         hidePatient={hidePatient}
+        selection={isSelected ? { selected: isSelected(invoice) } : undefined}
         onPress={() => onOpen(invoice)}
+        onLongPress={onLongPress ? () => onLongPress(invoice) : undefined}
         expander={count > 0 ? { open, count, onToggle: () => setOpen((value) => !value) } : undefined}
       />
       {open && count > 0 ? (
@@ -39,7 +45,9 @@ export function InvoiceGroup({ group, wide, hidePatient = false, onOpen }: Invoi
               wide={wide}
               hidePatient={hidePatient}
               compact
+              selection={isSelected ? { selected: isSelected(duplicate) } : undefined}
               onPress={() => onOpen(duplicate)}
+              onLongPress={onLongPress ? () => onLongPress(duplicate) : undefined}
             />
           ))}
         </GradientBackground>

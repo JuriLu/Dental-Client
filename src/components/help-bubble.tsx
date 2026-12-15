@@ -46,7 +46,7 @@ export function HelpBubble({ label, children }: HelpBubbleProps): JSX.Element {
   }
 
   function show(): void {
-    button.current?.measureInWindow((x, y, width, measured) => setAnchor({ x, y, width, height: measured }));
+    button.current?.measureInWindow((x, y, w, h) => setAnchor({ x, y, width: w, height: h }));
     setOpen(true);
     animate(1, () => setSettled(true));
   }
@@ -54,6 +54,10 @@ export function HelpBubble({ label, children }: HelpBubbleProps): JSX.Element {
   function hide(): void {
     setSettled(false);
     animate(0, () => setOpen(false));
+  }
+
+  function measured(content: number): void {
+    setHeight(Math.min(content, window.height - 2 * MARGIN));
   }
 
   const width = Math.min(MAX_WIDTH, window.width - 2 * MARGIN);
@@ -101,9 +105,17 @@ export function HelpBubble({ label, children }: HelpBubbleProps): JSX.Element {
                 transform: [{ scale: grown.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] }) }],
               },
             ]}>
-            <ScrollView onContentSizeChange={(_, content) => setHeight(Math.min(content, window.height - 2 * MARGIN))}>
-              <View style={styles.content}>{children}</View>
-            </ScrollView>
+            {Platform.OS === 'web' ? (
+              // No ScrollView: the pointer passes through the bubble, so it could not scroll, and the browser draws a
+              // ScrollView on a layer of its own that kept bits of text from the small frames.
+              <View style={styles.content} onLayout={(e) => measured(e.nativeEvent.layout.height)}>
+                {children}
+              </View>
+            ) : (
+              <ScrollView onContentSizeChange={(_, content) => measured(content)}>
+                <View style={styles.content}>{children}</View>
+              </ScrollView>
+            )}
           </Animated.View>
         </HelpLayer>
       ) : null}

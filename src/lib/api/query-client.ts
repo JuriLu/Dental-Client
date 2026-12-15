@@ -35,6 +35,7 @@ export const queryKeys = {
     all: ['invoices'] as const,
     list: (filters: { q: string; status: string; currency: string }) => ['invoices', 'list', filters] as const,
     detail: (id: string) => ['invoices', 'detail', id] as const,
+    ofAppointment: (appointmentId: string) => ['invoices', 'appointment', appointmentId] as const,
   },
   services: {
     all: ['services'] as const,

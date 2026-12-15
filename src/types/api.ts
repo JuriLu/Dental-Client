@@ -169,11 +169,11 @@ export type InvoiceItemInput = {
   tooth: string | null;
   qty: number;
   unitPrice: number;
-  /** An amount in the invoice currency (not a percentage), at most qty × unitPrice. */
+  /** Off the price of one unit: an amount in the invoice currency (not a percentage), at most unitPrice. */
   discount: number;
 };
 
-/** A stored line: `lineTotal` = qty × unitPrice − discount, computed by the server. */
+/** A stored line: `lineTotal` = qty × (unitPrice − discount), computed by the server. */
 export type InvoiceItem = InvoiceItemInput & { lineTotal: number };
 
 export type InvoicePatientSnapshot = Pick<
@@ -216,6 +216,8 @@ export type Invoice = Timestamps & {
   showDueDate: boolean;
   /** The original's id when this is its unsigned duplicate. */
   duplicateOf?: string | null;
+  /** The visit it was made from (set when created from one); absent on older pro-formas. */
+  appointmentId?: string | null;
   items: InvoiceItem[];
   subtotal: number;
   discountTotal: number;
@@ -232,4 +234,6 @@ export type InvoiceInput = Pick<Invoice, 'patientId' | 'currency' | 'issueDate' 
   items: InvoiceItemInput[];
   /** Only when creating a duplicate; the server keeps it afterwards. */
   duplicateOf?: string;
+  /** Only when creating from a visit; the server keeps it afterwards. */
+  appointmentId?: string;
 };

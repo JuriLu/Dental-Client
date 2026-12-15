@@ -66,11 +66,28 @@ describe('NewInvoiceScreen', () => {
     await screen.findByRole('button', { name: /Ana Berisha$/ });
     await addFromPriceList('Filling');
     await fireEvent.changeText(field(t('invoices.qty')), '2');
-    await fireEvent.changeText(field(t('invoices.discount')), '1000');
+    await fireEvent.changeText(fields(`${t('invoices.discountField')} \\(`)[0]!, '1000');
     const total = screen.getByLabelText(new RegExp(`^${t('invoices.grandTotal')}: `));
-    expect(total.props.accessibilityLabel.replace(/\D/g, '')).toBe('9000');
+    expect(total.props.accessibilityLabel.replace(/\D/g, '')).toBe('8000');
     const discounts = screen.getByLabelText(new RegExp(`^${t('invoices.discountTotal')}: `));
-    expect(discounts.props.accessibilityLabel.replace(/\D/g, '')).toBe('1000');
+    expect(discounts.props.accessibilityLabel.replace(/\D/g, '')).toBe('2000');
+  });
+
+  it('takes the discount as an amount or a percentage, and shows the other one locked', async () => {
+    await renderWithProviders(<NewInvoiceScreen patientId="p1" />);
+    await screen.findByRole('button', { name: /Ana Berisha$/ });
+    await addFromPriceList('Filling');
+    const label = `${t('invoices.discountField')} \\(`;
+    const discounts = (): { value: string; editable: boolean }[] =>
+      fields(label).map((input) => ({ value: input.props.value, editable: input.props.editable }));
+    const type = (index: number, text: string): Promise<void> => fireEvent.changeText(fields(label)[index]!, text);
+
+    await type(1, '20');
+    expect(discounts()).toEqual([{ value: '1000', editable: false }, { value: '20', editable: true }]);
+    await type(1, '');
+    expect(discounts()).toEqual([{ value: '0', editable: true }, { value: '', editable: true }]);
+    await type(0, '1700');
+    expect(discounts()).toEqual([{ value: '1700', editable: true }, { value: '34', editable: false }]);
   });
 
   it('asks for a patient and a line before saving, with a toast', async () => {
@@ -182,6 +199,15 @@ describe('NewInvoiceScreen', () => {
     expect(fields(t('invoices.description'))).toHaveLength(1);
     expect(screen.getByRole('button', { name: /Ana Berisha$/ })).toBeOnTheScreen();
     expect(screen.getByText(new RegExp(t('invoices.fromAppointment', { date: '11/11/2026' }).slice(0, 20)))).toBeOnTheScreen();
+  });
+
+  it("remembers the visit it was made from, so the visit can open the pro-forma", async () => {
+    jest.spyOn(api.appointments, "getWithPatient").mockResolvedValue(appointment({ reasons: [{ serviceId: "s2", label: "Cleaning" }] }));
+    const create = jest.spyOn(api.invoices, "create").mockResolvedValue(invoice({ id: "i3" }));
+    await renderWithProviders(<NewInvoiceScreen appointmentId="a1" />);
+    await screen.findByDisplayValue("Cleaning");
+    await fireEvent.press(screen.getByRole("button", { name: t("common.save") }));
+    await waitFor(() => expect(create).toHaveBeenCalledWith(expect.objectContaining({ appointmentId: "a1" })));
   });
 
   it('duplicates an invoice with its lines and currency', async () => {

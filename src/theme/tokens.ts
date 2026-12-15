@@ -31,6 +31,8 @@ export const shadows = {
   focus: '0 0 0 3px rgba(67, 24, 209, 0.18)',
   // Button hover: purple on the left fading into gold on the right.
   glow: '-6px 4px 16px rgba(67, 24, 209, 0.34), 6px 4px 16px rgba(214, 160, 35, 0.46)',
+  // A button that glows at rest.
+  glowStrong: '-4px 2px 20px rgba(67, 24, 209, 0.55), 6px 2px 20px rgba(163, 68, 154, 0.5)',
   glowDanger: '0 4px 16px rgba(198, 40, 40, 0.42)',
 } as const;
 

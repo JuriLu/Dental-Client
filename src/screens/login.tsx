@@ -58,7 +58,7 @@ export function LoginScreen(): JSX.Element {
               <View style={styles.logoTile}>
                 <Icon name="dentistry" size={36} color={colors.onPrimary} />
               </View>
-              <AppText variant="display" tone="onPrimary" accessibilityRole="header">
+              <AppText variant="display" tone="onPrimary" align="center" accessibilityRole="header">
                 {t('common.appName')}
               </AppText>
               <AppText variant="body" tone="onPrimaryMuted">

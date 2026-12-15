@@ -27,13 +27,17 @@ beforeEach(() => {
 });
 
 describe('ServiceListScreen', () => {
-  it('groups services by category, with uncategorised ones last', async () => {
+  it('shows a card per service with its category, in category order, with uncategorised ones last', async () => {
     jest.spyOn(api.services, 'list').mockResolvedValue(services);
     await renderWithProviders(<ServiceListScreen />);
     expect(await screen.findByText('Cleaning')).toBeOnTheScreen();
     expect(screen.getByText('Prevention')).toBeOnTheScreen();
-    expect(screen.getByText('Restorative')).toBeOnTheScreen();
+    expect(screen.getAllByText('Restorative')).toHaveLength(2);
     expect(screen.getByText(t('services.uncategorized'))).toBeOnTheScreen();
+    const cards = screen.getAllByRole('button').map((b) => String(b.props.accessibilityLabel));
+    const order = ['Cleaning,', 'Filling,', 'Old whitening,', 'Consultation,'].map((name) => cards.findIndex((c) => c.startsWith(name)));
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(order).not.toContain(-1);
   });
 
   it('filters by search text, ignoring case and accents', async () => {
@@ -105,13 +109,5 @@ describe('ServiceListScreen', () => {
     list.mockResolvedValue(services);
     await fireEvent.press(screen.getByRole('button', { name: t('common.retry') }));
     expect(await screen.findByText('Cleaning')).toBeOnTheScreen();
-  });
-
-  it('shows column headers once on wide screens', async () => {
-    setWindowWidth(1100);
-    jest.spyOn(api.services, 'list').mockResolvedValue(services);
-    await renderWithProviders(<ServiceListScreen />);
-    await screen.findByText('Cleaning');
-    expect(screen.getAllByText(t('services.colService'))).toHaveLength(1);
   });
 });

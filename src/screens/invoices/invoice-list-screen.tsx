@@ -3,11 +3,14 @@ import { useState, type JSX } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { AppText, Button, Card, Chip, EmptyState, InfoBanner, SegmentedControl, TextField } from '@/components';
+import { AppText, Button, Card, Chip, EmptyState, InfoBanner, SegmentedControl, SelectionToolbar, TextField } from '@/components';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import { useInvoices } from '@/hooks/use-invoices';
+import { useDeleteInvoices, useInvoices } from '@/hooks/use-invoices';
+import { useSelection } from '@/hooks/use-selection';
 import { errorMessageKey } from '@/lib/api';
+import { confirmAsync } from '@/lib/confirm';
+import { toast } from '@/lib/toast/toast-center';
 import { groupDuplicates } from '@/lib/invoices/group-duplicates';
 import type { InvoiceFilters } from '@/lib/invoices/invoice-list';
 import { colors, layout, radius, spacing } from '@/theme';
@@ -27,15 +30,29 @@ export function InvoiceListScreen(): JSX.Element {
   const [currency, setCurrency] = useState<InvoiceFilters['currency']>('all');
   const q = useDebouncedValue(search, SEARCH_DELAY_MS);
   const list = useInvoices({ q, status, currency });
+  const removeMany = useDeleteInvoices();
 
   const invoices = list.data?.invoices ?? [];
   const total = list.data?.total ?? null;
   const groups = groupDuplicates(invoices);
   const filtered = q.trim() !== '' || status !== 'all' || currency !== 'all';
   const padding = medium ? spacing.lg : spacing.md;
+  const selection = useSelection(invoices.map((i) => i.id));
 
   const openNew = (): void => router.push('/invoices/new');
   const openInvoice = (invoice: Invoice): void => router.push({ pathname: '/invoices/[id]', params: { id: invoice.id } });
+
+  async function deleteSelected(): Promise<void> {
+    const chosen = invoices.filter((invoice) => selection.has(invoice.id)).map(({ id, patientId }) => ({ id, patientId }));
+    if (!(await confirmAsync(t('invoices.bulkDeleteConfirm', { count: chosen.length }), t('common.delete')))) return;
+    const { deleted, failed } = await removeMany.mutateAsync(chosen);
+    if (deleted.length > 0) toast.success(t('invoices.bulkDeleted', { count: deleted.length }));
+    if (failed.length === 0) {
+      selection.exit();
+      return;
+    }
+    toast.error(`${t('invoices.bulkFailed', { count: failed.length })} ${t(errorMessageKey(failed[0]?.error))}`);
+  }
 
   const header = (
     <View style={styles.header}>
@@ -73,11 +90,16 @@ export function InvoiceListScreen(): JSX.Element {
           <Chip key={s} label={t(`invoiceStatus.${s}`)} selected={status === s} onPress={() => setStatus(s)} />
         ))}
       </View>
-      {total !== null && !list.isPending ? (
-        <AppText variant="caption" tone="muted">
-          {t('invoices.total', { count: total })}
-        </AppText>
-      ) : null}
+      <View style={styles.meta}>
+        {total !== null && !list.isPending ? (
+          <AppText variant="caption" tone="muted">
+            {t('invoices.total', { count: total })}
+          </AppText>
+        ) : null}
+        {invoices.length > 0 ? (
+          <SelectionToolbar selection={selection} deleting={removeMany.isPending} onDelete={() => void deleteSelected()} />
+        ) : null}
+      </View>
       {list.isError && invoices.length > 0 ? <InfoBanner tone="danger" message={t(errorMessageKey(list.error))} /> : null}
     </View>
   );
@@ -123,6 +145,7 @@ export function InvoiceListScreen(): JSX.Element {
       keyExtractor={(group) => group.invoice.id}
       contentContainerStyle={[styles.content, { padding, maxWidth: layout.maxContentWidth }]}
       keyboardShouldPersistTaps="handled"
+      extraData={selection.active ? selection.selected.join() : null}
       refreshing={list.isRefetching && !list.isFetchingNextPage}
       onRefresh={() => void list.refetch()}
       onEndReachedThreshold={0.4}
@@ -147,7 +170,13 @@ export function InvoiceListScreen(): JSX.Element {
             medium && styles.tableRow,
             medium && index === groups.length - 1 && !footer && styles.rowCardLast,
           ]}>
-          <InvoiceGroup group={item} wide={medium} onOpen={openInvoice} />
+          <InvoiceGroup
+            group={item}
+            wide={medium}
+            isSelected={selection.active ? (invoice) => selection.has(invoice.id) : undefined}
+            onOpen={(invoice) => (selection.active ? selection.toggle(invoice.id) : openInvoice(invoice))}
+            onLongPress={(invoice) => (selection.active ? selection.toggle(invoice.id) : selection.begin(invoice.id))}
+          />
         </View>
       )}
       ItemSeparatorComponent={medium ? TableSeparator : CardSeparator}
@@ -170,6 +199,7 @@ const styles = StyleSheet.create({
   toolbar: { gap: spacing.ms },
   toolbarWide: { flexDirection: 'row', alignItems: 'flex-end' },
   search: { flex: 1 },
+  meta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.ms },
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.ms },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   loader: { paddingVertical: spacing.xl },

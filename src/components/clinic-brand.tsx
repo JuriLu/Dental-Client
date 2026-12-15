@@ -9,7 +9,7 @@ import { colors, radius, spacing } from '@/theme';
 import { AppText } from './app-text';
 import { Icon } from './icon';
 
-/** The clinic's own logo and name; the ManaDent mark until they are set (or loaded). */
+/** The clinic's own logo and name; the generic tooth mark until they are set (or loaded). */
 export function ClinicBrand(): JSX.Element {
   const { t } = useTranslation();
   const clinic = useClinic();

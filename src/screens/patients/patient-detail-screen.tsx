@@ -165,7 +165,6 @@ function PatientDetail({ patient }: PatientDetailProps): JSX.Element {
           <Button
             title={t('patients.newProforma')}
             icon="receipt_long"
-            variant="outline"
             onPress={() => router.push({ pathname: '/invoices/new', params: { patientId: patient.id } }, { withAnchor: true })}
           />
           <Button

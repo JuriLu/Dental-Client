@@ -1,4 +1,4 @@
-# ManaDent — client
+# Saranda Dental Center — client
 
 Dental clinic administration app for **Android (APK)** and **web**, built from one codebase with Expo SDK 58 and Expo Router.
 See [PLAN.md](PLAN.md) for scope, decisions and phases. The API contract lives in `../Dental-Server/openapi.yaml`.
@@ -6,8 +6,8 @@ See [PLAN.md](PLAN.md) for scope, decisions and phases. The API contract lives i
 ## Run it locally
 
 ```bash
-# 1. Mock API (in ../Dental-Server)
-npm install && npm start          # http://localhost:3001/api · docs at http://localhost:3001/docs
+# 1. API (in ../Dental-Server; see its README for .env and the first login)
+npm install && npm run api:dev    # http://localhost:3002/api
 
 # 2. This app
 npm install
@@ -15,7 +15,7 @@ cp .env.example .env.local        # set EXPO_PUBLIC_API_URL (see the comments in
 npx expo start                    # press w for web, a for an Android emulator
 ```
 
-Demo login: `admin@manadent.local` / `admin123` (shown on the login screen in development).
+Sign in with the login made by `npm run admin:create` in the server.
 
 ### Testing on an Android phone
 
@@ -23,8 +23,8 @@ With the phone and the PC on the same Wi-Fi, run the API and `npx expo start`, t
 In development, a `localhost` API address is replaced by the address of the PC serving the app, so no setting is needed.
 If it still cannot connect:
 
-- Allow Node.js through Windows Firewall for your (private) network; the API listens on port 3001.
-- Or connect by USB with USB debugging on: `adb reverse tcp:3001 tcp:3001` and `adb reverse tcp:8081 tcp:8081`, then `npx expo start --localhost`.
+- Allow Node.js through Windows Firewall for your (private) network; the API listens on port 3002.
+- Or connect by USB with USB debugging on: `adb reverse tcp:3002 tcp:3002` and `adb reverse tcp:8081 tcp:8081`, then `npx expo start --localhost`.
 - An APK has no dev server: set `EXPO_PUBLIC_API_URL` to the PC's LAN address before building.
 
 ### Why the first start is slow in development

@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
-import { api, NetworkError } from '@/lib/api';
+import { api, ConflictError, NetworkError } from '@/lib/api';
+import { confirmAsync } from '@/lib/confirm';
 import { patient } from '@/test/fixtures';
 import { t } from '@/test/i18n';
 import { resetAuth, routerMock } from '@/test/mocks';
@@ -10,12 +11,14 @@ import { renderWithProviders, setWindowWidth } from '@/test/render';
 import { PatientListScreen } from './patient-list-screen';
 
 jest.mock('expo-router', () => jest.requireActual('@/test/router-module'));
+jest.mock('@/lib/confirm', () => ({ confirmAsync: jest.fn() }));
 jest.mock('@/lib/auth/auth-context', () => jest.requireActual('@/test/auth-module'));
 
 const ana = patient({ id: 'p1', firstName: 'Ana', lastName: 'Berisha' });
 const bora = patient({ id: 'p2', code: 'P-0002', firstName: 'Bora', lastName: 'Kola', allergies: { has: true, details: 'Latex' } });
 
 beforeEach(() => {
+  jest.mocked(confirmAsync).mockResolvedValue(true);
   resetAuth();
   setWindowWidth(390);
 });
@@ -90,5 +93,55 @@ describe('PatientListScreen', () => {
     await renderWithProviders(<PatientListScreen />);
     await screen.findByText('Ana Berisha');
     expect(screen.getByText(t('patients.colContact'))).toBeOnTheScreen();
+  });
+
+  it('selects several patients and deletes them together', async () => {
+    jest.spyOn(api.patients, 'listPage').mockResolvedValue({ items: [ana, bora], total: 2 });
+    const remove = jest.spyOn(api.patients, 'remove').mockResolvedValue(undefined);
+    await renderWithProviders(<PatientListScreen />);
+    await screen.findByText('Ana Berisha');
+    await fireEvent.press(screen.getByRole('button', { name: t('common.select') }));
+    await fireEvent.press(screen.getByRole('checkbox', { name: /Ana Berisha/ }));
+    await fireEvent.press(screen.getByRole('checkbox', { name: /Bora Kola/ }));
+    expect(routerMock.push).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: t('common.deleteSelected', { count: 2 }) }));
+    await waitFor(() => expect(remove).toHaveBeenCalledTimes(2));
+    expect(remove).toHaveBeenCalledWith('p1');
+    expect(remove).toHaveBeenCalledWith('p2');
+  });
+
+  it('keeps going when one patient cannot be deleted', async () => {
+    jest.spyOn(api.patients, 'listPage').mockResolvedValue({ items: [ana, bora], total: 2 });
+    const remove = jest.spyOn(api.patients, 'remove').mockImplementation(async (id: string) => {
+      if (id === 'p1') throw new ConflictError('has history');
+    });
+    await renderWithProviders(<PatientListScreen />);
+    await screen.findByText('Ana Berisha');
+    await fireEvent.press(screen.getByRole('button', { name: t('common.select') }));
+    await fireEvent.press(screen.getByRole('checkbox', { name: /Ana Berisha/ }));
+    await fireEvent.press(screen.getByRole('checkbox', { name: /Bora Kola/ }));
+    await fireEvent.press(screen.getByRole('button', { name: t('common.deleteSelected', { count: 2 }) }));
+    await waitFor(() => expect(remove).toHaveBeenCalledTimes(2));
+  });
+
+  it('deletes nothing when the question is declined', async () => {
+    jest.mocked(confirmAsync).mockResolvedValue(false);
+    jest.spyOn(api.patients, 'listPage').mockResolvedValue({ items: [ana], total: 2 });
+    const remove = jest.spyOn(api.patients, 'remove').mockResolvedValue(undefined);
+    await renderWithProviders(<PatientListScreen />);
+    await screen.findByText('Ana Berisha');
+    await fireEvent.press(screen.getByRole('button', { name: t('common.select') }));
+    await fireEvent.press(screen.getByRole('checkbox', { name: /Ana Berisha/ }));
+    await fireEvent.press(screen.getByRole('button', { name: t('common.deleteSelected', { count: 1 }) }));
+    expect(remove).not.toHaveBeenCalled();
+  });
+
+  it('starts selecting when a row is pressed and held', async () => {
+    jest.spyOn(api.patients, 'listPage').mockResolvedValue({ items: [ana, bora], total: 2 });
+    await renderWithProviders(<PatientListScreen />);
+    await fireEvent(await screen.findByRole('button', { name: /Ana Berisha/ }), 'longPress');
+    expect(screen.getByRole('checkbox', { name: /Ana Berisha/ })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /Bora Kola/ })).not.toBeChecked();
+    expect(screen.getByRole('button', { name: t('common.deleteSelected', { count: 1 }) })).toBeOnTheScreen();
   });
 });

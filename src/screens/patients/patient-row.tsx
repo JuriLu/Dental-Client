@@ -2,7 +2,7 @@ import type { JSX } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { AppText, Avatar, Badge, Icon } from '@/components';
+import { AppText, Avatar, Badge, Icon, SelectMark } from '@/components';
 import { ageOn, fullName } from '@/lib/patients/patient-utils';
 import { colors, layout, spacing } from '@/theme';
 import type { Patient } from '@/types/api';
@@ -11,7 +11,11 @@ type PatientRowProps = {
   patient: Patient;
   /** Table columns (patient | age | phone | source | status) on wide screens; a card on phones. */
   wide: boolean;
+  /** Given while selecting: the row shows a tick box and is a checkbox. */
+  selection?: { selected: boolean };
   onPress: () => void;
+  /** Press and hold: starts selecting with this row picked. */
+  onLongPress?: () => void;
 };
 
 export function PatientStatusBadge({ status }: { status: Patient['status'] }): JSX.Element {
@@ -19,7 +23,7 @@ export function PatientStatusBadge({ status }: { status: Patient['status'] }): J
   return <Badge label={t(`common.${status}`)} tone={status === 'active' ? 'success' : 'neutral'} />;
 }
 
-export function PatientRow({ patient, wide, onPress }: PatientRowProps): JSX.Element {
+export function PatientRow({ patient, wide, selection, onPress, onLongPress }: PatientRowProps): JSX.Element {
   const { t } = useTranslation();
   const name = fullName(patient);
   const age = ageOn(patient.birthDate);
@@ -27,11 +31,13 @@ export function PatientRow({ patient, wide, onPress }: PatientRowProps): JSX.Ele
 
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={selection ? 'checkbox' : 'button'}
       accessibilityLabel={`${name}, ${patient.code}`}
+      accessibilityState={selection ? { checked: selection.selected } : undefined}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-      <Avatar name={name} photoUrl={patient.photoUrl} size={40} />
+      onLongPress={onLongPress}
+      style={({ pressed }) => [styles.row, (pressed || selection?.selected) && styles.pressed]}>
+      {selection ? <SelectMark selected={selection.selected} size={40} /> : <Avatar name={name} photoUrl={patient.photoUrl} size={40} />}
       <View style={styles.name}>
         <View style={styles.nameLine}>
           <AppText variant="bodyStrong" numberOfLines={1} style={styles.shrink}>

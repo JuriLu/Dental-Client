@@ -1,17 +1,18 @@
 import { useState, type JSX } from 'react';
-import { ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Modal, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { AppText, Button, Icon, InfoBanner, TextField } from '@/components';
-import { hoverEffect, hoverTransition } from '@/components/interaction';
+import { AppText, Button, CardGrid, Icon, InfoBanner, TextField } from '@/components';
 import { useServiceNames } from '@/hooks/use-service-names';
 import { useServices } from '@/hooks/use-services';
 import { errorMessageKey } from '@/lib/api';
 import { intlLocales } from '@/lib/i18n/format';
 import { useFormatters } from '@/lib/i18n/use-formatters';
 import { filterServices } from '@/lib/services/service-list';
-import { colors, radius, spacing } from '@/theme';
+import { colors, layout, radius, spacing } from '@/theme';
 import type { Currency, Service } from '@/types/api';
+
+import { ServiceCard } from '../services/service-card';
 
 type ServicePickerProps = {
   visible: boolean;
@@ -21,7 +22,7 @@ type ServicePickerProps = {
 };
 
 /**
- * Full-screen list of the active services, priced in the invoice currency. Shown at once, no search needed; a tap adds
+ * Full-screen grid of the active services, priced in the invoice currency. Shown at once, no search needed; a tap adds
  * the service and keeps the list open, so several can be added in a row.
  */
 export function ServicePicker({ visible, currency, onPick, onClose }: ServicePickerProps): JSX.Element {
@@ -66,84 +67,70 @@ function ServicePickerList({ currency, onPick, onClose }: ServicePickerListProps
         />
       </View>
       {services.isError ? <InfoBanner tone="danger" message={t(errorMessageKey(services.error))} /> : null}
-      <FlatList
-        data={shown}
-        keyExtractor={(service) => service.id}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.listContent}
-        ListEmptyComponent={
-          services.isPending ? (
-            <ActivityIndicator color={colors.primary} style={styles.loader} />
-          ) : (
-            <AppText tone="muted" align="center" style={styles.loader}>
-              {t('invoices.priceListEmpty')}
-            </AppText>
-          )
-        }
-        renderItem={({ item }) => {
-          const name = names.service(item);
-          const price = fmt.money(item.prices[currency], currency);
-          const count = added[item.id] ?? 0;
-          return (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${name}, ${price}`}
-              onPress={() => {
-                onPick(item);
-                setAdded((prev) => ({ ...prev, [item.id]: (prev[item.id] ?? 0) + 1 }));
-              }}
-              style={(state) => [styles.item, hoverTransition, hoverEffect(state)]}>
-              <View style={styles.flex}>
-                <AppText variant="bodyStrong" numberOfLines={2}>
-                  {name}
-                </AppText>
-                {item.category ? (
-                  <AppText variant="caption" tone="muted" numberOfLines={1}>
-                    {item.category}
-                  </AppText>
-                ) : null}
-              </View>
-              <AppText variant="bodyStrong" tone="primary">
-                {price}
-              </AppText>
-              {count > 0 ? (
-                <View style={styles.count}>
-                  <AppText variant="label" tone="onPrimary">
-                    {count}
-                  </AppText>
-                </View>
-              ) : (
-                <Icon name="add_circle" size={22} color={colors.primary} />
-              )}
-            </Pressable>
-          );
-        }}
-      />
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.listContent}>
+        {services.isPending ? (
+          <ActivityIndicator color={colors.primary} style={styles.loader} />
+        ) : shown.length === 0 ? (
+          <AppText tone="muted" align="center" style={styles.loader}>
+            {t('invoices.priceListEmpty')}
+          </AppText>
+        ) : (
+          <CardGrid>
+            {shown.map((service) => (
+              <ServiceCard
+                key={service.id}
+                name={names.service(service)}
+                category={service.category}
+                price={fmt.money(service.prices[currency], currency)}
+                onPress={() => {
+                  onPick(service);
+                  setAdded((prev) => ({ ...prev, [service.id]: (prev[service.id] ?? 0) + 1 }));
+                }}
+                corner={<AddedMark count={added[service.id] ?? 0} />}
+              />
+            ))}
+          </CardGrid>
+        )}
+      </ScrollView>
     </View>
   );
 }
 
+/** A plus until the service is added, then how many times it was. */
+function AddedMark({ count }: { count: number }): JSX.Element {
+  if (count === 0) {
+    return (
+      <View style={styles.mark}>
+        <Icon name="add_circle" size={24} color={colors.primary} />
+      </View>
+    );
+  }
+  return (
+    <View style={styles.count}>
+      <AppText variant="label" tone="onPrimary">
+        {count}
+      </AppText>
+    </View>
+  );
+}
+
+/** One centred column for the title, the search field and the cards. */
+const column = { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', paddingHorizontal: spacing.md } as const;
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   sheet: { flex: 1, backgroundColor: colors.background },
-  sheetHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md },
-  sheetSearch: { paddingHorizontal: spacing.md, paddingBottom: spacing.sm },
-  listContent: { paddingHorizontal: spacing.md, paddingBottom: spacing.xxl, gap: spacing.sm },
+  sheetHeader: { ...column, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.md },
+  sheetSearch: { ...column, paddingBottom: spacing.sm },
+  // The top padding leaves room for a card to lift and glow without being cut off under the search field.
+  listContent: { ...column, paddingTop: spacing.md, paddingBottom: spacing.xxl },
+  // A press on the mark is a press on the card.
+  mark: { pointerEvents: 'none' },
   loader: { paddingVertical: spacing.xl },
-  item: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.ms,
-    padding: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderCurve: 'continuous',
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
   count: {
-    minWidth: 22,
-    height: 22,
+    pointerEvents: 'none',
+    minWidth: 24,
+    height: 24,
     paddingHorizontal: spacing.xs,
     alignItems: 'center',
     justifyContent: 'center',

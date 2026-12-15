@@ -1,4 +1,4 @@
-# ManaDent — Front-end Plan
+# Saranda Dental Center — Front-end Plan
 
 Status: **approved decisions recorded** · 2026-12-11
 Scope of this folder: **front-end only** (web + Android from one codebase). The API lives in `../Dental-Server`.
@@ -7,7 +7,7 @@ Scope of this folder: **front-end only** (web + Android from one codebase). The 
 
 | Topic | Decision |
 |---|---|
-| App name | **ManaDent** (our own brand, not copied from the references) |
+| App name | **Saranda Dental Center** (renamed 2026-12-14; was ManaDent, still used in internal identifiers) |
 | Targets | **Web + Android APK.** iOS is ruled out (no Apple Developer account); an iPhone can still use the web app in Safari. |
 | Framework | **Expo (React Native) + Expo Router + TypeScript** |
 | Look | **Purple gradient** from the mobile references |
@@ -16,6 +16,9 @@ Scope of this folder: **front-end only** (web + Android from one codebase). The 
 | Backend for now | **json-server mock with an OpenAPI contract**, in `../Dental-Server` (done, see §6) |
 | VAT on pro-forma | Not in v1 (totals + discounts only). Can be added later as a per-invoice tax %. |
 | Web vs mobile split | As proposed in §4 unless you say otherwise |
+| Release order (2026-12-14) | **Real backend (MongoDB) before going online**; first public release is **`1.0.0`** |
+| Web hosting | **Cloudflare Pages** (free, HTTPS, no expiry); deploys from `master` via GitHub Actions after tests pass |
+| Android updates | **EAS Update** over the air for JS changes; a new APK only for native changes |
 
 ---
 
@@ -277,22 +280,36 @@ treatments become lines). "Expired" is shown from the date, not stored. Needs mo
 - Invoice list (global + per patient) with status and currency filters
 - **Done when:** you can produce a correct PDF in ALL and in EUR for a real patient on web and Android, and reopening an old invoice shows the same numbers even after prices change.
 
-### Phase 6 — Polish & ship (2–3 days)
+> **Order changed (decided 2026-12-14):** the real backend (formerly Phase 7) is done **before** Polish & ship, because
+> the json-server mock cannot go online: its tokens can be forged, passwords are plain text and `db.json` would be wiped
+> on a free host. Real patient data only goes online on the real backend. The first public release is **`1.0.0`**.
+
+### Phase 6 — Real backend (`Dental-Server` moves to MongoDB)
+- Implement `openapi.yaml` with Node + MongoDB Atlas (free M0, EU region), with hashed passwords and signed tokens
+- Server-side validation of every request body against the contract (blocks NoSQL operator injection such as `{"$gt": ""}`)
+- Locked-down CORS (only the web app's origin), HTTPS only, no plain-text secrets in the repo
+- Point `EXPO_PUBLIC_API_URL` at it; no screen changes expected. Production builds drop cleartext HTTP (`usesCleartextTraffic`)
+- Upload patient photos and logos to the server (or object storage) instead of base64
+- Free host for the Node API to be chosen at the start of this phase
+- Optional: move PDF generation server-side if invoices should be archived/emailed
+
+### Phase 7 — Polish & ship (release `1.0.0`)
 - Empty/loading/error states, success dialogs, confirm-before-delete, form autosave on the wizard
 - Complete Italian and Albanian translations, with a check that no key is missing
 - App icon, splash, web manifest (also lets an iPhone add the web app to its home screen)
 - Accessibility pass (labels, contrast, touch targets ≥ 44 px)
-- Builds: web deploy · Android APK (signed with an EAS-managed keystore; keep it, since updates need the same key)
-- Short `README.md`: how to run, build, and install each target
-- **Done when:** both install paths are documented and verified on your devices.
+- **Web hosting: Cloudflare Pages** (`*.pages.dev`, automatic HTTPS). Security headers in `public/_headers`
+  (HSTS, CSP, nosniff, Referrer-Policy, Permissions-Policy, COOP, `frame-ancestors 'none'`), `noindex` + `robots.txt`
+- **CI/CD (GitHub Actions):** PRs run `npm run check` + build; a push/merge to `master` runs the checks and, only if
+  green, deploys the web app and publishes an EAS Update to the `production` channel. `master` is protected (checks required)
+- **Android:** `expo-updates` + `runtimeVersion`; one production APK built on EAS (EAS-managed keystore — keep it, updates
+  need the same key). JS-only changes arrive over the air; native changes need a new APK
+- **Security scanning:** Dependabot, `npm audit` in CI, secret scanning, CodeQL if available; OWASP ZAP baseline +
+  Mozilla Observatory against a preview URL. XSS tests for user input in the UI and the invoice PDF
+- Short `README.md`: how to run, build, install and update each target
+- **Done when:** both install paths are documented and verified on your devices, and `1.0.0` is tagged and live.
 
-### Phase 7 — Real backend (when `Dental-Server` moves to MongoDB)
-- Implement `openapi.yaml` with Node + MongoDB Atlas (free M0), with hashed passwords and signed tokens
-- Point `EXPO_PUBLIC_API_URL` at it; no screen changes expected
-- Upload patient photos and logos to the server (or object storage) instead of base64
-- Optional: move PDF generation server-side if invoices should be archived/emailed
-
-**Rough total for v1 front-end:** ~3–4 weeks of focused work (Phases 1–6).
+**Rough total for v1 front-end:** ~3–4 weeks of focused work (Phases 1–5 and 7).
 
 ---
 

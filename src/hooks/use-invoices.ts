@@ -10,6 +10,7 @@ import {
 } from '@tanstack/react-query';
 
 import { api } from '@/lib/api';
+import { deleteAll, type BulkResult } from '@/lib/selection/delete-all';
 import { queryKeys } from '@/lib/api/query-client';
 import { dayKey } from '@/lib/appointments/schedule';
 import { invoiceListQuery, type InvoiceFilters } from '@/lib/invoices/invoice-list';
@@ -46,6 +47,17 @@ export function useInvoice(id: string): UseQueryResult<Invoice, Error> {
     queryKey: queryKeys.invoices.detail(id),
     queryFn: ({ signal }) => api.invoices.get(id, signal),
     enabled: id !== '',
+  });
+}
+
+/** The pro-forma made from a visit (`null` when there is none). Waits while `appointmentId` is empty. */
+export function useAppointmentInvoice(appointmentId: string): UseQueryResult<Invoice | null, Error> {
+  return useQuery({
+    queryKey: queryKeys.invoices.ofAppointment(appointmentId),
+    // Checked here too: a server that ignored the filter would otherwise hand back someone else's pro-forma.
+    queryFn: async ({ signal }) =>
+      (await api.invoices.list({ appointmentId, _limit: 1 }, signal)).find((invoice) => invoice.appointmentId === appointmentId) ?? null,
+    enabled: appointmentId !== '',
   });
 }
 
@@ -110,6 +122,20 @@ export function useSetInvoiceLanguage(): UseMutationResult<Invoice, Error, { id:
     onSuccess: (invoice) => {
       queryClient.setQueryData(queryKeys.invoices.detail(invoice.id), invoice);
       return refreshInvoices(queryClient, invoice.patientId);
+    },
+  });
+}
+
+export type InvoiceRef = { id: string; patientId: string };
+
+/** Deletes several pro-formas at once; refusals are reported, not thrown. */
+export function useDeleteInvoices(): UseMutationResult<BulkResult<InvoiceRef>, Error, InvoiceRef[]> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (invoices: InvoiceRef[]) => deleteAll(invoices, ({ id }) => api.invoices.remove(id)),
+    onSuccess: ({ deleted }) => {
+      for (const { id } of deleted) queryClient.removeQueries({ queryKey: queryKeys.invoices.detail(id) });
+      return refreshInvoices(queryClient, ...deleted.map(({ patientId }) => patientId));
     },
   });
 }
