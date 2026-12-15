@@ -89,7 +89,8 @@ export function PatientListScreen(): JSX.Element {
               { value: 'inactive', label: t('common.inactive') },
             ]}
           />
-          <Button title={t('patients.newPatient')} icon="person_add" onPress={openNew} />
+          {/* On a phone the label would push the button onto its own row; icon-only keeps it beside the filter. */}
+          <Button title={t('patients.newPatient')} icon="person_add" iconOnly={!medium} onPress={openNew} />
         </View>
       </View>
       <View style={styles.meta}>

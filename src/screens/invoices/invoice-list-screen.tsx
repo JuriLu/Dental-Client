@@ -81,7 +81,8 @@ export function InvoiceListScreen(): JSX.Element {
               { value: 'EUR', label: 'EUR' },
             ]}
           />
-          <Button title={t('invoices.newInvoice')} icon="add" onPress={openNew} />
+          {/* On a phone the label would push the button onto its own row; icon-only keeps it beside the filter. */}
+          <Button title={t('invoices.newInvoice')} icon="add" iconOnly={!medium} onPress={openNew} />
         </View>
       </View>
       <View style={styles.chips} accessibilityLabel={t('invoices.filterStatus')}>
