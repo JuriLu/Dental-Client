@@ -29,5 +29,6 @@ Start here. Rules for how this folder is maintained are in [INSTRUCTIONS.md](./I
 | [DMS-0006](../../Dental-Server/docs/tickets/DMS-0006_Real_Backend_With_MongoDB.md) | Real Backend With MongoDB (phase 6), documented in the server repository: **in progress** | — | 2026-12-14 |
 | [DMS-0012](./tickets/DMS-0012_Release_Prep_Hosted_API_Https_And_Jpeg_Photos.md) | Release Prep: Hosted API, HTTPS Only And JPEG Photos (start of phase 7) | 1.0.0 | 2026-12-15 |
 | [DMS-0013](./tickets/DMS-0013_Web_Security_Headers_Manifest_And_Noindex.md) | Web Security Headers, Manifest And Noindex (phase 7) | 1.0.1 | 2026-12-15 |
+| [DMS-0014](./tickets/DMS-0014_Over_The_Air_Updates_With_Expo_Updates.md) | Over-The-Air Updates With expo-updates (phase 7) | 1.0.2 | 2026-12-15 |
 
 > New ticket: create `tickets/DMS-<number>_<Description>.md`, add a row above, add a `CHANGELOG.md` entry.
