@@ -3,6 +3,42 @@
 Versions follow [Semantic Versioning](https://semver.org); rules in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) §6.
 Newest first. Types: `feature`, `bugfix`, `hotfix`, `breaking`, `chore`.
 
+## 1.1.2 — 2026-12-18 — DMS-0017 — chore
+Documentation only: sprint process and Sprint-0 plan; key format `DMS-<4 digits>-SP-<n>`; branch names `<FE|BE>/<type>/<key>`
+created from `develop`; commit messages `feat|fix|patch(area): …`; pull requests go to `develop`, releases to `master`.
+
+## 1.1.1 — 2026-12-15 — hotfix
+The app version is shown under "Developed by JL · 2026" (More screen on phones, sidebar on web). Also the first real test
+of the over-the-air update and of the "Updated to version …" toast. No ticket key (owner decision).
+
+## 1.1.0 — 2026-12-15 — DMS-0016 — feature
+The app shows "Updated to version x.y.z" the first time it opens after an update (Android and web). On phones the
+"New" buttons read "New" + an icon (person / receipt) instead of an icon alone. On web the "?" help popup stays open
+1 s after the pointer leaves, and hovering the red allergy triangle in the patient list shows "Allergies: …". A patient
+that cannot be deleted now reports it with a toast instead of a banner in the page. JavaScript only: arrives over the air.
+
+## 1.0.3 — 2026-12-15 — DMS-0015 — bugfix
+The app icon, splash screen, Android themed icon and web/home-screen icons are now the clinic's dental-tools logo (they
+were still the Expo template icon). On phones the "New patient" and "New pro-forma" buttons are icon-only so they sit
+on the same row as the filter instead of wrapping below it. A new APK is needed to see the icons; the buttons arrive
+as an over-the-air update.
+
+## 1.0.2 — 2026-12-15 — DMS-0014 — chore
+Android builds can now receive over-the-air updates (`expo-updates`): JavaScript and asset changes reach an installed
+app without a new APK. `preview` and `production` builds listen to the channel of the same name. Runtime version `1`
+(raised by hand only when native code changes). No change to app behaviour.
+
+## 1.0.1 — 2026-12-15 — DMS-0013 — chore
+Web hardening for the live site (`https://sdc-management.saranda-dental-center.workers.dev`): security headers
+(CSP, HSTS, nosniff, frame blocking, referrer and permissions policies), `noindex` + `robots.txt`, web manifest and
+iPhone home-screen icon, long caching for hashed files. No change to app behaviour.
+
+## 1.0.0 — 2026-12-15 — DMS-0012 — feature
+First release version. The app uses the hosted API (`https://manadent-api.onrender.com/api`) in preview and production
+builds. While the free server wakes up (about a minute) a "Starting the server…" notice shows, and requests wait up to
+75 s. Outside development the API address must be HTTPS and Android cleartext traffic is off in preview/production
+builds. Patient photos are saved as JPEG (logo and signature stay PNG). Expo SDK 58 patch updates (expo 58.1.3).
+
 ## 0.10.0 — 2026-12-15 — DMS-0011-1 — feature
 A visit now links to its pro-forma: once one is made from it, the button reads **Open pro-forma** and goes straight there
 (pro-formas made before this have no link). Patients and pro-formas can be **selected and deleted together**: an

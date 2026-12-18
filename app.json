@@ -2,7 +2,7 @@
   "expo": {
     "name": "Saranda Dental Center",
     "slug": "manadent",
-    "version": "0.10.0",
+    "version": "1.1.2",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "manadent",
@@ -52,14 +52,6 @@
           }
         }
       ],
-      [
-        "expo-build-properties",
-        {
-          "android": {
-            "usesCleartextTraffic": true
-          }
-        }
-      ],
       "expo-sharing"
     ],
     "experiments": {
@@ -71,6 +63,10 @@
         "projectId": "51c370d6-ca50-45c6-81af-a1792ce871f3"
       }
     },
-    "owner": "jurilu"
+    "owner": "jurilu",
+    "runtimeVersion": "1",
+    "updates": {
+      "url": "https://u.expo.dev/51c370d6-ca50-45c6-81af-a1792ce871f3"
+    }
   }
 }

@@ -30,13 +30,25 @@ describe('pickImageAsDataUrl', () => {
     await expect(pickImageAsDataUrl({ maxSize: 512 })).resolves.toBeNull();
   });
 
-  it('scales a large image down and returns a PNG data URL', async () => {
+  it('scales a large image down and returns a JPEG data URL', async () => {
     pick({ uri: 'file://a.jpg', width: 2000, height: 1000 });
     const fakes = fakeManipulator('QUJD');
-    await expect(pickImageAsDataUrl({ maxSize: 500 })).resolves.toBe('data:image/png;base64,QUJD');
+    await expect(pickImageAsDataUrl({ maxSize: 500 })).resolves.toBe('data:image/jpeg;base64,QUJD');
     expect(fakes.resize).toHaveBeenCalledWith({ width: 500, height: 250 });
     expect(fakes.release).toHaveBeenCalled();
     expect(fakes.imageRelease).toHaveBeenCalled();
+  });
+
+  it('compresses to JPEG by default and keeps PNG when asked (transparent logos)', async () => {
+    pick({ uri: 'file://a.jpg', width: 100, height: 80 });
+    const jpeg = fakeManipulator('QUJD');
+    await pickImageAsDataUrl({ maxSize: 512 });
+    expect(jpeg.save).toHaveBeenCalledWith({ base64: true, format: 'jpeg', compress: 0.8 });
+
+    pick({ uri: 'file://a.png', width: 100, height: 80 });
+    const png = fakeManipulator('QUJD');
+    await expect(pickImageAsDataUrl({ maxSize: 512, format: 'png' })).resolves.toBe('data:image/png;base64,QUJD');
+    expect(png.save).toHaveBeenCalledWith({ base64: true, format: 'png' });
   });
 
   it('does not upscale a small image', async () => {
@@ -53,7 +65,7 @@ describe('pickImageAsDataUrl', () => {
       .mockResolvedValue({ canceled: false, assets: [{ uri: 'file://c.jpg', width: 100, height: 80 }] } as never);
     const library = jest.spyOn(ImagePicker, 'launchImageLibraryAsync');
     fakeManipulator('QUJD');
-    await expect(pickImageAsDataUrl({ maxSize: 512, source: 'camera' })).resolves.toBe('data:image/png;base64,QUJD');
+    await expect(pickImageAsDataUrl({ maxSize: 512, source: 'camera' })).resolves.toBe('data:image/jpeg;base64,QUJD');
     expect(camera).toHaveBeenCalled();
     expect(library).not.toHaveBeenCalled();
   });

@@ -2,8 +2,11 @@ import { buildUrl } from './build-url';
 import { createApiError, NetworkError } from './errors';
 import type { HttpClient, Page, RequestOptions } from './http-client';
 
-/** Generous for a small clinic API, but finite. */
-export const REQUEST_TIMEOUT_MS = 15_000;
+/** Long enough for a sleeping free-tier host to wake up (about a minute), but finite. */
+export const REQUEST_TIMEOUT_MS = 75_000;
+
+/** A request still waiting after this long is "slow": the UI says the server is starting. */
+export const SLOW_REQUEST_MS = 4_000;
 
 export type FetchFn = (url: string, init: RequestInit) => Promise<Response>;
 
@@ -11,6 +14,8 @@ export type FetchHttpClientOptions = {
   baseUrl: string;
   /** Injected in tests. Defaults to the global `fetch`, looked up at call time. */
   fetchFn?: FetchFn;
+  /** Called with `true` when a request turns slow and `false` once no slow request is left. */
+  onSlowChange?: (slow: boolean) => void;
 };
 
 function isAbortError(error: unknown): boolean {
@@ -22,11 +27,14 @@ export class FetchHttpClient implements HttpClient {
   private readonly baseUrl: string;
   private readonly fetchFn: FetchFn;
   private token: string | null = null;
+  private readonly onSlowChange: ((slow: boolean) => void) | undefined;
   private unauthorizedHandler: (() => void) | null = null;
+  private slowCount: number = 0;
 
-  public constructor({ baseUrl, fetchFn = (url, init) => fetch(url, init) }: FetchHttpClientOptions) {
+  public constructor({ baseUrl, fetchFn = (url, init) => fetch(url, init), onSlowChange }: FetchHttpClientOptions) {
     this.baseUrl = baseUrl;
     this.fetchFn = fetchFn;
+    this.onSlowChange = onSlowChange;
   }
 
   public setAuthToken(token: string | null): void {
@@ -73,6 +81,12 @@ export class FetchHttpClient implements HttpClient {
       timedOut = true;
       controller.abort();
     }, REQUEST_TIMEOUT_MS);
+    let slow = false;
+    const slowTimer = setTimeout(() => {
+      slow = true;
+      this.slowCount += 1;
+      if (this.slowCount === 1) this.onSlowChange?.(true);
+    }, SLOW_REQUEST_MS);
     const cancel = (): void => controller.abort();
     if (signal?.aborted) controller.abort();
     signal?.addEventListener('abort', cancel);
@@ -89,6 +103,11 @@ export class FetchHttpClient implements HttpClient {
       throw new NetworkError({ cause });
     } finally {
       clearTimeout(timer);
+      clearTimeout(slowTimer);
+      if (slow) {
+        this.slowCount -= 1;
+        if (this.slowCount === 0) this.onSlowChange?.(false);
+      }
       signal?.removeEventListener('abort', cancel);
     }
   }

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { NetworkError, UnauthorizedError, ValidationError } from './errors';
-import { FetchHttpClient, type FetchFn } from './fetch-http-client';
+import { FetchHttpClient, REQUEST_TIMEOUT_MS, SLOW_REQUEST_MS, type FetchFn } from './fetch-http-client';
 
 function jsonResponse(status: number, body?: unknown): Response {
   return new Response(body === undefined ? null : JSON.stringify(body), {
@@ -66,9 +66,41 @@ describe('FetchHttpClient', () => {
     );
     const client = new FetchHttpClient({ baseUrl: 'http://api.test', fetchFn });
     const failure = expect(client.request('/slow')).rejects.toBeInstanceOf(NetworkError);
-    await vi.advanceTimersByTimeAsync(15_000);
+    await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS);
     await failure;
     vi.useRealTimers();
+  });
+
+  it('reports a slow request once, and again as not slow when it ends', async () => {
+    vi.useFakeTimers();
+    const resolvers: ((response: Response) => void)[] = [];
+    const fetchFn = vi.fn<FetchFn>(() => new Promise((resolve) => resolvers.push(resolve)));
+    const onSlowChange = vi.fn();
+    const client = new FetchHttpClient({ baseUrl: 'http://api.test', fetchFn, onSlowChange });
+    const first = client.request('/a');
+    const second = client.request('/b');
+    await vi.advanceTimersByTimeAsync(SLOW_REQUEST_MS - 1);
+    expect(onSlowChange).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(onSlowChange.mock.calls).toEqual([[true]]);
+    resolvers[0]!(jsonResponse(200, {}));
+    await first;
+    expect(onSlowChange).toHaveBeenCalledTimes(1);
+    resolvers[1]!(jsonResponse(200, {}));
+    await second;
+    expect(onSlowChange.mock.calls).toEqual([[true], [false]]);
+    vi.useRealTimers();
+  });
+
+  it('does not report a request that answers quickly', async () => {
+    const onSlowChange = vi.fn();
+    const client = new FetchHttpClient({
+      baseUrl: 'http://api.test',
+      fetchFn: async () => jsonResponse(200, {}),
+      onSlowChange,
+    });
+    await client.request('/a');
+    expect(onSlowChange).not.toHaveBeenCalled();
   });
 
   it('sends a JSON body and the bearer token', async () => {
