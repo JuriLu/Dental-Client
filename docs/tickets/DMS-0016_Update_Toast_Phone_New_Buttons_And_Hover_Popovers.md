@@ -42,3 +42,4 @@ Five owner requests after testing the 1.0.3 APK: (1) a toast the first time the 
 
 ## 6. Open points / follow-ups
 - The first toast appears on the update after this one (this version only records the version).
+- **Follow-up DMS-0016-1 (bugfix, found after merge):** the first over-the-air bundle was exported without `EXPO_PUBLIC_API_URL` (`eas.json` `env` applies to builds, not to `eas update`), so it contained `http://localhost:3002/api`; release builds refuse that at start-up and the app rolled back to the embedded build. Republished with the variable set and the bundle checked. The permanent fix (EAS environment variable and a guard) is DMS-0018 in Sprint-0.

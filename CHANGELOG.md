@@ -3,6 +3,10 @@
 Versions follow [Semantic Versioning](https://semver.org); rules in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) §6.
 Newest first. Types: `feature`, `bugfix`, `hotfix`, `breaking`, `chore`.
 
+## 1.1.2 — 2026-12-18 — DMS-0017 — chore
+Documentation only: sprint process and Sprint-0 plan; key format `DMS-<4 digits>-SP-<n>`; branch names `<FE|BE>/<type>/<key>`
+created from `develop`; commit messages `feat|fix|patch(area): …`; pull requests go to `develop`, releases to `master`.
+
 ## 1.1.1 — 2026-12-15 — hotfix
 The app version is shown under "Developed by JL · 2026" (More screen on phones, sidebar on web). Also the first real test
 of the over-the-air update and of the "Updated to version …" toast. No ticket key (owner decision).

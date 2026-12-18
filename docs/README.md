@@ -32,5 +32,6 @@ Start here. Rules for how this folder is maintained are in [INSTRUCTIONS.md](./I
 | [DMS-0014](./tickets/DMS-0014_Over_The_Air_Updates_With_Expo_Updates.md) | Over-The-Air Updates With expo-updates (phase 7) | 1.0.2 | 2026-12-15 |
 | [DMS-0015](./tickets/DMS-0015_Clinic_Logo_App_Icon_And_Phone_List_Toolbar.md) | Clinic Logo App Icon And Phone List Toolbar (phase 7) | 1.0.3 | 2026-12-15 |
 | [DMS-0016](./tickets/DMS-0016_Update_Toast_Phone_New_Buttons_And_Hover_Popovers.md) | Update Toast, Phone New Buttons And Hover Popovers (phase 7) | 1.1.0 | 2026-12-15 |
+| [DMS-0017](./tickets/DMS-0017_Sprint_Process_And_Sprint_0_Plan.md) | Sprint Process And Sprint-0 Plan | 1.1.2 | 2026-12-18 |
 
 > New ticket: create `tickets/DMS-<number>_<Description>.md`, add a row above, add a `CHANGELOG.md` entry.

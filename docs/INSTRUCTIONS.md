@@ -2,7 +2,7 @@
 
 > The standing rules for this project. Claude reads this file at the start of every session (via `CLAUDE.md`)
 > and bases its suggestions and code on it. When the owner gives a new standing rule, add it here.
-> Keep rules short and testable. Last updated: DMS-0004-1.
+> Keep rules short and testable. Last updated: DMS-0017 (key format changed afterwards, see §2.2).
 
 ## 1. Project in one paragraph
 
@@ -16,10 +16,17 @@ URL scheme, storage keys, demo login) so the EAS project, installs and sessions 
 
 ## 2. Working agreements (how we work together)
 
-1. **Phases need approval.** Never start the next phase in `PLAN.md` until the owner approves the previous one.
-2. **Tickets.** Work is tracked with ticket codes `DMS-<4-digit number>` (e.g. `DMS-0001`). The owner gives the
-   code; the ticket's description becomes the file name (see §3). A follow-up of a ticket is `DMS-<number>-<n>`
-   (e.g. `DMS-0004-1`).
+1. **Phases need approval** (phases 0–7 in `PLAN.md`, finished at release). From Sprint-0 on, work is planned in sprints (§8) instead.
+2. **Tickets.** Work is tracked with ticket codes. **From Sprint-0 on the key is `DMS-<4 digits>-SP-<n>`**
+   (e.g. `DMS-0018-SP-0`):
+   - `<4 digits>` = one shared counter for FE and BE: if the next free number is 0018 and it is an FE task, the next BE task is 0019.
+   - `SP-<n>` = the sprint the issue was planned in (Sprint-0 → `SP-0`). An issue carried over to a later sprint keeps its key.
+   - **FE / BE** (front-end = this repo `Dental-Client`, back-end = `../Dental-Server`) is not part of the key: it is the first
+     folder of the branch name (§5) and the `Side` of the issue in the sprint document.
+   - A follow-up of a finished ticket is `<key>-<k>` (e.g. `DMS-0018-SP-0-1`).
+   - Keys up to `DMS-0017` (and their follow-ups) have no `-SP-` part; the counter continues from **0017**,
+     so the last number used is 0017 and the next is 0018 (0018–0026 are already reserved by the Sprint-0 plan).
+   The owner gives the code; the ticket's description becomes the file name (see §3).
 3. **"Document the work".** When the owner asks to document the work done in a chat, create/update the ticket
    file in `docs/` as described in §3. The owner supplies the ticket code; if missing, ask for it.
 4. **Credentials are never used or stored.** If the owner shares a login or password in chat, do not use it,
@@ -39,7 +46,8 @@ URL scheme, storage keys, demo login) so the EAS project, installs and sessions 
     INSTRUCTIONS.md                this file
     tickets/
       DMS-0001_Initial_Project_Discussion_And_Architecture.md
-      DMS-0002_<Description_With_Underscores>.md
+      DMS-0002_<Description_With_Underscores>.md      (old format, up to DMS-0017)
+      DMS-0018_<Description_With_Underscores>.md      (same name pattern; the sprint is written inside)
   ```
 - **File name:** `DMS-<4 digits>_<Description_In_Title_Case_With_Underscores>.md`.
 - **Each ticket document contains** (omit a section only if truly empty):
@@ -148,10 +156,23 @@ Two runners, split by file extension, so they never pick up each other's files:
 
 ## 5. Git rules
 
-- Commit only when the owner asks. Branch off `master` for features (`feature/DMS-0002-short-name`,
-  `bugfix/…`, `hotfix/…`).
-- **Commit message:** `DMS-0002: imperative summary` (≤ 72 chars), blank line, body explaining *why*.
-  Include the version when it changed: `DMS-0002: add patient list (v0.2.0)`.
+- Commit only when the owner asks.
+- **Always work on a working branch created from an up-to-date `develop`** (`git switch develop && git pull`, then branch).
+  Never commit on `develop` or `master` directly.
+- **Merge flow:** a working branch is merged into `develop` through a pull request (target `develop`). A release is a pull request
+  from `develop` into `master`; `master` is what is deployed (web) and published (over-the-air update, APK builds).
+- **Branch name:** `<FE|BE>/<type>/DMS-<4 digits>-SP-<n>`, e.g. `FE/feature/DMS-0018-SP-0`, `BE/bugfix/DMS-0021-SP-0`.
+  `FE`/`BE` = the side of the work, `<type>` = the issue type (`feature`, `bugfix`, `hotfix`, `chore`, `breaking`, `spike`).
+  Git stores these as folders, so branches group by side, then by type. (Git cannot have a branch named `FE` next to `FE/…`.)
+- **Commit message:**
+  ```
+  <feat|fix|patch>(<area touched>): <more detail if needed>
+
+  Explanation: what changed and why (and the version when it changed, e.g. "v1.2.0").
+  ```
+  `feat` = new capability (MINOR; or MAJOR for a breaking change), `fix` = bug or hotfix (PATCH), `patch` = chore, docs,
+  refactor, tests, tooling (PATCH). The area is the feature or module touched, e.g. `feat(patients): add search by phone`.
+  First line ≤ 72 chars. The issue key is in the branch name, so it is not repeated in the message.
 - Never commit secrets (`.env.local`, credentials, tokens).
 
 ## 6. Versioning (every commit)
@@ -213,6 +234,7 @@ FAQ decisions we follow:
 | Project plan & phases | `PLAN.md` |
 | How to run, build an APK | `README.md` |
 | History of work, architecture, per-file notes | `docs/tickets/` |
+| Sprint plans, issue types, calendar | `docs/sprints/` |
 | API contract | `../Dental-Server/openapi.yaml` (and `/docs` when the server runs) |
 | API types / client | `src/types/api.ts`, `src/lib/api/` (`api.*` repositories, error classes) |
 | Data hooks (React Query) | `src/hooks/use-*.ts` |
@@ -220,3 +242,22 @@ FAQ decisions we follow:
 | Unit tests | `src/**/*.test.ts` (Vitest), `src/**/*.test.tsx` (Jest), helpers in `src/test/` |
 | Design tokens / shared UI | `src/theme/`, `src/components/` |
 | Translations | `src/lib/i18n/locales/{en,it,sq}.ts` |
+
+## 8. Sprints and issues (live phase)
+
+The app is live, so work runs like Jira with **2-week sprints**. Index, calendar and issue template: [`sprints/README.md`](./sprints/README.md).
+
+1. **Sprint = 14 days, Wednesday to Tuesday.** Sprint-0 runs 2026-12-16 → 2026-12-29; the next one starts the day after.
+2. **One document per sprint:** `docs/sprints/Sprint-<n>_<start>_to_<end>.md`, with goal, baseline, backlog, order, definition of done,
+   progress log, and review + retrospective. It is written the day before the sprint starts and updated as work finishes.
+3. **Every piece of work is an issue with a key** `DMS-<4 digits>-SP-<n>` (§2.2), numbered on in one shared FE/BE sequence
+   across sprints (a follow-up is `<key>-<k>`). Each has a **type** (`feature`, `bugfix`, `hotfix`, `chore`, `breaking`, `spike`), a priority (P1/P2/P3), a size
+   (S/M/L), a status (To do → In progress → In review → Done), a description and acceptance criteria.
+4. **Issue type decides the version bump and the branch prefix** (table in `sprints/README.md`, rules in §6).
+5. **Plan first, then work:** new work is added to the sprint document as an issue before it starts. Work found during a sprint
+   (a bug, a request) gets the next key and is added to the sprint; if it does not fit, it goes to the next sprint's backlog.
+   Urgent breakage of the live app is a `hotfix`, done at once and logged in the sprint.
+6. **Finished issue** = the definition of done in the sprint document (checks clean, ticket doc, CHANGELOG, version, merged,
+   released and checked on a device when it changes the app).
+7. Rules §2.4 (credentials) and §2.5 (ask before anything outward-facing) apply to every issue; the sprint document names the
+   issues that need an approval.
